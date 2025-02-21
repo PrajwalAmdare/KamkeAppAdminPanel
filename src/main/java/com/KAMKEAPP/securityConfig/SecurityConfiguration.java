@@ -14,39 +14,38 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 import com.KAMKEAPP.service.CustomUserDetailsService;
-
 import jakarta.servlet.http.HttpServletResponse;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfiguration {
 
-    @Autowired
+	@Autowired
     private CustomUserDetailsService userDetailsService;
+    
+	@Autowired
+    private  JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    @Autowired
-    private JwtAuthenticationFilter jwtAuthenticationFilter;
+    public SecurityConfiguration(CustomUserDetailsService userDetailsService, JwtAuthenticationFilter jwtAuthenticationFilter) {
+        this.userDetailsService = userDetailsService;
+        this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+    }
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-            .csrf().disable()
-            .authorizeHttpRequests()
-            // Allow public access for authentication endpoints
-            .requestMatchers("/api/public/**","/api/jsp/**","/api/auth/**").permitAll()
-            // Role-based authorization for secured routes
-            .requestMatchers("/api/customer/**").hasAuthority("CUSTOMER")
-            .requestMatchers("/api/service-provider/**").hasAuthority("SERVICE_PROVIDER")
-            .requestMatchers("/api/seller/**").hasAuthority("SELLER")
-            .requestMatchers("/api/manufacturer/**").hasAuthority("MANUFACTURER")
-            .anyRequest().authenticated()
-            .and()
-            // Stateless session management (JWT)
-            .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-            .and()
-            // JWT Authentication Filter
+            .csrf(csrf -> csrf.disable())
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/api/public/**", "/api/jsp/**", "/api/auth/**").permitAll()
+                .requestMatchers("/api/customer/**").hasAuthority("CUSTOMER")
+                .requestMatchers("/api/service-provider/**").hasAuthority("SERVICE_PROVIDER")
+                .requestMatchers("/api/seller/**").hasAuthority("SELLER")
+                .requestMatchers("/api/manufacturer/**").hasAuthority("MANUFACTURER")
+						/* .requestMatchers("/WEB-INF/**").permitAll() */  // Allow access to JSP files
+                .anyRequest().authenticated()
+            )
+            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
-            // Logout Configuration
             .logout(logout -> logout
                 .logoutUrl("/api/auth/logout")
                 .logoutSuccessHandler((request, response, authentication) -> {
@@ -60,13 +59,12 @@ public class SecurityConfiguration {
     }
 
     @Bean
-    AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) throws Exception {
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) throws Exception {
         return authenticationConfiguration.getAuthenticationManager();
     }
 
     @Bean
-    PasswordEncoder passwordEncoder() {
+    public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
-    
 }
