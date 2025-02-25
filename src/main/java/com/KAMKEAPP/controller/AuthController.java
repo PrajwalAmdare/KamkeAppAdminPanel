@@ -20,7 +20,6 @@ import com.KAMKEAPP.model.User;
 import com.KAMKEAPP.repo.UserRepository;
 import com.KAMKEAPP.securityConfig.JwtUtil;
 import com.KAMKEAPP.service.CustomUserDetailsService;
-import com.KAMKEAPP.service.SmsService;
 
 
 @RestController
@@ -42,8 +41,6 @@ public class AuthController {
     @Autowired
     private UserRepository userRepository;
     
-    @Autowired
-    private SmsService otpService;
     
     @PostMapping("/register")
     public ResponseEntity<ApiResponse> registerUser(@RequestBody User user) {
@@ -94,28 +91,6 @@ public class AuthController {
     }
     
     
- // Generate and send OTP
-    @PostMapping("/sendOtp")
-    public ResponseEntity<?> sendOtp(@RequestBody Map<String, String> request) {
-        String mobile = request.get("mobile");
-        if (mobile == null) {
-            return ResponseEntity.badRequest().body(Map.of("message", "Mobile number is required"));
-        }
-        String otp = otpService.generateOtp(mobile);
-        return ResponseEntity.ok(Map.of("message", "OTP sent successfully", "otp", otp));
-    }
-
-
-    // Validate OTP
-    @PostMapping("/verifyOtp")
-    public ResponseEntity<?> verifyOtp(@RequestParam String mobile, @RequestParam String otp) {
-        if (otpService.validateOtp(mobile, otp)) {
-            otpService.deleteOtp(mobile); // Delete OTP after successful verification
-            return ResponseEntity.ok(Map.of("message", "OTP verified successfully"));
-        } else {
-            return ResponseEntity.status(400).body(Map.of("message", "Invalid or expired OTP"));
-        }
-    }
 
 }
 

@@ -262,12 +262,12 @@
 
                     <div class="input-fields">
                         <div class="input-box">
-                            <label for="">Username</label>
-                            <input id="userName" name="userName" type="text">
+                            <label for="username">Username</label>
+                            <input id="username" name="username" type="text">
                         </div>
                         <div class="input-box">
-                            <label for="">Password</label>
-                            <input id="passWord" name="passWord" type="password">
+                            <label for="password">Password</label>
+                            <input id="password" name="password" type="password">
                         </div>
                     </div>
                     <button class="login" type="submit">Login</button>
@@ -291,23 +291,6 @@
     <script src="lib/tempusdominus/js/tempusdominus-bootstrap-4.min.js"></script>
     <script src="js/main.js"></script>
     <script src="js/loginAdmin.js"></script>
-
-    <script>
-
-        let eyeicon = document.getElementById("eyeicon")
-        let password = document.getElementById("passWord")
-
-        eyeicon.onclick = function () {
-            if (password.type == "password") {
-                password.type = "text"
-                eyeicon.classList.replace("fa-eye-slash", "fa-eye")
-            } else {
-                password.type = "passWord"
-                eyeicon.classList.replace("fa-eye", "fa-eye-slash")
-
-            }
-        }
-    </script>
 
 </body>
 
