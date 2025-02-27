@@ -1,0 +1,101 @@
+package com.KAMKEAPP.DTOs;
+
+import com.KAMKEAPP.model.Role;
+
+public class RegistrationRequest {
+    private String username;
+    private String password;
+    private String mobileNo;
+    private Role role;  // CUSTOMER, SERVICE_PROVIDER, SELLER, BRAND_OWNER
+
+    // Customer fields
+    private String address;
+    private String customerType;
+
+    // Service Provider fields
+    private String companyName;
+    private String serviceType;
+
+    // Seller fields
+    private String shopName;
+    private String gstNumber;
+
+    // Brand Owner fields
+    private String brandName;
+    private String brandWebsite;
+	public String getUsername() {
+		return username;
+	}
+	public void setUsername(String username) {
+		this.username = username;
+	}
+	public String getPassword() {
+		return password;
+	}
+	public void setPassword(String password) {
+		this.password = password;
+	}
+	public String getMobileNo() {
+		return mobileNo;
+	}
+	public void setMobileNo(String mobileNo) {
+		this.mobileNo = mobileNo;
+	}
+	public Role getRole() {
+		return role;
+	}
+	public void setRole(Role role) {
+		this.role = role;
+	}
+	public String getAddress() {
+		return address;
+	}
+	public void setAddress(String address) {
+		this.address = address;
+	}
+	public String getCustomerType() {
+		return customerType;
+	}
+	public void setCustomerType(String customerType) {
+		this.customerType = customerType;
+	}
+	public String getCompanyName() {
+		return companyName;
+	}
+	public void setCompanyName(String companyName) {
+		this.companyName = companyName;
+	}
+	public String getServiceType() {
+		return serviceType;
+	}
+	public void setServiceType(String serviceType) {
+		this.serviceType = serviceType;
+	}
+	public String getShopName() {
+		return shopName;
+	}
+	public void setShopName(String shopName) {
+		this.shopName = shopName;
+	}
+	public String getGstNumber() {
+		return gstNumber;
+	}
+	public void setGstNumber(String gstNumber) {
+		this.gstNumber = gstNumber;
+	}
+	public String getBrandName() {
+		return brandName;
+	}
+	public void setBrandName(String brandName) {
+		this.brandName = brandName;
+	}
+	public String getBrandWebsite() {
+		return brandWebsite;
+	}
+	public void setBrandWebsite(String brandWebsite) {
+		this.brandWebsite = brandWebsite;
+	}
+    
+    // Getters and Setters
+    
+}

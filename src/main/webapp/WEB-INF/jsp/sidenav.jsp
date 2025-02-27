@@ -58,7 +58,7 @@
 				</div>
 				<ul class="nested">
 					<li><a href="blank">Select Plans</a></li>
-					<li>Update Plans</li>
+					<li><a href="">Update Plans</a></li>
 				</ul>
 			</li>
 

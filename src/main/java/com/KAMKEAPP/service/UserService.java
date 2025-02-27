@@ -12,7 +12,7 @@ import com.KAMKEAPP.repo.UserRepository;
 import java.util.Collections;
 
 @Service
-public class CustomUserDetailsService implements UserDetailsService {
+public class UserService implements UserDetailsService {
 
     @Autowired
     private UserRepository userRepository;

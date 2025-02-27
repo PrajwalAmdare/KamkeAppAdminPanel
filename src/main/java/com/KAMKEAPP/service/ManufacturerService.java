@@ -1,0 +1,20 @@
+package com.KAMKEAPP.service;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.KAMKEAPP.model.Manufacturer;
+import com.KAMKEAPP.repo.ManufacturerRepository;
+
+@Service
+public class ManufacturerService {
+	
+	@Autowired
+	ManufacturerRepository manufacturerRepository;
+
+	public void save(Manufacturer manufacturer) {
+		// TODO Auto-generated method stub
+		manufacturerRepository.save(manufacturer);
+	}
+
+}

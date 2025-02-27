@@ -62,7 +62,7 @@ public class SecurityConfiguration {
             public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
                                                 Authentication authentication) throws IOException, ServletException {
                 if (authentication.getAuthorities().contains(new SimpleGrantedAuthority("ADMIN"))) {
-                    response.sendRedirect("/dashboard"); // Allow admin to access
+                    response.sendRedirect("/index"); // Allow admin to access
                 } else {
                     response.sendRedirect("/login?error=not_admin"); // Redirect if not ADMIN
                 }

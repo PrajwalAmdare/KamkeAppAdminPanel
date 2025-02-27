@@ -48,7 +48,7 @@ pageEncoding="ISO-8859-1"%>
                         <i class="fa-solid fa-magnifying-glass" id="searchIcon" style="color: #007bff;"></i>
                     </div>
                     <div class="top-heading-div">
-                        <h2><a href="home"> AdminDashboard</a></h2>
+                        <h2><a href="dashboard"> AdminDashboard</a></h2>
                     </div>
                     <div class="top-search-div">
                         <input type="text" id="searchInput" placeholder="search........">
