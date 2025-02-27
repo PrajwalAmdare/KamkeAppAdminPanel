@@ -24,6 +24,9 @@ public class Seller {
     
     @Column(nullable = true)
     private String gstNumber;
+    
+    @Column(nullable = true)
+    private boolean flag;
 
 	public Long getId() {
 		return id;
@@ -63,6 +66,14 @@ public class Seller {
 
 	public void setGstNumber(String gstNumber) {
 		this.gstNumber = gstNumber;
+	}
+
+	public boolean isFlag() {
+		return flag;
+	}
+
+	public void setFlag(boolean flag) {
+		this.flag = flag;
 	}
     
     

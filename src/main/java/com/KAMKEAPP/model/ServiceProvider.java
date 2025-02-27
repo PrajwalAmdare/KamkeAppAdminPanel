@@ -24,6 +24,9 @@ public class ServiceProvider {
     
     @Column(nullable = true)
     private String companyName;
+    
+    @Column(nullable = true)
+    private boolean flag;
 
 	public Long getId() {
 		return id;
@@ -63,6 +66,14 @@ public class ServiceProvider {
 
 	public void setCompanyName(String companyName) {
 		this.companyName = companyName;
+	}
+
+	public boolean isFlag() {
+		return flag;
+	}
+
+	public void setFlag(boolean flag) {
+		this.flag = flag;
 	}
 
     

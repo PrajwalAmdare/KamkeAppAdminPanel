@@ -19,6 +19,7 @@ import com.KAMKEAPP.DTOs.ApiResponse;
 import com.KAMKEAPP.DTOs.AuthRequest;
 import com.KAMKEAPP.DTOs.AuthResponse;
 import com.KAMKEAPP.DTOs.RegistrationRequest;
+import com.KAMKEAPP.DTOs.UserResponse;
 import com.KAMKEAPP.model.Manufacturer;
 import com.KAMKEAPP.model.Customer;
 import com.KAMKEAPP.model.Seller;
@@ -73,10 +74,10 @@ public class AuthController {
     @Transactional
     public ResponseEntity<ApiResponse> registerUser(@RequestBody RegistrationRequest request) {
         try {
-            if (userRepository.findByUsername(request.getUsername()).isPresent()) {
-                return ResponseEntity.status(HttpStatus.CONFLICT)
-                        .body(new ApiResponse("error", "User already exists!", null));
-            }
+        	if (userRepository.findByUsernameAndRole(request.getUsername(), request.getRole()).isPresent()) {
+        	    return ResponseEntity.status(HttpStatus.CONFLICT)
+        	            .body(new ApiResponse("error", "User with this role already exists!", null));
+        	}
 
             // 1️⃣ Save User Data
             User user = new User();
@@ -94,7 +95,7 @@ public class AuthController {
                     customer.setMobileNo(request.getMobileNo());
                     customer.setAddress(request.getAddress());
                     customer.setCustomerType(request.getCustomerType());
-                   
+                    customer.setFlag(true);
                     customerService.save(customer);
                     break;
 
@@ -104,6 +105,7 @@ public class AuthController {
                     serviceProvider.setCompanyName(request.getCompanyName());
                     serviceProvider.setServiceType(request.getServiceType());
                     serviceProvider.setUsername(request.getUsername());
+                    serviceProvider.setFlag(false);
                     serviceProviderService.save(serviceProvider);
                     break;
 
@@ -113,6 +115,7 @@ public class AuthController {
                     seller.setGstNumber(request.getGstNumber());
                     seller.setUsername(request.getUsername());
                     seller.setMobileNo(request.getMobileNo());
+                    seller.setFlag(false);
                     sellerService.save(seller);
                     break;
 
@@ -122,6 +125,7 @@ public class AuthController {
                     manufacturer.setBrandWebsite(request.getBrandWebsite());
                     manufacturer.setUsername(request.getUsername());
                     manufacturer.setMobileNo(request.getMobileNo());
+                    manufacturer.setFlag(false);
                     manufacturerService.save(manufacturer);
                     break;
 
@@ -132,7 +136,7 @@ public class AuthController {
 
             // 3️⃣ Generate JWT Token
             String token = jwtUtil.generateToken(user.getUsername());
-            AuthResponse authResponse = new AuthResponse(user.getUsername(), token);
+            AuthResponse authResponse = new AuthResponse(user.getUsername(), token ,user.getRole());
 
             return ResponseEntity.ok(new ApiResponse("success", "User registered successfully!", authResponse));
         } catch (Exception e) {
@@ -144,28 +148,38 @@ public class AuthController {
 
 
     @PostMapping("/login")
-    public ResponseEntity<ApiResponse> login(@RequestBody AuthRequest authRequest) {
+    public ResponseEntity<?> login(@RequestBody AuthRequest authRequest) {
         try {
-            authenticationManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(authRequest.getUsername(), authRequest.getPassword()));
+            // Fetch user by username and role
+            Optional<User> optionalUser = userRepository.findByUsernameAndRole(authRequest.getUsername(), authRequest.getRole());
 
-            UserDetails userDetails = userDetailsService.loadUserByUsername(authRequest.getUsername());
-            String token = jwtUtil.generateToken(userDetails);
+            if (optionalUser.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .body(new ApiResponse("error", "Invalid username or role", null));
+            }
 
-            // Creating response with token and username
-            AuthResponse authResponse = new AuthResponse(authRequest.getUsername(), token);
+            User user = optionalUser.get();
 
-            return ResponseEntity.ok(new ApiResponse("success", "Login successful!", authResponse));
+            // Authenticate password manually
+            if (!passwordEncoder.matches(authRequest.getPassword(), user.getPassword())) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .body(new ApiResponse("error", "Invalid password", null));
+            }
 
-        } catch (BadCredentialsException e) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(new ApiResponse("error", "Invalid username or password", null));
+            // Generate JWT token
+            String token = jwtUtil.generateToken(user.getUsername());
+
+            // Return only the matching user record along with the token
+            UserResponse userResponse = new UserResponse(user.getId(), user.getUsername(), user.getMobileNo(), user.getRole(), token);
+
+            return ResponseEntity.ok(new ApiResponse("Success", "Login successful!", userResponse));
+
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(new ApiResponse("error", "Something went wrong: " + e.getMessage(), null));
         }
     }
-    
+
     
 
 }

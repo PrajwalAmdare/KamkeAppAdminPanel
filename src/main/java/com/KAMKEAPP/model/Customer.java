@@ -24,6 +24,9 @@ public class Customer {
     
     @Column(nullable = true)
     private String address;
+    
+    @Column(nullable = true)
+    private boolean flag;
 
 	public Long getId() {
 		return id;
@@ -63,6 +66,14 @@ public class Customer {
 
 	public void setAddress(String address) {
 		this.address = address;
+	}
+
+	public boolean isFlag() {
+		return flag;
+	}
+
+	public void setFlag(boolean flag) {
+		this.flag = flag;
 	}
 
     

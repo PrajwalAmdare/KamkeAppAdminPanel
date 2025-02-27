@@ -24,6 +24,9 @@ public class Manufacturer {
     
     @Column(nullable = true)
     private String brandWebsite;
+    
+    @Column(nullable = true)
+    private boolean flag;
 
 	public Long getId() {
 		return id;
@@ -63,6 +66,14 @@ public class Manufacturer {
 
 	public void setBrandWebsite(String brandWebsite) {
 		this.brandWebsite = brandWebsite;
+	}
+
+	public boolean isFlag() {
+		return flag;
+	}
+
+	public void setFlag(boolean flag) {
+		this.flag = flag;
 	}
     
     

@@ -1,5 +1,6 @@
 package com.KAMKEAPP.DTOs;
 
+
 import com.KAMKEAPP.model.Role;
 
 public class RegistrationRequest {
@@ -7,7 +8,9 @@ public class RegistrationRequest {
     private String password;
     private String mobileNo;
     private Role role;  // CUSTOMER, SERVICE_PROVIDER, SELLER, BRAND_OWNER
-
+    private boolean flag;
+    
+    
     // Customer fields
     private String address;
     private String customerType;
@@ -20,7 +23,7 @@ public class RegistrationRequest {
     private String shopName;
     private String gstNumber;
 
-    // Brand Owner fields
+    // Manufacturer fields
     private String brandName;
     private String brandWebsite;
 	public String getUsername() {
@@ -46,6 +49,12 @@ public class RegistrationRequest {
 	}
 	public void setRole(Role role) {
 		this.role = role;
+	}
+	public boolean isFlag() {
+		return flag;
+	}
+	public void setFlag(boolean flag) {
+		this.flag = flag;
 	}
 	public String getAddress() {
 		return address;
@@ -96,6 +105,6 @@ public class RegistrationRequest {
 		this.brandWebsite = brandWebsite;
 	}
     
-    // Getters and Setters
     
+   
 }

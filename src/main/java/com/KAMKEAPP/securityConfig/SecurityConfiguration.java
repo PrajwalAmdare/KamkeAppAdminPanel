@@ -26,7 +26,7 @@ public class SecurityConfiguration {
         http
             .csrf().disable()
             .authorizeHttpRequests(auth -> auth
-                .antMatchers("/api/auth/register").permitAll()
+                .antMatchers("/api/auth/**").permitAll()
                 .antMatchers("/admin/**").hasAuthority("ADMIN") // Only ADMIN can access /admin
                 .antMatchers("/customer/**").hasAuthority("CUSTOMER") // Only CUSTOMER can access /customer
                 .antMatchers("/seller/**").hasAuthority("SELLER") // Only SELLER can access /seller
