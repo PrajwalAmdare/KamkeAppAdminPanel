@@ -129,7 +129,7 @@
 }
 
 .plan .button {
-	background-color: #6558d3;
+	background-color: #086682;
 	border-radius: 6px;
 	color: #fff;
 	font-weight: 500;
@@ -143,7 +143,7 @@
 }
 
 .plan .button:hover, .plan .button:focus {
-	background-color: #4133B7;
+	background-color: #065269;
 }
 
 .plan-header {

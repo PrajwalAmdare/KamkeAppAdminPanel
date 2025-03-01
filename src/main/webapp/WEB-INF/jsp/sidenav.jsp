@@ -85,7 +85,7 @@
 				data-bs-target="#service-nav" data-bs-toggle="collapse">
 					<div class="d-flex">
 						<i class="bi bi-menu-button-wide text-primary"></i> <span
-							style="font-family: 'Poppins', sans-serif">Service Provider</span>
+							style="font-family: 'Poppins', sans-serif">Services</span>
 					</div> <i class="bi bi-chevron-down"></i>
 			</a>
 
@@ -96,7 +96,7 @@
 					</a></li>
 
 					<li><a href="#"> <i class="bi bi-circle"></i> <span
-							style="font-family: 'Poppins', sans-serif">option B</span>
+							style="font-family: 'Poppins', sans-serif">List of services</span>
 					</a></li>
 				</ul>
 			</li>

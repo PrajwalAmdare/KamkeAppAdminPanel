@@ -1,4 +1,4 @@
-
+/*
             function toggleNested(event) {
                 const sidebar = document.getElementById('sidebar');
                 if (sidebar.classList.contains('closed')) {
@@ -105,4 +105,4 @@
                     event.stopPropagation();
                 });
             });
-            
+            */
