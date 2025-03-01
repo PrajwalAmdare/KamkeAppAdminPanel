@@ -27,8 +27,9 @@
                                 <td>${plan.price}</td>
                                 <td>${plan.durationInDays}</td>
                                 <td>
-                                    <button onclick="editPlan(${plan.id})">Edit</button>
-                                    <button onclick="deletePlan(${plan.id})">Delete</button>
+								<button  onclick="editPlan(${plan.id})" class="fa-solid fa-pen-to-square" style="font-size:15px;border:none;color:green; margin-right:10px; margin-left:10px;"></button>
+								<button  onclick="deletePlan(${plan.id})" class="fa fa-trash-o" style="font-size:15px;border:none;color:red;"></button>
+                                    
                                 </td>
                             </tr>`;
                     });
