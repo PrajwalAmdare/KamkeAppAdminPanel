@@ -1,0 +1,176 @@
+<%@ page language="java" contentType="text/html; charset=ISO-8859-1"
+	pageEncoding="ISO-8859-1"%>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="ISO-8859-1" />
+<title>Sidenav</title>
+<link rel="stylesheet" href="css/admin.css" />
+<script src="https://kit.fontawesome.com/ae73087723.js"
+	crossorigin="anonymous"></script>
+<link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css"
+	rel="stylesheet" />
+<script
+	src="https://cdnjs.cloudflare.com/ajax/libs/apexcharts/3.46.0/apexcharts.min.js"></script>
+<link rel="stylesheet"
+	href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" />
+<script
+	src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
+	integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r"
+	crossorigin="anonymous"></script>
+<script
+	src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js"
+	integrity="sha384-0pUGZvbkm6XF6gxjEnlmuGrJXVbNuzT9qBBavbLwCsOGabYfZo0T0to5eqruptLy"
+	crossorigin="anonymous"></script>
+</head>
+<style>
+@import
+	url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap")
+	;
+
+@import
+	url("https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..900;1,400..900&display=swap")
+	;
+</style>
+<body>
+	<aside id="sidebar" class="sidebar">
+		<ul class="sidebar-nav" id="sidebar-nav">
+			<li class="nav-item"><a href="index" class="nav-link"
+				style="display: block"> <i class="bi bi-house-door"
+					class="text-secondary"></i> <span
+					style="font-family: 'Poppins', sans-serif">Dashboard</span>
+			</a></li>
+			
+			<li class="nav-item"><a class="nav-link collapsed"
+				data-bs-target="#components-nav" data-bs-toggle="collapse">
+					<div class="d-flex">
+						<i class="bi bi-menu-button-wide text-primary"></i> <span
+							style="font-family: 'Poppins', sans-serif">Apps Settings</span>
+					</div> <i class="bi bi-chevron-down"></i>
+			</a>
+
+				<ul id="components-nav" class="nav-content collapse"
+					data-bs-parent="#sidebar-nav">
+					<li><a href="#"> <i class="bi bi-circle"></i> <span
+							style="font-family: 'Poppins', sans-serif">option A</span>
+					</a></li>
+
+					<li><a href="#"> <i class="bi bi-circle"></i> <span
+							style="font-family: 'Poppins', sans-serif">option B</span>
+					</a></li>
+				</ul>
+			</li>
+			
+			<li class="nav-item"><a class="nav-link collapsed"
+				data-bs-target="#customer-nav" data-bs-toggle="collapse">
+					<div class="d-flex">
+						<i class="bi bi-menu-button-wide text-primary"></i> <span
+							style="font-family: 'Poppins', sans-serif">Customer</span>
+					</div> <i class="bi bi-chevron-down"></i>
+			</a>
+
+				<ul id="customer-nav" class="nav-content collapse"
+					data-bs-parent="#customer-nav">
+					<li><a href="#"> <i class="bi bi-circle"></i> <span
+							style="font-family: 'Poppins', sans-serif">option A</span>
+					</a></li>
+
+					<li><a href="#"> <i class="bi bi-circle"></i> <span
+							style="font-family: 'Poppins', sans-serif">option B</span>
+					</a></li>
+				</ul>
+			</li>
+			
+			<li class="nav-item"><a class="nav-link collapsed"
+				data-bs-target="#service-nav" data-bs-toggle="collapse">
+					<div class="d-flex">
+						<i class="bi bi-menu-button-wide text-primary"></i> <span
+							style="font-family: 'Poppins', sans-serif">Service Provider</span>
+					</div> <i class="bi bi-chevron-down"></i>
+			</a>
+
+				<ul id="service-nav" class="nav-content collapse"
+					data-bs-parent="#service-nav">
+					<li><a href="listOfServiceProvider"> <i class="bi bi-circle"></i> <span
+							style="font-family: 'Poppins', sans-serif">List Of Service Provider</span>
+					</a></li>
+
+					<li><a href="#"> <i class="bi bi-circle"></i> <span
+							style="font-family: 'Poppins', sans-serif">option B</span>
+					</a></li>
+				</ul>
+			</li>
+			
+			<li class="nav-item"><a class="nav-link collapsed"
+				data-bs-target="#manufacturer-nav" data-bs-toggle="collapse">
+					<div class="d-flex">
+						<i class="bi bi-menu-button-wide text-primary"></i> <span
+							style="font-family: 'Poppins', sans-serif">Manufacturer</span>
+					</div> <i class="bi bi-chevron-down"></i>
+			</a>
+
+				<ul id="manufacturer-nav" class="nav-content collapse"
+					data-bs-parent="#service-nav">
+					<li><a href="listOfManufactuere"> <i class="bi bi-circle"></i> <span
+							style="font-family: 'Poppins', sans-serif">List Of Manufacturer</span>
+					</a></li>
+
+					<li><a href="#"> <i class="bi bi-circle"></i> <span
+							style="font-family: 'Poppins', sans-serif">option B</span>
+					</a></li>
+				</ul>
+			</li>
+			
+			<li class="nav-item"><a class="nav-link collapsed"
+				data-bs-target="#seller-nav" data-bs-toggle="collapse">
+					<div class="d-flex">
+						<i class="bi bi-menu-button-wide text-primary"></i> <span
+							style="font-family: 'Poppins', sans-serif">Seller</span>
+					</div> <i class="bi bi-chevron-down"></i>
+			</a>
+
+				<ul id="Manufacturer-nav" class="nav-content collapse"
+					data-bs-parent="#seller-nav">
+					<li><a href="listOfSeller"> <i class="bi bi-circle"></i> <span
+							style="font-family: 'Poppins', sans-serif">List Of Seller</span>
+					</a></li>
+
+					<li><a href="model"> <i class="bi bi-circle"></i> <span
+							style="font-family: 'Poppins', sans-serif">option B</span>
+					</a></li>
+				</ul>
+			</li>
+
+			<li class="nav-item"><a class="nav-link collapsed"
+				data-bs-target="#subscription-plan" data-bs-toggle="collapse">
+					<div class="d-flex">
+						<i class="bi bi-menu-button-wide text-primary"></i> <span
+							style="font-family: 'Poppins', sans-serif">Subscription</span>
+					</div> <i class="bi bi-chevron-down"></i>
+			</a>
+
+				<ul id="subscription-plan" class="nav-content collapse"
+					data-bs-parent="#sidebar-nav">
+					<li><a href="brand"> <i class="bi bi-circle"></i> <span
+							style="font-family: 'Poppins', sans-serif">Select Plans</span>
+					</a></li>
+
+					<li><a href="model"> <i class="bi bi-circle"></i> <span
+							style="font-family: 'Poppins', sans-serif">Update Plans</span>
+					</a></li>
+				</ul>
+			</li>
+
+			<li class="nav-item"><a href="/logout"
+				class="nav-link collapsed d-flex justify-content-start"> <i
+					class="fa-solid fa-arrow-right-from-bracket"
+					style="color: #002d62;"></i> <span
+					style="font-family: 'Poppins', sans-serif">Logout</span>
+			</a></li>
+			<li class="nav-item">
+				<p>Developed by Infosai Software</p>
+			</li>
+		</ul>
+	</aside>
+</body>
+</html>

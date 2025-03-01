@@ -864,7 +864,7 @@ header .search-form button i {
 }
 
 .day-btn {
-	background-color: #0000FF;
+	background-color: #086682;
 	width: 100px;
 	height: 50px;
 	border-radius: 10px;
@@ -877,7 +877,7 @@ header .search-form button i {
 }
 
 .day-btn:hover {
-	background-color: #0000D6;
+	background-color: #065269;
 	scale: 1;
 }
 

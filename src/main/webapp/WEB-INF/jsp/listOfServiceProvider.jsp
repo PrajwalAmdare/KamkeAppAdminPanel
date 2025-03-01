@@ -1,93 +1,135 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Service Provider Form</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f4f4;
-            padding: 20px;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 20px 0;
-            background-color: white;
-            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
-            border-radius: 8px;
-            overflow: hidden;
-        }
-        th, td {
-            border: 1px solid #ddd;
-            padding: 12px;
-            text-align: left;
-        }
-        th {
-            background-color: #007BFF;
-            color: white;
-        }
-        tr:nth-child(even) {
-            background-color: #f9f9f9;
-        }
-        tr:hover {
-            background-color: #f1f1f1;
-        }
-        .action-icons {
-            display: flex;
-            gap: 10px;
-        }
-        .action-icons i {
-            cursor: pointer;
-            font-size: 18px;
-        }
-        .table-heading {
-            text-align: center;
-            font-size: 20px;
-            font-weight: bold;
-            padding: 10px;
-            background-color: #007BFF;
-            color: white;
-        }
-    </style>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Service Provider Form</title>
+<link rel="stylesheet"
+	href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css"
+	integrity="sha384-TX8t27EcRE3e/ihU7zmQxVncDAy5uIKz4rEkgIXeMed4M0jlfIDPvg6uqKI2xXr2"
+	crossorigin="anonymous">
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"
+	integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj"
+	crossorigin="anonymous"></script>
+<script
+	src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.bundle.min.js"
+	integrity="sha384-ho+j7jyWK8fNQe+A12Hb8AhRq26LrZ/JpcUGGOn+Y7RsweNrtN/tE3MoK7ZeZDyx"
+	crossorigin="anonymous"></script>
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"
+	integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj"
+	crossorigin="anonymous"></script>
+<script
+	src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"
+	integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN"
+	crossorigin="anonymous"></script>
+<script
+	src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.min.js"
+	integrity="sha384-w1Q4orYjBQndcko6MimVbzY0tgp4pWB4lZ7lr30WKz0vr/aWKhXdBNmNb5D92v7s"
+	crossorigin="anonymous"></script>
+<style>
+body {
+	font-family: Arial, sans-serif;
+	background-color: #f4f4f4;
+	padding: 20px;
+}
+
+.action-button {
+	display: flex;
+	gap: 10px;
+}
+</style>
+<link rel="stylesheet"
+	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 </head>
 <body>
-<main>
-    <jsp:include page="header.jsp"></jsp:include>
-    <div class="bottom">
-        <jsp:include page="sidenav.jsp"></jsp:include>
-        <table>
-            <thead>
-                <tr>
-                    <th colspan="8" class="table-heading">Service Provider Form</th>
-                </tr>
-                <tr>
-                    <th>Sr No</th>
-                    <th>Provider Name</th>
-                    <th>Business Type</th>
-                    <th>Location</th>
-                    <th>Email</th>
-                    <th>Services Offered</th>
-                    <th>Experience</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr><td>1</td><td>John Doe</td><td>Consultant</td><td>City A</td><td>provider1@example.com</td><td>IT Solutions</td><td>5 Years</td><td class="action-icons"><i class="fas fa-eye" title="View"></i><i class="fas fa-check-circle" title="Accept"></i><i class="fas fa-ban" title="Block"></i></td></tr>
-                <tr><td>2</td><td>Jane Smith</td><td>Freelancer</td><td>City B</td><td>provider2@example.com</td><td>Marketing</td><td>3 Years</td><td class="action-icons"><i class="fas fa-eye" title="View"></i><i class="fas fa-check-circle" title="Accept"></i><i class="fas fa-ban" title="Block"></i></td></tr>
-                <tr><td>3</td><td>Michael Johnson</td><td>Agency</td><td>City C</td><td>provider3@example.com</td><td>Designing</td><td>7 Years</td><td class="action-icons"><i class="fas fa-eye" title="View"></i><i class="fas fa-check-circle" title="Accept"></i><i class="fas fa-ban" title="Block"></i></td></tr>
-                <tr><td>4</td><td>Sarah Williams</td><td>Consultant</td><td>City D</td><td>provider4@example.com</td><td>Legal Advice</td><td>10 Years</td><td class="action-icons"><i class="fas fa-eye" title="View"></i><i class="fas fa-check-circle" title="Accept"></i><i class="fas fa-ban" title="Block"></i></td></tr>
-                <tr><td>5</td><td>Chris Brown</td><td>Freelancer</td><td>City E</td><td>provider5@example.com</td><td>Photography</td><td>2 Years</td><td class="action-icons"><i class="fas fa-eye" title="View"></i><i class="fas fa-check-circle" title="Accept"></i><i class="fas fa-ban" title="Block"></i></td></tr>
-                <tr><td>6</td><td>Emily Davis</td><td>Agency</td><td>City F</td><td>provider6@example.com</td><td>Software Development</td><td>6 Years</td><td class="action-icons"><i class="fas fa-eye" title="View"></i><i class="fas fa-check-circle" title="Accept"></i><i class="fas fa-ban" title="Block"></i></td></tr>
-                <tr><td>7</td><td>David Martinez</td><td>Consultant</td><td>City G</td><td>provider7@example.com</td><td>Education</td><td>4 Years</td><td class="action-icons"><i class="fas fa-eye" title="View"></i><i class="fas fa-check-circle" title="Accept"></i><i class="fas fa-ban" title="Block"></i></td></tr>
-                <tr><td>8</td><td>Olivia Wilson</td><td>Freelancer</td><td>City H</td><td>provider8@example.com</td><td>Fitness Coaching</td><td>8 Years</td><td class="action-icons"><i class="fas fa-eye" title="View"></i><i class="fas fa-check-circle" title="Accept"></i><i class="fas fa-ban" title="Block"></i></td></tr>
-                <tr><td>9</td><td>James Taylor</td><td>Agency</td><td>City I</td><td>provider9@example.com</td><td>Event Management</td><td>9 Years</td><td class="action-icons"><i class="fas fa-eye" title="View"></i><i class="fas fa-check-circle" title="Accept"></i><i class="fas fa-ban" title="Block"></i></td></tr>
-                <tr><td>10</td><td>Sophia Anderson</td><td>Consultant</td><td>City J</td><td>provider10@example.com</td><td>Business Consulting</td><td>12 Years</td><td class="action-icons"><i class="fas fa-eye" title="View"></i><i class="fas fa-check-circle" title="Accept"></i><i class="fas fa-ban" title="Block"></i></td></tr>
-            </tbody>
-        </table>
-    </div>
-</main>
+	<jsp:include page="sidenav.jsp"></jsp:include>
+	<jsp:include page="header.jsp"></jsp:include>
+	<main id="main" class="main">
+		<div class="pagetitle">
+
+			<h1>List of Service Provider</h1>
+			<nav>
+				<ol class="breadcrumb">
+					<li class="breadcrumb-item"><a href="index"> <i
+							class="fa-brands fa-servicestack" style="font-size: 25px;"></i>
+					</a></li>
+					<li class="breadcrumb-item action">List of Service Provider</li>
+				</ol>
+			</nav>
+
+			<div style="width: 100%;">
+				<table class="table table-striped">
+					<thead>
+						<tr>
+							<th scope="col">Sr.no</th>
+							<th scope="col">Provider name</th>
+							<th scope="col">Business type</th>
+							<th scope="col">Location</th>
+							<th scope="col">Email</th>
+							<th scope="col">Services offered</th>
+							<th scope="col">Experience</th>
+							<th scope="col">Action</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<th scope="row">1</th>
+							<td>Mark</td>
+							<td>Otto</td>
+							<td>@mdo</td>
+							<td>Mark</td>
+							<td>Otto</td>
+							<td>@mdo</td>
+							<td class="action-button"><i class="fa-solid fa-eye"></i> <i
+								class="fa-solid fa-pen-to-square"></i> <i
+								class="fa-solid fa-trash"></i></td>
+						</tr>
+						<tr>
+							<th scope="row">1</th>
+							<td>Mark</td>
+							<td>Otto</td>
+							<td>@mdo</td>
+							<td>Mark</td>
+							<td>Otto</td>
+							<td>@mdo</td>
+							<td class="action-button"><i class="fa-solid fa-eye"></i> <i
+								class="fa-solid fa-pen-to-square"></i> <i
+								class="fa-solid fa-trash"></i></td>
+						</tr>
+						<tr>
+							<th scope="row">1</th>
+							<td>Mark</td>
+							<td>Otto</td>
+							<td>@mdo</td>
+							<td>Mark</td>
+							<td>Otto</td>
+							<td>@mdo</td>
+							<td class="action-button"><i class="fa-solid fa-eye"
+								type="button" data-toggle="modal" data-target="#exampleModal"></i>
+								<i class="fa-solid fa-pen-to-square"></i> <i
+								class="fa-solid fa-trash"></i></td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+
+			<!-- Button trigger modal -->
+			<button type="button" class="btn btn-primary" data-toggle="modal"
+				data-target=".bd-example-modal-lg">Large modal</button>
+
+			<div class="modal fade bd-example-modal-lg" tabindex="-1"
+				role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+				<div class="modal-dialog modal-lg">
+					<div class="modal-content">...</div>
+				</div>
+			</div>
+
+
+
+
+		</div>
+	</main>
+
+
 </body>
 </html>
