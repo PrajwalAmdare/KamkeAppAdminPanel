@@ -145,17 +145,17 @@
 				data-bs-target="#subscription-plan" data-bs-toggle="collapse">
 					<div class="d-flex">
 						<i class="bi bi-menu-button-wide text-primary"></i> <span
-							style="font-family: 'Poppins', sans-serif">Subscription</span>
+							style="font-family: 'Poppins', sans-serif">Membership</span>
 					</div> <i class="bi bi-chevron-down"></i>
 			</a>
 
 				<ul id="subscription-plan" class="nav-content collapse"
 					data-bs-parent="#sidebar-nav">
-					<li><a href="brand"> <i class="bi bi-circle"></i> <span
-							style="font-family: 'Poppins', sans-serif">Select Plans</span>
+					<li><a href="membership"> <i class="bi bi-circle"></i> <span
+							style="font-family: 'Poppins', sans-serif">Manage Membership</span>
 					</a></li>
 
-					<li><a href="model"> <i class="bi bi-circle"></i> <span
+					<li><a href="#"> <i class="bi bi-circle"></i> <span
 							style="font-family: 'Poppins', sans-serif">Update Plans</span>
 					</a></li>
 				</ul>

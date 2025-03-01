@@ -45,4 +45,9 @@ public class JspViewController {
     public String getListOfManufacturer() {
         return "listOfManufactuere";
     }
+    
+    @GetMapping("/membership")
+    public String membershipPage() {
+        return "membership-plans"; // Redirects to JSP page
+    }
 }

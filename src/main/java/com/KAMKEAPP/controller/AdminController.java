@@ -5,18 +5,27 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.KAMKEAPP.DTOs.ApiResponse;
 import com.KAMKEAPP.model.Customer;
 import com.KAMKEAPP.model.Manufacturer;
+import com.KAMKEAPP.model.MembershipPlan;
 import com.KAMKEAPP.model.Seller;
 import com.KAMKEAPP.model.ServiceProvider;
 import com.KAMKEAPP.service.CustomerService;
 import com.KAMKEAPP.service.ManufacturerService;
 import com.KAMKEAPP.service.SellerService;
 import com.KAMKEAPP.service.ServiceProviderService;
+import com.KAMKEAPP.service.UserService;
 
 @RestController
 @RequestMapping("/api/admin")
@@ -34,36 +43,83 @@ public class AdminController {
     
     @Autowired
     private ServiceProviderService serviceProviderService;
-
-	 // Fetch all Customers
-    @GetMapping("/getAllCustomers")
-    public ResponseEntity<List<Customer>> getAllCustomers() {
-        return ResponseEntity.ok(customerService.getAllCustomers());
+    
+    @Autowired
+    private UserService userService;
+    
+    
+    @GetMapping("/getAllMembershipPlans")
+    public ApiResponse getAllPlans() {
+        List<MembershipPlan> plans = userService.getAllPlans();
+        return plans != null && !plans.isEmpty() 
+            ? new ApiResponse("success", "Membership plans retrieved successfully.", plans)
+            : new ApiResponse("failure", "No membership plans found.", null);
     }
 
-    // Fetch all Service Providers
-    @GetMapping("/getAllServiceProviders")
-    public ResponseEntity<List<ServiceProvider>> getAllServiceProviders() {
-        return ResponseEntity.ok(serviceProviderService.getAllServiceProviders());
-    }
-
-    // Fetch all Sellers
-    @GetMapping("/getAllSellers")
-    public ResponseEntity<List<Seller>> getAllSellers() {
-        return ResponseEntity.ok(sellerService.getAllSellers());
-    }
-
-    // Fetch all Manufacturers
-    @GetMapping("/getAllManufacturers")
-    public ResponseEntity<List<Manufacturer>> getAllManufacturers() {
-        return ResponseEntity.ok(manufacturerService.getAllManufacturers());
-    }
-
-
-    // Get all service providers with flag = false
-    @GetMapping("/getApprovedServiceProviders/pending")
-    public ResponseEntity<List<ServiceProvider>> getPendingServiceProviders() {
-        return ResponseEntity.ok(serviceProviderService.getServiceProvidersByFlag(false));
+    @PostMapping("/saveOrUpdate")
+    public ApiResponse saveOrUpdatePlan(@RequestBody MembershipPlan plan) {
+        if (plan.getId() == null) {
+            userService.savePlan(plan);
+            return new ApiResponse("success", "Membership plan saved successfully.", null);
+        } else {
+            userService.updatePlan(plan.getId(), plan);
+            return new ApiResponse("success", "Membership plan updated successfully.", null);
+        }
     }
     
+    @GetMapping("/getMembershipPlanById/{id}")
+    public ApiResponse getMembershipPlanById(@PathVariable Long id) {
+        MembershipPlan plan = userService.getPlanById(id);
+        
+        return plan != null
+            ? new ApiResponse("success", "Membership plan retrieved successfully.", plan)
+            : new ApiResponse("failure", "Membership plan not found.", null);
+    }
+
+
+    @DeleteMapping("/deletePlanById/{id}")
+    public ApiResponse deletePlan(@PathVariable Long id) {
+        userService.deletePlan(id);
+        return new ApiResponse("success", "Membership plan deleted successfully.", null);
+    }
+
+    @GetMapping("/getAllCustomers")
+    public ApiResponse getAllCustomers() {
+        List<Customer> customers = customerService.getAllCustomers();
+        return customers != null && !customers.isEmpty()
+            ? new ApiResponse("success", "Customers retrieved successfully.", customers)
+            : new ApiResponse("failure", "No customers found.", null);
+    }
+
+    @GetMapping("/getAllServiceProviders")
+    public ApiResponse getAllServiceProviders() {
+        List<ServiceProvider> providers = serviceProviderService.getAllServiceProviders();
+        return providers != null && !providers.isEmpty()
+            ? new ApiResponse("success", "Service providers retrieved successfully.", providers)
+            : new ApiResponse("failure", "No service providers found.", null);
+    }
+
+    @GetMapping("/getAllSellers")
+    public ApiResponse getAllSellers() {
+        List<Seller> sellers = sellerService.getAllSellers();
+        return sellers != null && !sellers.isEmpty()
+            ? new ApiResponse("success", "Sellers retrieved successfully.", sellers)
+            : new ApiResponse("failure", "No sellers found.", null);
+    }
+
+    @GetMapping("/getAllManufacturers")
+    public ApiResponse getAllManufacturers() {
+        List<Manufacturer> manufacturers = manufacturerService.getAllManufacturers();
+        return manufacturers != null && !manufacturers.isEmpty()
+            ? new ApiResponse("success", "Manufacturers retrieved successfully.", manufacturers)
+            : new ApiResponse("failure", "No manufacturers found.", null);
+    }
+
+    @GetMapping("/getApprovedServiceProviders/pending")
+    public ApiResponse getPendingServiceProviders() {
+        List<ServiceProvider> pendingProviders = serviceProviderService.getServiceProvidersByFlag(false);
+        return pendingProviders != null && !pendingProviders.isEmpty()
+            ? new ApiResponse("success", "Pending service providers retrieved successfully.", pendingProviders)
+            : new ApiResponse("failure", "No pending service providers found.", null);
+    }
 }
