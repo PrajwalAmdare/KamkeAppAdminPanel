@@ -1,5 +1,7 @@
 package com.KAMKEAPP.service;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -16,5 +18,9 @@ public class ManufacturerService {
 		// TODO Auto-generated method stub
 		manufacturerRepository.save(manufacturer);
 	}
+
+	public List<Manufacturer> getAllManufacturers() {
+        return manufacturerRepository.findAll();
+    }
 
 }

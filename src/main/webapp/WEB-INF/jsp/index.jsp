@@ -11,6 +11,7 @@
 	rel="stylesheet" />
 <script
 	src="https://cdnjs.cloudflare.com/ajax/libs/apexcharts/3.46.0/apexcharts.min.js"></script>
+<script src="https://cdn.canvasjs.com/canvasjs.min.js"></script>
 <link rel="stylesheet"
 	href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css"
 	integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm"
@@ -19,10 +20,294 @@
 	href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
 <title>Admin Dashboard</title>
 <link rel="stylesheet" href="css/admin.css" />
+</head>
+<style>
+@charset "ISO-8859-1";
+
+@import
+	url("https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;500;600;700;800;900&display=swap")
+	;
+
+* {
+	padding: 0;
+	margin: 0;
+	box-sizing: border-box;
+}
+
+a {
+	text-decoration: none;
+}
+
+li {
+	list-style: none;
+}
+
+body {
+	/* background-color: rgb(244, 244, 244); */
+	font-family: "Poppins", sans-serif;
+}
+
+.container1 {
+	width: 100%;
+	height: 100%;
+	background-color: #f5f4f2;
+}
+
+.cont2 {
+	display: grid;
+	grid-template-columns: 1fr 1fr 1fr 1fr;
+	grid-gap: 30px;
+	background-color: white;
+	padding: 10px;
+	border-radius: 7px;
+	box-shadow: 5px 2px 10px #ccd9d9;
+}
+
+.TableContainer {
+	margin-top: 20px;
+	background: #fff;
+	border-radius: 7px;
+	border: 1.5px solid #e8e8e8;
+	padding: 20px;
+	cursor: pointer;
+	overflow: scroll;
+}
+
+.MainTable {
+	border-collapse: collapse;
+	text-align: center;
+	overflow: auto;
+	cursor: pointer;
+	width: 100%;
+}
+
+.image-gallery {
+	display: flex;
+	flex-wrap: wrap;
+}
+
+.big-image {
+	
+}
+
+.thumbnail {
+	width: 100px;
+	margin: 5px;
+	cursor: pointer;
+}
+
+.thumbnail img {
+	width: 100%;
+	border: 3px solid transparent;
+}
+
+.thumbnail.selected img {
+	border-color: #0274be;
+	/* Change border color as needed */
+}
+
+@media screen and (max-width: 1000px) {
+	.container2 {
+		grid-template-columns: 100%;
+	}
+}
+
+.TableContainer::-webkit-scrollbar {
+	width: 20px;
+}
+
+.TableContainer::-webkit-scrollbar-track {
+	background: #f1f1f1;
+}
+
+.TableContainer::-webkit-scrollbar-thumb {
+	background: #888;
+}
+
+.TableContainer::-webkit-scrollbar-thumb:hover {
+	background: #555;
+}
+
+.tableheading th {
+	padding: 1rem;
+	text-transform: capitalize;
+	letter-spacing: 0.1rem;
+	font-size: 0.9rem;
+	font-weight: 600;
+	color: black;
+	background-color: #0274be;
+}
+
+.tablebody {
+	padding: 1rem 1.8rem;
+	font-weight: 500;
+	font-size: 13.5px;
+}
+
+.cards:active {
+	border: 3px solid #0274be;
+}
+
+.admin-card {
+	width: 300px;
+	height: 150px;
+	background-color: #086682;
+	border-top-right-radius: 30px;
+	border-bottom-left-radius: 30px;
+	display: flex;
+	overflow: hidden;
+	margin: auto;
+	padding-left: 10px;
+	margin-bottom: 20px;
+	cursor: pointer;
+}
+
+.admin-card:hover {
+	background-color: #0000D6;
+}
+
+.admin-card-content {
+	width: 60%;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+}
+
+.admin-card-content h2 {
+	color: #fff;
+	font-weight: 700;
+	border-bottom: 1px solid #fff;
+	width: 80%;
+	text-align: center;
+	height: 40%;
+	padding-top: 20px;
+}
+
+.admin-card-content p {
+	color: #fff;
+	font-weight: 500;
+	font-size: 20px;
+	height: 40%;
+	text-align: center;
+}
+
+.admin-card-icon {
+	display: flex;
+	width: 40%;
+	justify-content: center;
+	align-items: center;
+}
+
+.admin-card-icon i {
+	font-size: 60px;
+	color: #fff;
+}
+
+@media screen and (max-width: 1000px) {
+	.cont2 {
+		grid-template-columns: 1fr;
+	}
+}
+</style>
+<body>
+	<jsp:include page="sidenav.jsp"></jsp:include>
+	<jsp:include page="header.jsp"></jsp:include>
+	<main id="main" class="main">
+		<div class="pagetitle">
+			<h1>Dashboard</h1>
+			<nav>
+				<ol class="breadcrumb">
+					<li class="breadcrumb-item"><a href="index"> <i
+							class="bi bi-house-door"></i>
+					</a></li>
+					<li class="breadcrumb-item action">Dashboard</li>
+				</ol>
+			</nav>
+			<div class="container text-center">
+				<div class="row">
+					<div class="col col-lg-4">
+						<div class="admin-card">
+							<div class="admin-card-content">
+								<h2>1000</h2>
+								<p>No of Sellers</p>
+							</div>
+							<div class="admin-card-icon">
+								<i class="fa-regular fa-user"></i>
+							</div>
+						</div>
+					</div>
+					<div class="col col-lg-4">
+						<div class="admin-card">
+							<div class="admin-card-content">
+								<h2>1000</h2>
+								<p>No of Service Provider</p>
+							</div>
+							<div class="admin-card-icon">
+								<i class="fa-solid fa-user-tie"></i>
+							</div>
+						</div>
+					</div>
+					<div class="col col-lg-4">
+						<div class="admin-card">
+							<div class="admin-card-content">
+								<h2>1000</h2>
+								<p>No of Services</p>
+							</div>
+							<div class="admin-card-icon">
+								<i class="fa-brands fa-servicestack"></i>
+							</div>
+						</div>
+					</div>
+
+					<div class="col col-lg-4">
+						<div class="admin-card">
+							<div class="admin-card-content">
+								<h2>1000</h2>
+								<p>No of Manufacturers</p>
+							</div>
+							<div class="admin-card-icon">
+								<i class="fa-solid fa-industry"></i>
+							</div>
+						</div>
+					</div>
+
+					<div class="col col-lg-4">
+						<div class="admin-card">
+							<div class="admin-card-content">
+								<h2>1000</h2>
+								<p>No of Customers</p>
+							</div>
+							<div class="admin-card-icon">
+								<i class="fa-solid fa-users"></i>
+							</div>
+						</div>
+					</div>
+
+				</div>
+			</div>
+
+			<div style="" class="chart-div">
+				<div id="chartContainer"></div>
+
+				<div class="btns-div">
+					<div class="float">
+						<button class="day-btn" onclick="showWeekly()">Weekly</button>
+						<button class="day-btn" onclick="showQuarterly()">Monthly</button>
+						<button class="day-btn" onclick="showMonthly()">Yearly</button>
+					</div>
+				</div>
+			</div>
+
+		</div>
 
 
+	</main>
+	<script src="js/chartScript.js"></script>
 
-<script>
+	<script src="js/adminscript.js"></script>
+	
+	<script>
 	window.onload = function() {
 		var chart = new CanvasJS.Chart("chartContainer", {
 			animationEnabled : true,
@@ -164,91 +449,5 @@
 		}
 	}
 </script>
-</head>
-
-
-
-<body>
-
-	<main>
-		<jsp:include page="header.jsp"></jsp:include>
-		<div class="bottom">
-			<jsp:include page="sidenav.jsp"></jsp:include>
-
-			<div class="right" style="width: 100%;">
-				<div class="admin-card-div">
-					<div class="admin-card">
-						<div class="admin-card-content">
-							<h2>1000</h2>
-							<p>No of Sellers</p>
-						</div>
-						<div class="admin-card-icon">
-							<i class="fa-regular fa-user"></i>
-						</div>
-					</div>
-
-					<div class="admin-card">
-						<div class="admin-card-content">
-							<h2>1000</h2>
-							<p>No of Service Provider</p>
-						</div>
-						<div class="admin-card-icon">
-							<i class="fa-solid fa-user-tie"></i>
-						</div>
-					</div>
-
-					<div class="admin-card">
-						<div class="admin-card-content">
-							<h2>1000</h2>
-							<p>No of Services</p>
-						</div>
-						<div class="admin-card-icon">
-							<i class="fa-brands fa-servicestack"></i>
-						</div>
-					</div>
-
-					<div class="admin-card">
-						<div class="admin-card-content">
-							<h2>1000</h2>
-							<p>No of Manufacturers</p>
-						</div>
-						<div class="admin-card-icon">
-							<i class="fa-solid fa-industry"></i>
-						</div>
-					</div>
-
-					<div class="admin-card">
-						<div class="admin-card-content">
-							<h2>1000</h2>
-							<p>No of Customers</p>
-						</div>
-						<div class="admin-card-icon">
-							<i class="fa-solid fa-users"></i>
-						</div>
-					</div>
-				</div>
-
-				<div style="" class="chart-div">
-					<div id="chartContainer"></div>
-
-					<div class="btns-div">
-						<div class="float">
-							<button class="day-btn" onclick="showWeekly()">Weekly</button>
-							<button class="day-btn" onclick="showQuarterly()">Monthly</button>
-							<button class="day-btn" onclick="showMonthly()">Yearly</button>
-						</div>
-					</div>
-				</div>
-
-
-
-			</div>
-		</div>
-	</main>
-
-	<script src="https://canvasjs.com/assets/script/jquery-1.11.1.min.js"></script>
-	<script src="https://cdn.canvasjs.com/canvasjs.min.js"></script>
-
 </body>
 </html>
-

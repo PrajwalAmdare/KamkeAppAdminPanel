@@ -26,81 +26,36 @@ pageEncoding="ISO-8859-1"%>
     />
     <title>Admin Dashboard</title>
     <link rel="stylesheet" href="css/admin.css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
-        integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A=="
-        crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Delicious+Handrawn&family=Knewave&family=Nunito:ital,wght@0,200..1000;1,200..1000&family=Outfit:wght@100..900&family=Playwrite+IN:wght@100..400&family=Playwrite+VN:wght@100..400&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Satisfy&display=swap"
-        rel="stylesheet">
-        <script src="js/adminscript.js"></script>
   </head>
-  
   <body>
-    
-            <div class="top">
-                <div class="top-left">
-                    <div class="top-btn-div">
-                        <i class="fa-solid fa-bars" onclick="clickSidebar()"></i>
-                    </div>
-                    <div class="top-search-icon-div">
-                        <i class="fa-solid fa-magnifying-glass" id="searchIcon" style="color: #007bff;"></i>
-                    </div>
-                    <div class="top-heading-div">
-                        <h2><a href="dashboard"> AdminDashboard</a></h2>
-                    </div>
-                    <div class="top-search-div">
-                        <input type="text" id="searchInput" placeholder="search........">
+    <header id="header" class="header fixed-top d-flex align-items-center">
+      <!-- Logo Section -->
+      <div class="d-flex align-items-center justify-content-between">
+        <a href="/index" class="logo d-flex align-items-center">
+          <img src="uploads/bikelogo.png"/>
+        </a>
+        <i class="bi bi-list toggle-sidebar-btn"></i>
+      </div>
 
-                        <span class="magnifying">
-                            <i class="fa-solid fa-magnifying-glass" style="color: #248AFD;"></i>
-                            <!-- hidden  -->
-                        </span>
-
-                    </div>
-                </div>
-                <div class="top-right">
-
-                    <div class="top-bell-msg-span">
-
-                        <div class="top-bell-div">
-                            <span class="icon"><i class="fa-solid fa-bell" style="color: #248AFD"></i></span>
-                            <span class="badge">5</span>
-                           
-                        </div>
-
-                        <div class="top-msg-div drop">
-                            <span class="icon"><i class="fa-regular fa-message" style="color: #248AFD; "></i></span>
-                            <span class="badge">5</span>
-                        </div>
-
-                    </div>
-                    <div class="top-profile-div">
-                        <span class="profile-span">
-                            <img src="uploads/profile.png">
-                            <!-- <span class="badge">5</span> -->
-                        </span>
-                        <div class="dropdown">
-                            <i class="fas fa-chevron-down"></i>
-                            <div class="dropdown-content">
-                                <a href="#">Link 1</a>
-                                <a href="#">Link 2</a>
-                                <a href="#">Link 3</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-
-            <div id="searchModal" class="search-modal">
-                <div class="search-modal-content">
-                    <span class="close" onclick="closeModal()">&times;</span>
-                    <input type="text" placeholder="Search...">
-                </div>
-            </div>
-        
-
+      <!-- Search Bar -->
+      <div class="search-bar">
+        <form
+          action=""
+          method="POST"
+          class="search-form d-flex align-items-center"
+        >
+          <input
+            type="text"
+            name="query"
+            id=""
+            placeholder="Search..."
+            title="Enter Search Keyword"
+          />
+          <button type="submit" title="Search">
+            <i class="bi bi-search"></i>
+          </button>
+        </form>
+      </div>
+    </header>
   </body>
 </html>

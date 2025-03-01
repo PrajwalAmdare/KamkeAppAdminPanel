@@ -13,10 +13,15 @@ public class JspViewController {
     public String getIndex() {
         return "index";
     }
+        
+    @GetMapping("/brand")
+    public String getBrand() {
+        return "brand";
+    }
     
-    @GetMapping("/login")
-    public String getLogin() {
-        return "login";
+    @GetMapping("/index")
+    public String getindex() {
+        return "index";
     }
 
     @GetMapping("/dashboard")
@@ -24,5 +29,20 @@ public class JspViewController {
         String role = authentication.getAuthorities().iterator().next().getAuthority();
         model.addAttribute("role", role);
         return "dashboard";
+    }
+    
+    @GetMapping("/listOfServiceProvider")
+    public String getListOfServiceProvider() {
+        return "listOfServiceProvider";
+    }
+    
+    @GetMapping("/listOfSeller")
+    public String getListOfSeller() {
+        return "listOfSeller";
+    }
+    
+    @GetMapping("/listOfManufactuere")
+    public String getListOfManufacturer() {
+        return "listOfManufactuere";
     }
 }

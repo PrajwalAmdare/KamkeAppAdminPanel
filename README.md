@@ -2,36 +2,32 @@
 
 ### 1. ✅ Authentication & Security  
 - Implemented **JWT-based login** using **Spring Security**  
-- Supports **multi-role login** (Admin, Service Provider, Seller, Manufacturer)  
+- Supports **multi-role login** (Admin,Customer, Service Provider, Seller, Manufacturer)  
 
 ### 2. ✅ User Management API  
 - `/register` → Register a new user  
-- `/login` → Authenticate user & generate token  
-- `/users` → Get all users  
-- `/users/{id}` → Get user by ID  
-- `/users/{id}` (PUT) → Update user info  
-- `/users/{id}` (DELETE) → Delete user  
+- `/login` → Authenticate user & generate token   
 
 ### 3. ✅ Service Provider API  
-- `/saveServiceProvider` → Register a service provider  
-- `/getAllServiceProviders` → Fetch all service providers  
-- `/getServiceProviderById/{id}` → Get a service provider by ID  
-- `/updateServiceProvider/{id}` → Update service provider details  
-- `/deleteServiceProvider/{id}` → Remove a service provider  
+- `/api/service-provider/saveServiceProvider` → Register a service provider  
+- `/api/service-provider/getAllServiceProviders` → Fetch all service providers  
+- `/api/service-provider/getServiceProviderById/{id}` → Get a service provider by ID  
+- `/api/service-provider/updateServiceProvider/{id}` → Update service provider details  
+- `/api/service-provider/deleteServiceProvider/{id}` → Remove a service provider  
 
 ### 4. ✅ Seller API  
-- `/saveSeller` → Register a seller  
-- `/getAllSellers` → Get all sellers  
-- `/getSellerById/{id}` → Fetch seller details  
-- `/updateSeller/{id}` → Modify seller info  
-- `/deleteSeller/{id}` → Remove seller  
+- `/api/seller/saveSeller` → Register a seller  
+- `/api/seller/getAllSellers` → Get all sellers  
+- `/api/seller/getSellerById/{id}` → Fetch seller details  
+- `/api/seller/updateSeller/{id}` → Modify seller info  
+- `/api/seller/deleteSeller/{id}` → Remove seller  
 
 ### 5. ✅ Manufacturer API  
-- `/saveManufacturer` → Register a manufacturer  
-- `/getAllManufacturers` → Get all manufacturers  
-- `/getManufacturerById/{id}` → Fetch manufacturer details  
-- `/updateManufacturer/{id}` → Modify manufacturer info  
-- `/deleteManufacturer/{id}` → Remove manufacturer  
+- `/api/manufacturer/saveManufacturer` → Register a manufacturer  
+- `/api/manufacturer/getAllManufacturers` → Get all manufacturers  
+- `/api/manufacturer/getManufacturerById/{id}` → Fetch manufacturer details  
+- `/api/manufacturer/updateManufacturer/{id}` → Modify manufacturer info  
+- `/api/manufacturer/deleteManufacturer/{id}` → Remove manufacturer  
 
 ### 6. ✅ Product & Category API  
 - `/saveCategory` → Add a new category  

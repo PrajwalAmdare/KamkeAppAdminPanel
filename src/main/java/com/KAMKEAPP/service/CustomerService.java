@@ -1,5 +1,7 @@
 package com.KAMKEAPP.service;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -15,4 +17,8 @@ public class CustomerService {
 		customerRepository.save(customer);
 		
 	}
+
+	public List<Customer> getAllCustomers() {
+        return customerRepository.findAll();
+    }
 }
