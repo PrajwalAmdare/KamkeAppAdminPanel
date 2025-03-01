@@ -57,7 +57,7 @@ body {
 				</ol>
 			</nav>
 
-			<div style="width: 100%;">
+			<!-- <div style="width: 100%;">
 				<table class="table table-striped">
 					<thead>
 						<tr>
@@ -111,10 +111,59 @@ body {
 						</tr>
 					</tbody>
 				</table>
+			</div> -->
+
+
+			<div class="dashboard mt-5">
+				<div class="row">
+					<div class="col-lg-12">
+						<div class="card recent-sales overflow-auto">
+
+							<div class="card-body p-0"
+								style="height: 500px; width: 100%; overflow: auto">
+								<table class="table table-borderless datatable"
+									id="membershipTable">
+									<thead class="table-light"
+										style="position: sticky; top: 0; left: 0">
+										<tr style="font-family: 'Poppins', sans-serif">
+											<th>Sr.no</th>
+											<th>Provider name</th>
+											<th>Business type</th>
+											<th>Location</th>
+											<th>Email</th>
+											<th>Services Offered</th>
+											<th>Experience</th>
+											<th>Actions</th>
+										</tr>
+									</thead>
+									<tbody id="tableBody">
+										<tr>
+											<th scope="row">1</th>
+											<td>Mark</td>
+											<td>Otto</td>
+											<td>@mdo</td>
+											<td>Mark</td>
+											<td>Otto</td>
+											<td>@mdo</td>
+											<td class="action-button"><i class="fa-solid fa-eye"
+												type="button" data-toggle="modal"
+												data-target="#exampleModal" style="color:yellow;"></i> <i
+												class="fa-solid fa-pen-to-square"  style="color:green;"></i> <i
+												class="fa-solid fa-trash" style="color:red;"></i></td>
+										</tr>
+										<!-- Data will be loaded dynamically -->
+									</tbody>
+								</table>
+							</div>
+						</div>
+					</div>
+				</div>
 			</div>
 
+
+
 			<!-- Button trigger modal -->
-			<button type="button" class="btn btn-primary" data-toggle="modal"
+			<!-- <button type="button" class="btn btn-primary" data-toggle="modal"
 				data-target=".bd-example-modal-lg">Large modal</button>
 
 			<div class="modal fade bd-example-modal-lg" tabindex="-1"
@@ -122,7 +171,7 @@ body {
 				<div class="modal-dialog modal-lg">
 					<div class="modal-content">...</div>
 				</div>
-			</div>
+			</div> -->
 
 
 
