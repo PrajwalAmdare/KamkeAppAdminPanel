@@ -147,7 +147,7 @@ body {
 											<td>@mdo</td>
 											<td class="action-button"><i class="fa-solid fa-eye"
 												type="button" data-toggle="modal"
-												data-target="#exampleModal" style="color:yellow;"></i> <i
+												data-target="#exampleModal" style="color:black;"></i> <i
 												class="fa-solid fa-pen-to-square"  style="color:green;"></i> <i
 												class="fa-solid fa-trash" style="color:red;"></i></td>
 										</tr>
