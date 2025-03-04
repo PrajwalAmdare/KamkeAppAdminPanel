@@ -37,6 +37,10 @@ body {
 	display: flex;
 	gap: 10px;
 }
+
+.modal-content {
+	margin-top: 20px;
+}
 </style>
 <link rel="stylesheet"
 	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
@@ -145,11 +149,17 @@ body {
 											<td>Mark</td>
 											<td>Otto</td>
 											<td>@mdo</td>
+
+											<td class="action-button"><i
+												class="fa-solid fa-pen-to-square" style="color: green;"></i>
+												<i class="fa-solid fa-trash" style="color: red;"></i></td>
+
 											<td class="action-button"><i class="fa-solid fa-eye"
 												type="button" data-toggle="modal"
 												data-target="#exampleModal" style="color:black;"></i> <i
 												class="fa-solid fa-pen-to-square"  style="color:green;"></i> <i
 												class="fa-solid fa-trash" style="color:red;"></i></td>
+
 										</tr>
 										<!-- Data will be loaded dynamically -->
 									</tbody>
@@ -163,15 +173,194 @@ body {
 
 
 			<!-- Button trigger modal -->
-			<!-- <button type="button" class="btn btn-primary" data-toggle="modal"
+			<button type="button" class="btn btn-primary" data-toggle="modal"
 				data-target=".bd-example-modal-lg">Large modal</button>
 
 			<div class="modal fade bd-example-modal-lg" tabindex="-1"
 				role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
 				<div class="modal-dialog modal-lg">
-					<div class="modal-content">...</div>
+					<div class="modal-content">
+						<h2 style="margin: auto; margin-top: 20px; margin-bottom: 20px;">Service
+							Provider Form</h2>
+						<div class="row plan-header" style="padding: 20px;">
+							<div class="col-lg-4">
+								<div class="d-flex flex-column formFields">
+									<label>Name</label> <input type="text" placeholder="Name"
+										required />
+								</div>
+							</div>
+
+							<div class="col-lg-4">
+								<div class="d-flex flex-column formFields">
+									<label>Middle name</label> <input type="text"
+										placeholder="Middle name" required />
+								</div>
+							</div>
+
+							<div class="col-lg-4">
+								<div class="d-flex flex-column formFields">
+									<label>Last name</label> <input type="text"
+										placeholder="Last name" required />
+								</div>
+							</div>
+
+							<div class="col col-lg-4">
+								<label style="font-size: 14px">Gender</label> <select
+									id="planFor" required class="form-control selectField"
+									style="margin-top: -5px;">
+									<option value="">Select Gender</option>
+									<option value="Male">Male</option>
+									<option value="Female">Female</option>
+									<option value="Other">Other</option>
+
+								</select>
+							</div>
+
+
+							<div class="col-lg-4">
+								<div class="d-flex flex-column formFields">
+									<label>Contact no</label> <input type="text"
+										placeholder="Contact no" required />
+								</div>
+							</div>
+
+							<div class="col-lg-4">
+								<div class="d-flex flex-column formFields">
+									<label>Email</label> <input type="email" placeholder="Email"
+										required />
+								</div>
+							</div>
+
+							<div class="col-lg-4">
+								<div class="d-flex flex-column formFields">
+									<label>Address</label>
+									<textarea type="text" placeholder="Address" required> </textarea>
+								</div>
+							</div>
+
+							<div class="col col-lg-4">
+								<label style="font-size: 14px">Skills</label> <select
+									id="planFor" required class="form-control selectField"
+									style="margin-top: -5px;">
+									<option value="">Select Your Skills</option>
+									<option value="Male">Male</option>
+									<option value="Female">Female</option>
+									<option value="Other">Other</option>
+
+								</select>
+							</div>
+
+							<div class="col col-lg-4">
+								<label style="font-size: 14px">Qualification</label> <select
+									id="planFor" required class="form-control selectField"
+									style="margin-top: -5px;">
+									<option value="">Select Your Qualification</option>
+									<option value="Male">Male</option>
+									<option value="Female">Female</option>
+									<option value="Other">Other</option>
+
+								</select>
+							</div>
+
+						</div>
+
+						<div class="row plan-header"
+							style="padding: 20px; margin-top: -5px;">
+							<div class="col-lg-4">
+								<label style="font-size: 14px">Membership Certification</label>
+								<select id="planFor" required class="form-control selectField"
+									style="margin-top: -5px;">
+									<option value="">Select</option>
+									<option value="Male">Male</option>
+									<option value="Female">Female</option>
+									<option value="Other">Other</option>
+
+								</select>
+							</div>
+
+							<div class="col-lg-4">
+								<label style="font-size: 14px">Range of Service</label> <select
+									id="planFor" required class="form-control selectField"
+									style="margin-top: -5px;">
+									<option value="">Select</option>
+									<option value="Male">Male</option>
+									<option value="Female">Female</option>
+									<option value="Other">Other</option>
+								</select>
+							</div>
+
+							<div class="col-lg-4">
+								<div class="d-flex flex-column formFields">
+									<label>Visit Charge</label> <input type="text"
+										placeholder="Visit Charge" required />
+								</div>
+							</div>
+
+							<div class="col-lg-4">
+								<label style="font-size: 14px">Choose Your Service</label> <select
+									id="planFor" required class="form-control selectField"
+									style="margin-top: -5px;">
+									<option value="">Select Your Service</option>
+									<option value="Male">Male</option>
+									<option value="Female">Female</option>
+									<option value="Other">Other</option>
+								</select>
+							</div>
+
+							<div class="col-lg-4">
+								<div class="d-flex flex-column formFields">
+									<label>Team of</label> <input type="text" placeholder="Team of"
+										required />
+								</div>
+							</div>
+
+							<div class="col-lg-4">
+								<label style="font-size: 14px">Consultant for</label> <select
+									id="planFor" required class="form-control selectField"
+									style="margin-top: -5px;">
+									<option value="">Select Your Service</option>
+									<option value="Male">Male</option>
+									<option value="Female">Female</option>
+									<option value="Other">Other</option>
+								</select>
+							</div>
+
+							<div class="col-lg-4">
+								<div class="d-flex flex-column formFields">
+									<label>Proprietor name</label> <input type="text"
+										placeholder="Proprietor name" required />
+								</div>
+							</div>
+
+							<div class="col col-lg-4">
+								<label style="font-size: 14px">Expertise in</label> <select
+									id="planFor" required class="form-control selectField"
+									style="margin-top: -5px;">
+									<option value="">Expertise in</option>
+									<option value="Male">Male</option>
+									<option value="Female">Female</option>
+									<option value="Other">Other</option>
+
+								</select>
+							</div>
+
+							<div class="col col-lg-4">
+								<label style="font-size: 14px">Experience in</label> <select
+									id="planFor" required class="form-control selectField"
+									style="margin-top: -5px;">
+									<option value="">Select Your Skills</option>
+									<option value="Male">Male</option>
+									<option value="Female">Female</option>
+									<option value="Other">Other</option>
+
+								</select>
+							</div>
+
+
+						</div>
+					</div>
 				</div>
-			</div> -->
+			</div>
 
 
 
