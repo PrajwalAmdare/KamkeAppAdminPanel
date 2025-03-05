@@ -153,7 +153,7 @@ public class AuthController {
             // Fetch user by username and role
             Optional<User> optionalUser = userRepository.findByUsernameAndRole(authRequest.getUsername(), authRequest.getRole());
 
-            if (optionalUser.isEmpty()) {
+            if (!optionalUser.isEmpty()) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                         .body(new ApiResponse("error", "Invalid username or role", null));
             }
