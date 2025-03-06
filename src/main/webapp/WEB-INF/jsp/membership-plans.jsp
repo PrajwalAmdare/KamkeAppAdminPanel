@@ -22,7 +22,7 @@
 			<nav>
 				<ol class="breadcrumb">
 					<li class="breadcrumb-item"><a href="index"> <i
-							class="fa-brands fa-servicestack" style="font-size: 25px;"></i>
+							class="bi bi-menu-button-wide " style="font-size: 20px;"></i>
 					</a></li>
 					<li class="breadcrumb-item action">Add Membership Plan</li>
 				</ol>
