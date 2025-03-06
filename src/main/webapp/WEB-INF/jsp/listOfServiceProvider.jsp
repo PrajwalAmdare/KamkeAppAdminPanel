@@ -72,9 +72,6 @@ body {
 				</ol>
 			</nav>
 
-
-
-
 			<div class="dashboard mt-5">
 				<div class="row">
 					<div class="col-lg-12">
@@ -106,6 +103,7 @@ body {
 											<td>Mark</td>
 											<td>Otto</td>
 											<td>@mdo</td>
+
 											<td class="action-button">
 												<button type="button" data-toggle="modal"
 													class="action-btns" data-target=".bd-example-modal-lg">
@@ -125,9 +123,6 @@ body {
 					</div>
 				</div>
 			</div>
-
-
-
 			<!-- Button trigger modal -->
 
 			<div class="modal fade bd-example-modal-lg" tabindex="-1"

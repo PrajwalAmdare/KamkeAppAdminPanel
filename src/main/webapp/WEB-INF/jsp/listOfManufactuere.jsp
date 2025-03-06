@@ -109,6 +109,7 @@ body {
 											<td>Mark</td>
 											<td>Otto</td>
 											<td>@mdo</td>
+
 											<td class="action-button">
 												<button type="button" data-toggle="modal"
 													class="action-btns" data-target=".bd-example-modal-lg">
@@ -119,6 +120,7 @@ body {
 													<i class="fa-solid fa-trash" style="color: red;"></i>
 												</button>
 											</td>
+
 										</tr>
 										<!-- Data will be loaded dynamically -->
 									</tbody>

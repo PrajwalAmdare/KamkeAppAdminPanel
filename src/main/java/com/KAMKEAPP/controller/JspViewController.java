@@ -48,6 +48,11 @@ public class JspViewController {
         return "listOfManufactuere";
     }
     
+    @GetMapping("/listOfCustomer")
+    public String getListOfCustomer() {
+        return "listOfCustomer";
+    }
+    
     @GetMapping("/membership")
     public String membershipPage() {
         return "membership-plans"; // Redirects to JSP page

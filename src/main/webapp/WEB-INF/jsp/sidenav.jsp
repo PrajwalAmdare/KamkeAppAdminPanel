@@ -70,8 +70,8 @@
 
 				<ul id="customer-nav" class="nav-content collapse"
 					data-bs-parent="#customer-nav">
-					<li><a href="#"> <i class="bi bi-circle"></i> <span
-							style="font-family: 'Poppins', sans-serif">option A</span>
+					<li><a href="listOfCustomer"> <i class="bi bi-circle"></i> <span
+							style="font-family: 'Poppins', sans-serif">List Of Customer</span>
 					</a></li>
 
 					<li><a href="#"> <i class="bi bi-circle"></i> <span
@@ -104,20 +104,25 @@
 			<li class="nav-item"><a class="nav-link collapsed"
 				data-bs-target="#manufacturer-nav" data-bs-toggle="collapse">
 					<div class="d-flex">
+
 						<i class="fa-solid fa-industry"></i> <span
-							style="font-family: 'Poppins', sans-serif">Manufacturer</span>
+							style="font-family: 'Poppins', sans-serif">BO\MFG</span>
+
 					</div> <i class="bi bi-chevron-down"></i>
 			</a>
 
 				<ul id="manufacturer-nav" class="nav-content collapse"
 					data-bs-parent="#service-nav">
-					<li><a href="listOfManufactuere"> <i class="bi bi-circle"></i>
-							<span style="font-family: 'Poppins', sans-serif">List Of
-								Manufacturer</span>
+
+					
+
+					<li><a href="listOfManufactuere"> <i class="bi bi-circle"></i> <span
+							style="font-family: 'Poppins', sans-serif">List Of BO\MFG</span>
+
 					</a></li>
 
 					<li><a href="#"> <i class="bi bi-circle"></i> <span
-							style="font-family: 'Poppins', sans-serif">option B</span>
+							style="font-family: 'Poppins', sans-serif">List Of Brand\Product</span>
 					</a></li>
 				</ul></li>
 
@@ -135,9 +140,6 @@
 							style="font-family: 'Poppins', sans-serif">List Of Seller</span>
 					</a></li>
 
-					<li><a href="model"> <i class="bi bi-circle"></i> <span
-							style="font-family: 'Poppins', sans-serif">option B</span>
-					</a></li>
 				</ul></li>
 
 			<li class="nav-item"><a class="nav-link collapsed"
