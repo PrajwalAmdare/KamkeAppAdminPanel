@@ -1,25 +1,32 @@
 package com.KAMKEAPP.controller;
 
+import java.awt.PageAttributes.MediaType;
+import java.io.IOException;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collector;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.KAMKEAPP.DTOs.ApiResponse;
 import com.KAMKEAPP.model.Customer;
 import com.KAMKEAPP.model.Manufacturer;
 import com.KAMKEAPP.model.MembershipPlan;
 import com.KAMKEAPP.model.Seller;
+import com.KAMKEAPP.model.ServiceCategory;
 import com.KAMKEAPP.model.ServiceProvider;
 import com.KAMKEAPP.service.CustomerService;
 import com.KAMKEAPP.service.ManufacturerService;
@@ -31,6 +38,9 @@ import com.KAMKEAPP.service.UserService;
 @RequestMapping("/api/admin")
 @PreAuthorize("hasAuthority('ADMIN')")
 public class AdminController {
+	
+	@Value("${upload.directory}")
+	private String uploadDirectory;
 	
 	@Autowired
     private CustomerService customerService;
@@ -122,4 +132,49 @@ public class AdminController {
             ? new ApiResponse("success", "Pending service providers retrieved successfully.", pendingProviders)
             : new ApiResponse("failure", "No pending service providers found.", null);
     }
+    
+    
+// service category 
+    
+	/*
+	 * // Fetch all categories
+	 * 
+	 * @GetMapping("/getAllCategories") public ResponseEntity<ApiResponse>
+	 * getAllCategories() { List<ServiceCategory> categories =
+	 * serviceCategoryService.getAllCategories();
+	 * 
+	 * List<Map<String, Object>> data = categories.stream().map(category -> Map.of(
+	 * "id", category.getId(), "categoryName", category.getCategoryName(),
+	 * "categoryImage", category.getCategoryImage() )).collect(Collectors.toList());
+	 * 
+	 * return ResponseEntity.ok(new ApiResponse("success", "Categories retrieved",
+	 * data)); }
+	 * 
+	 * // Save or Update Category
+	 * 
+	 * @PostMapping(value = "/saveOrUpdate", consumes =
+	 * {MediaType.MULTIPART_FORM_DATA_VALUE}) public ResponseEntity<ApiResponse>
+	 * saveOrUpdateCategory(
+	 * 
+	 * @RequestParam(value = "id", required = false) Long id,
+	 * 
+	 * @RequestParam("categoryName") String categoryName,
+	 * 
+	 * @RequestParam(value = "imageFile", required = false) MultipartFile imageFile)
+	 * throws IOException {
+	 * 
+	 * if (id == null) { serviceCategoryService.saveCategory(categoryName,
+	 * imageFile); return ResponseEntity.ok(new ApiResponse("success",
+	 * "Category saved successfully", null)); } else {
+	 * serviceCategoryService.updateCategory(id, categoryName, imageFile); return
+	 * ResponseEntity.ok(new ApiResponse("success", "Category updated successfully",
+	 * null)); } }
+	 * 
+	 * // Delete a category
+	 * 
+	 * @DeleteMapping("/delete/{id}") public ResponseEntity<ApiResponse>
+	 * deleteCategory(@PathVariable Long id) {
+	 * serviceCategoryService.deleteCategory(id); return ResponseEntity.ok(new
+	 * ApiResponse("success", "Category deleted successfully", null)); }
+	 */
 }

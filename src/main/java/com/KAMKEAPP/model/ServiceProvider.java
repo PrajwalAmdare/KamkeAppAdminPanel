@@ -27,6 +27,9 @@ public class ServiceProvider {
     
     @Column(nullable = true)
     private boolean flag;
+    
+    @Column(nullable = true)
+    private String availibility;
 
 	public Long getId() {
 		return id;
@@ -76,6 +79,13 @@ public class ServiceProvider {
 		this.flag = flag;
 	}
 
+	public String getAvailibility() {
+		return availibility;
+	}
+
+	public void setAvailibility(String availibility) {
+		this.availibility = availibility;
+	}
     
     
 }

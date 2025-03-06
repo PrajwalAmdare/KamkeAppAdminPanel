@@ -5,23 +5,37 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.KAMKEAPP.model.MembershipPlan;
+import com.KAMKEAPP.model.ServiceCategory;
 import com.KAMKEAPP.model.User;
 import com.KAMKEAPP.repo.MembershipPlanRepository;
+import com.KAMKEAPP.repo.ServiceCategoryRepository;
 import com.KAMKEAPP.repo.UserRepository;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class UserService implements UserDetailsService {
+	
+	private final String uploadDirectory = "uploads/";
 
     @Autowired
     private UserRepository userRepository;
     
     @Autowired
     private MembershipPlanRepository membershipPlanRepository;
+    
+    @Autowired
+    private ServiceCategoryRepository serviceCategoryRepository;
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
@@ -63,7 +77,67 @@ public class UserService implements UserDetailsService {
         return membershipPlanRepository.findById(id).orElse(null);
     }
 
+    public List<ServiceCategory> getAllCategories() {
+        return serviceCategoryRepository.findAll();
+    }
 
-	
+    public ServiceCategory saveCategory(String categoryName, MultipartFile imageFile) throws IOException {
+        ensureUploadDirectoryExists();
+
+        String imageName = saveFile(imageFile);
+        ServiceCategory category = new ServiceCategory();
+        category.setCategoryName(categoryName);
+        category.setCategoryImage(imageName);
+
+        return serviceCategoryRepository.save(category);
+    }
+
+    public ServiceCategory updateCategory(Long id, String categoryName, MultipartFile imageFile) throws IOException {
+        Optional<ServiceCategory> optionalCategory = serviceCategoryRepository.findById(id);
+        if (optionalCategory.isPresent()) {
+            ServiceCategory category = optionalCategory.get();
+            category.setCategoryName(categoryName);
+
+            if (imageFile != null && !imageFile.isEmpty()) {
+                String imageName = saveFile(imageFile);
+                category.setCategoryImage(imageName);
+            }
+
+            return serviceCategoryRepository.save(category);
+        }
+        throw new RuntimeException("Category not found");
+    }
+
+    public void deleteCategory(Long id) {
+        Optional<ServiceCategory> optionalCategory = serviceCategoryRepository.findById(id);
+        if (optionalCategory.isPresent()) {
+            String imageName = optionalCategory.get().getCategoryImage();
+            deleteFile(imageName);
+            serviceCategoryRepository.deleteById(id);
+        }
+    }
+
+    private void ensureUploadDirectoryExists() {
+        File directory = new File(uploadDirectory);
+        if (!directory.exists()) {
+            directory.mkdirs();
+        }
+    }
+
+    private String saveFile(MultipartFile file) throws IOException {
+        String originalFilename = file.getOriginalFilename();
+        Path filePath = Paths.get(uploadDirectory, originalFilename);
+        Files.copy(file.getInputStream(), filePath);
+        return originalFilename;
+    }
+
+    private void deleteFile(String fileName) {
+        Path filePath = Paths.get(uploadDirectory, fileName);
+        try {
+            Files.deleteIfExists(filePath);
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to delete file: " + fileName);
+        }
+    }
 }
 
