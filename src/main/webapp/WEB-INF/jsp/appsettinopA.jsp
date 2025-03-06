@@ -98,8 +98,8 @@
 
 					<div class="col-lg-2 col-6 text-center mt-lg-0 mt-4">
 						<button class="day-btn" onclick=""
-							style="width: 150px; margin-top: -5px; height: 45px; background-color: red;"
-							data-toggle="modal" data-target=".bd-example-modal-sm">Delete</button>
+							style="width: 150px; margin-top: -5px; height: 45px; background-color: green;"
+							data-toggle="modal" data-target=".bd-example-modal-sm">Show Table</button>
 					</div>
 
 					<div class="modal fade bd-example-modal-sm" tabindex="-1"
@@ -189,8 +189,8 @@
 
 					<div class="col-lg-2 col text-center  mt-lg-0 mt-4">
 						<button class="day-btn" onclick=""
-							style="width: 150px; margin-top: -5px; height: 45px; background-color: red;"
-							data-toggle="modal" data-target=".bd-example-modal-sm">Delete</button>
+							style="width: 150px; margin-top: -5px; height: 45px; background-color: green;"
+							data-toggle="modal" data-target=".bd-example-modal-sm">Show Table</button>
 					</div>
 
 					<div class="modal fade bd-example-modal-sm" tabindex="-1"
