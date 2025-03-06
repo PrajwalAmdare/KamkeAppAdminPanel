@@ -13,4 +13,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
 	Optional<User> findByMobileNo(String mobileNumber);
 
 	Optional<User> findByUsernameAndRole(String username, Role role);
+
+	Optional<User> findByMobileNoAndRole(String mobileNo, Role role);
 }

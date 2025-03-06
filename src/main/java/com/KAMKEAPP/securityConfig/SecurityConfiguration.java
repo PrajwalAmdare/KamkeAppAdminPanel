@@ -35,7 +35,7 @@ public class SecurityConfiguration {
 																							// /manufacturer
 						// Uncomment the line below to disable security (for development or Postman
 						// usage.
-						// .anyRequest().permitAll();
+						//.anyRequest().permitAll()
 						/*
 						 * .antMatchers("/api/admin/**", "/api/customer/**", "/api/seller/**",
 						 * "/api/service-provider/**", "/api/manufacturer/**").permitAll()
@@ -73,7 +73,7 @@ public class SecurityConfiguration {
 			public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
 					Authentication authentication) throws IOException, ServletException {
 				if (authentication.getAuthorities().contains(new SimpleGrantedAuthority("ADMIN"))) {
-					response.sendRedirect("index"); // Allow admin to access
+					response.sendRedirect("/index"); // Allow admin to access
 				} else {
 					response.sendRedirect("/login?error=not_admin"); // Redirect if not ADMIN
 				}
