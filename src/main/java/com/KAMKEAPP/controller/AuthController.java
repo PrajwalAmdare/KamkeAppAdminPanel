@@ -115,9 +115,14 @@ public class AuthController {
                     seller.setGstNumber(request.getGstNumber());
                     seller.setUsername(request.getUsername());
                     seller.setMobileNo(request.getMobileNo());
-                    seller.setFlag(false);
+                    seller.setEmailAddress(request.getEmailAddress());
+                    seller.setProprietorName(request.getProprietorName());
+                    seller.setShopOpenTime(request.getShopOpenTime());
+                    seller.setSellerType(request.getSellerType());
+                    seller.setFlag(false); // Default to inactive until verification
                     sellerService.save(seller);
                     break;
+
 
                 case MANUFACTURER:
                     Manufacturer manufacturer = new Manufacturer();
@@ -153,7 +158,7 @@ public class AuthController {
             // Fetch user by username and role
             Optional<User> optionalUser = userRepository.findByUsernameAndRole(authRequest.getUsername(), authRequest.getRole());
 
-            if (!optionalUser.isEmpty()) {
+            if (!optionalUser.isPresent()) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                         .body(new ApiResponse("error", "Invalid username or role", null));
             }

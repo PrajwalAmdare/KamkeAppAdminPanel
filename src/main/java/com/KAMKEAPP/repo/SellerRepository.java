@@ -11,4 +11,6 @@ public interface SellerRepository extends JpaRepository<Seller, Long> {
     Optional<Seller> findByUsername(String username);
 
 	Optional<Seller> findByMobileNo(String mobileNumber);
+
+	Optional<Seller> findByEmailAddress(String emailAddress);
 }
