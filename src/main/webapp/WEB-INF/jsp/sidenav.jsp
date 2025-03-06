@@ -70,8 +70,9 @@
 
 				<ul id="customer-nav" class="nav-content collapse"
 					data-bs-parent="#customer-nav">
-					<li><a href="listOfCustomer"> <i class="bi bi-circle"></i> <span
-							style="font-family: 'Poppins', sans-serif">List Of Customer</span>
+					<li><a href="listOfCustomer"> <i class="bi bi-circle"></i>
+							<span style="font-family: 'Poppins', sans-serif">List Of
+								Customer</span>
 					</a></li>
 
 					<li><a href="#"> <i class="bi bi-circle"></i> <span
@@ -94,7 +95,6 @@
 							style="font-family: 'Poppins', sans-serif">List Of Service
 								Provider</span>
 					</a></li>
-
 					<li><a href="serviceDropdown"> <i class="bi bi-circle"></i> <span
 							style="font-family: 'Poppins', sans-serif">List of
 								services</span>
@@ -113,16 +113,13 @@
 
 				<ul id="manufacturer-nav" class="nav-content collapse"
 					data-bs-parent="#service-nav">
-
-					
-
 					<li><a href="listOfManufactuere"> <i class="bi bi-circle"></i> <span
 							style="font-family: 'Poppins', sans-serif">List Of BO\MFG</span>
-
 					</a></li>
 
 					<li><a href="#"> <i class="bi bi-circle"></i> <span
-							style="font-family: 'Poppins', sans-serif">List Of Brand\Product</span>
+							style="font-family: 'Poppins', sans-serif">List Of
+								Brand\Product</span>
 					</a></li>
 				</ul></li>
 
@@ -139,7 +136,10 @@
 					<li><a href="listOfSeller"> <i class="bi bi-circle"></i> <span
 							style="font-family: 'Poppins', sans-serif">List Of Seller</span>
 					</a></li>
-
+					<li><a href="model"> <i class="bi bi-circle"></i> <span
+							style="font-family: 'Poppins', sans-serif">List Of
+								Brand\Product</span>
+					</a></li>
 				</ul></li>
 
 			<li class="nav-item"><a class="nav-link collapsed"
@@ -162,7 +162,7 @@
 					</a></li>
 				</ul></li>
 
-			<li class="nav-item"><a href="/logout"
+			<li class="nav-item"><a href="#" onclick="confirmLogout(event)"
 				class="nav-link collapsed d-flex justify-content-start"> <i
 					class="fa-solid fa-arrow-right-from-bracket"
 					style="color: #002d62;"></i> <span
@@ -173,5 +173,14 @@
 			</li>
 		</ul>
 	</aside>
+	<script>
+    function confirmLogout(event) {
+        event.preventDefault(); // Stop immediate navigation
+
+        if (confirm("Are you sure you want to logout?")) {
+            window.location.href = "/logout"; // Redirect if confirmed
+        }
+    }
+</script>
 </body>
 </html>

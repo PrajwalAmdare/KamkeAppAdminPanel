@@ -4,6 +4,7 @@ package com.KAMKEAPP.DTOs;
 import com.KAMKEAPP.model.Role;
 
 public class RegistrationRequest {
+	private long id;
     private String username;
     private String password;
     private String mobileNo;
@@ -18,6 +19,7 @@ public class RegistrationRequest {
     // Service Provider fields
     private String companyName;
     private String serviceType;
+    private String availibility;
 
     // Seller fields
     private String shopName;
@@ -26,6 +28,21 @@ public class RegistrationRequest {
     // Manufacturer fields
     private String brandName;
     private String brandWebsite;
+    
+    
+	
+	public String getAvailibility() {
+		return availibility;
+	}
+	public void setAvailibility(String availibility) {
+		this.availibility = availibility;
+	}
+	public long getId() {
+		return id;
+	}
+	public void setId(long id) {
+		this.id = id;
+	}
 	public String getUsername() {
 		return username;
 	}

@@ -19,8 +19,6 @@ public class Customer {
     @Column(nullable = true)
     private String mobileNo;
        
-    @Column(nullable = true)
-    private String customerType;
     
     @Column(nullable = true)
     private String address;
@@ -52,13 +50,6 @@ public class Customer {
 		this.mobileNo = mobileNo;
 	}
 
-	public String getCustomerType() {
-		return customerType;
-	}
-
-	public void setCustomerType(String customerType) {
-		this.customerType = customerType;
-	}
 
 	public String getAddress() {
 		return address;
