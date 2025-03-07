@@ -56,8 +56,13 @@
 					</a></li>
 
 					<li><a href="bannerImage"> <i class="bi bi-circle"></i> <span
-							style="font-family: 'Poppins', sans-serif">option B</span>
+							style="font-family: 'Poppins', sans-serif">Banner Setting</span>
 					</a></li>
+					
+					<li><a href="serviceDropdown"> <i class="bi bi-circle"></i> <span
+							style="font-family: 'Poppins', sans-serif">Service Setting</span>
+					</a></li>
+					
 				</ul></li>
 
 			<li class="nav-item"><a class="nav-link collapsed"

@@ -1,334 +1,157 @@
+<%@ page language="java" contentType="text/html; charset=ISO-8859-1"
+	pageEncoding="ISO-8859-1"%>
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Service Provider Form</title>
+<meta charset="ISO-8859-1" />
+<title>Add Advertisement Banner</title>
+<link rel="stylesheet" href="css/admin.css" />
+<script src="https://kit.fontawesome.com/ae73087723.js"
+	crossorigin="anonymous"></script>
+<link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css"
+	rel="stylesheet" />
+<script
+	src="https://cdnjs.cloudflare.com/ajax/libs/apexcharts/3.46.0/apexcharts.min.js"></script>
 <link rel="stylesheet"
-	href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css"
-	integrity="sha384-TX8t27EcRE3e/ihU7zmQxVncDAy5uIKz4rEkgIXeMed4M0jlfIDPvg6uqKI2xXr2"
-	crossorigin="anonymous">
-<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"
-	integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj"
+	href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" />
+<script
+	src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
+	integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r"
 	crossorigin="anonymous"></script>
 <script
-	src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.bundle.min.js"
-	integrity="sha384-ho+j7jyWK8fNQe+A12Hb8AhRq26LrZ/JpcUGGOn+Y7RsweNrtN/tE3MoK7ZeZDyx"
+	src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js"
+	integrity="sha384-0pUGZvbkm6XF6gxjEnlmuGrJXVbNuzT9qBBavbLwCsOGabYfZo0T0to5eqruptLy"
 	crossorigin="anonymous"></script>
-<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"
-	integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj"
-	crossorigin="anonymous"></script>
+
 <script
-	src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"
-	integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN"
-	crossorigin="anonymous"></script>
-<script
-	src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.min.js"
-	integrity="sha384-w1Q4orYjBQndcko6MimVbzY0tgp4pWB4lZ7lr30WKz0vr/aWKhXdBNmNb5D92v7s"
-	crossorigin="anonymous"></script>
+	src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+</head>
+
 <style>
-body {
-	font-family: Arial, sans-serif;
-	background-color: #f4f4f4;
-	padding: 20px;
-}
-
-.action-button {
+.select-btn1, .select-btn2, .select-btn3, .select-btn4 {
 	display: flex;
-	gap: 10px;
+	justify-content: space-between;
+	align-items: center;
+	padding: 8px;
+	border: 1px solid rgb(224, 224, 224);
+	font-family: "Poppins", sans-serif;
+	cursor: pointer;
+	border-radius: 5px;
+	font-size: 14px;
+	color: rgb(110, 110, 110);
+	transition: all 0.8s ease-in-out linear;
 }
 
-.modal-content {
-	margin-top: 20px;
+.content {
+	position: absolute;
+	top: 100%;
+	left: 0;
+	right: 0;
+	background-color: #fff;
+	border: 1px solid #ccc;
+	display: none;
+	z-index: 999;
 }
 
-.data-container {
-	height: 500px;
-	overflow-y: scroll;
+.search {
+	display: flex;
+	align-items: center;
+	padding: 10px;
 }
 
-.action-btns {
-	border: none;
-	outline: none;
-	background-color: transparent;
+.search input {
+	width: 100%;
+	padding: 5px;
+}
+
+.options {
+	max-height: 200px;
+	overflow-y: auto;
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+
+.options li {
+	padding: 10px;
+	cursor: pointer;
+}
+
+.options li:hover {
+	background-color: #f0f0f0;
 }
 </style>
-<link rel="stylesheet"
-	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-</head>
+
 <body>
 	<jsp:include page="sidenav.jsp"></jsp:include>
 	<jsp:include page="header.jsp"></jsp:include>
 	<main id="main" class="main">
 		<div class="pagetitle">
-
-			<h1>List of Service Provider</h1>
+			<h1>Manage Banner Images</h1>
 			<nav>
 				<ol class="breadcrumb">
-					<li class="breadcrumb-item"><a href="index"> <i
-							class="fa-brands fa-servicestack" style="font-size: 25px;"></i>
+					<li class="breadcrumb-item"><a href=""> <i
+							class="fa-regular fa-address-book"></i>
 					</a></li>
-					<li class="breadcrumb-item action">List of Service Provider</li>
+					<li class="breadcrumb-item action">Manage Banner Images</li>
 				</ol>
 			</nav>
-
-
-
-
-			<div class="dashboard mt-5">
-				<div class="row">
-					<div class="col-lg-12">
-						<div class="card recent-sales overflow-auto">
-
-							<div class="card-body p-0"
-								style="height: 500px; width: 100%; overflow: auto">
-								<table class="table table-borderless datatable"
-									id="membershipTable">
-									<thead class="table-light"
-										style="position: sticky; top: 0; left: 0">
-										<tr style="font-family: 'Poppins', sans-serif">
-											<th>Sr.no</th>
-											<th>Provider name</th>
-											<th>Business type</th>
-											<th>Location</th>
-											<th>Email</th>
-											<th>Services Offered</th>
-											<th>Experience</th>
-											<th>Actions</th>
-										</tr>
-									</thead>
-									<tbody id="tableBody">
-										<tr>
-											<th scope="row">1</th>
-											<td>Mark</td>
-											<td>Otto</td>
-											<td>@mdo</td>
-											<td>Mark</td>
-											<td>Otto</td>
-											<td>@mdo</td>
-											<td class="action-button">
-												<button type="button" data-toggle="modal"
-													class="action-btns" data-target=".bd-example-modal-lg">
-													<i class="fa-solid fa-pen-to-square" style="color: green;"></i>
-												</button>
-												<button type="button" class="action-btns"
-													data-toggle="modal" data-target=".bd-example-modal-lg">
-													<i class="fa-solid fa-trash" style="color: red;"></i>
-												</button>
-											</td>
-										</tr>
-										<!-- Data will be loaded dynamically -->
-									</tbody>
-								</table>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-
-
-
-			<!-- Button trigger modal -->
-
-			<div class="modal fade bd-example-modal-lg" tabindex="-1"
-				role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
-				<div class="modal-dialog modal-lg">
-					<div class="modal-content">
-						<h2 style="margin: auto; margin-top: 20px; margin-bottom: 20px;">Service
-							Provider Form</h2>
-
-						<div class="data-container">
-							<div class="row plan-header" style="padding: 20px;">
-								<div class="col-lg-4">
-									<div class="d-flex flex-column formFields">
-										<label>Name</label> <input type="text" placeholder="Name"
-											required />
-									</div>
-								</div>
-
-								<div class="col-lg-4">
-									<div class="d-flex flex-column formFields">
-										<label>Middle name</label> <input type="text"
-											placeholder="Middle name" required />
-									</div>
-								</div>
-
-								<div class="col-lg-4">
-									<div class="d-flex flex-column formFields">
-										<label>Last name</label> <input type="text"
-											placeholder="Last name" required />
-									</div>
-								</div>
-
-								<div class="col col-lg-4">
-									<label style="font-size: 14px">Gender</label> <select
-										id="planFor" required class="form-control selectField"
-										style="margin-top: -5px;">
-										<option value="">Select Gender</option>
-										<option value="Male">Male</option>
-										<option value="Female">Female</option>
-										<option value="Other">Other</option>
-
-									</select>
-								</div>
-
-
-								<div class="col-lg-4">
-									<div class="d-flex flex-column formFields">
-										<label>Contact no</label> <input type="text"
-											placeholder="Contact no" required />
-									</div>
-								</div>
-
-								<div class="col-lg-4">
-									<div class="d-flex flex-column formFields">
-										<label>Email</label> <input type="email" placeholder="Email"
-											required />
-									</div>
-								</div>
-
-								<div class="col-lg-4">
-									<div class="d-flex flex-column formFields">
-										<label>Address</label>
-										<textarea type="text" placeholder="Address" required> </textarea>
-									</div>
-								</div>
-
-								<div class="col col-lg-4">
-									<label style="font-size: 14px">Skills</label> <select
-										id="planFor" required class="form-control selectField"
-										style="margin-top: -5px;">
-										<option value="">Select Your Skills</option>
-										<option value="Male">Male</option>
-										<option value="Female">Female</option>
-										<option value="Other">Other</option>
-
-									</select>
-								</div>
-
-								<div class="col col-lg-4">
-									<label style="font-size: 14px">Qualification</label> <select
-										id="planFor" required class="form-control selectField"
-										style="margin-top: -5px;">
-										<option value="">Select Your Qualification</option>
-										<option value="Male">Male</option>
-										<option value="Female">Female</option>
-										<option value="Other">Other</option>
-
-									</select>
-								</div>
-
-							</div>
-
-							<div class="row plan-header"
-								style="padding: 20px; margin-top: -5px;">
-								<div class="col-lg-4">
-									<label style="font-size: 14px">Membership Certification</label>
-									<select id="planFor" required class="form-control selectField"
-										style="margin-top: -5px;">
-										<option value="">Select</option>
-										<option value="Male">Male</option>
-										<option value="Female">Female</option>
-										<option value="Other">Other</option>
-
-									</select>
-								</div>
-
-								<div class="col-lg-4">
-									<label style="font-size: 14px">Range of Service</label> <select
-										id="planFor" required class="form-control selectField"
-										style="margin-top: -5px;">
-										<option value="">Select</option>
-										<option value="Male">Male</option>
-										<option value="Female">Female</option>
-										<option value="Other">Other</option>
-									</select>
-								</div>
-
-								<div class="col-lg-4">
-									<div class="d-flex flex-column formFields">
-										<label>Visit Charge</label> <input type="text"
-											placeholder="Visit Charge" required />
-									</div>
-								</div>
-
-								<div class="col-lg-4">
-									<label style="font-size: 14px">Choose Your Service</label> <select
-										id="planFor" required class="form-control selectField"
-										style="margin-top: -5px;">
-										<option value="">Select Your Service</option>
-										<option value="Male">Male</option>
-										<option value="Female">Female</option>
-										<option value="Other">Other</option>
-									</select>
-								</div>
-
-								<div class="col-lg-4">
-									<div class="d-flex flex-column formFields">
-										<label>Team of</label> <input type="text"
-											placeholder="Team of" required />
-									</div>
-								</div>
-
-								<div class="col-lg-4">
-									<label style="font-size: 14px">Consultant for</label> <select
-										id="planFor" required class="form-control selectField"
-										style="margin-top: -5px;">
-										<option value="">Select Your Service</option>
-										<option value="Male">Male</option>
-										<option value="Female">Female</option>
-										<option value="Other">Other</option>
-									</select>
-								</div>
-
-								<div class="col-lg-4">
-									<div class="d-flex flex-column formFields">
-										<label>Proprietor name</label> <input type="text"
-											placeholder="Proprietor name" required />
-									</div>
-								</div>
-
-								<div class="col col-lg-4">
-									<label style="font-size: 14px">Expertise in</label> <select
-										id="planFor" required class="form-control selectField"
-										style="margin-top: -5px;">
-										<option value="">Expertise in</option>
-										<option value="Male">Male</option>
-										<option value="Female">Female</option>
-										<option value="Other">Other</option>
-
-									</select>
-								</div>
-
-								<div class="col col-lg-4">
-									<label style="font-size: 14px">Experience in</label> <select
-										id="planFor" required class="form-control selectField"
-										style="margin-top: -5px;">
-										<option value="">Select Your Skills</option>
-										<option value="Male">Male</option>
-										<option value="Female">Female</option>
-										<option value="Other">Other</option>
-
-									</select>
-								</div>
-
-							</div>
-							<div class="row" style="margin-top:-20px; margin-bottom:10px;">
-								<div class="col-12 text-center">
-									<button type="submit" onclick="" class="btnStyle bg-primary">Save</button>
-								</div>
-							</div>
-						</div>
-
-					</div>
-				</div>
-			</div>
-
-
-
-
 		</div>
+		<div>
+			<form id="formid">
+				<div
+					style="display: flex; justify-content: center; align-items: center">
+
+					<div class="mb-5;  text-center">
+						<label for=""
+							style="font-size: 14px; font-family: 'Poppins', sans-serif; font-weight: 500; margin-bottom: 5px; color: rgb(110, 110, 110);">Banner Images</label> <label for="bannerImages" id="drop-area"
+							style="width: 600px; padding: 12px"> <input type="file"
+							accept="image/*" name="bannerImages" id="bannerImages"
+							hidden="hidden" onchange="bannerImagesPreviews();"
+							style="background-size: cover; background-repeat: no-repeat" />
+							<div id="img-view" style="height: 250px">
+								<img src="uploads/upload.jpg" alt="upload_icon"
+									id="bannerImagesPreview" style="width:200px"/>
+							</div>
+						</label>
+					</div>
+
+				</div>
+
+				<div class="row text-center">
+					<div class="col-12">
+						<button id="saveBtn" class="btnStyle bg-primary">Save</button>
+					</div>
+				</div>
+			</form>
+		</div>
+
+		<div class="dashboard mt-5">
+			<div class="row">
+				<div class="col-lg-12">
+					<div class="card recent-sales overflow-auto">
+						<div class="card-body p-0"
+							style="height: 500px; width: 100%; overflow: auto">
+							<table class="table table-borderless datatable">
+								<thead class="table-light"
+									style="position: sticky; top: 0; left: 0">
+									<tr style="font-family: 'Poppins', sans-serif">
+										<th>Sr No</th>
+										<th>Image</th>
+										<th>Action</th>
+									</tr>
+								</thead>
+								<tbody class="tablebody" id="bannerTableBody"></tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
 	</main>
+	<script src="js/adminscript.js"></script>
+	<script src="js/advertisement.js"></script>
 
 
 </body>
