@@ -5,6 +5,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
 
 @Controller
 public class JspViewController {
@@ -55,4 +57,22 @@ public class JspViewController {
     public String membershipPage() {
         return "membership-plans"; // Redirects to JSP page
     }
+    
+    @GetMapping("/appsettinopA")
+    public String appsettino() {
+        return "appsettinopA";
+    }
+    
+    @GetMapping("/serviceDropdown")
+    public String serviceDropdown() {
+        return "serviceDropdown";
+    }
+    
+    @GetMapping("/bannerImage")
+    public String bannerImage() {
+        return "bannerImage";
+    }
+    
+    
+    
 }

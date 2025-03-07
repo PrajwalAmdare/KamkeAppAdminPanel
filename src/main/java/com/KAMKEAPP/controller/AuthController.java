@@ -70,47 +70,66 @@ public class AuthController {
     private ServiceProviderService serviceProviderService;
     
     
-    @PostMapping("/register")
-    @Transactional
-    public ResponseEntity<ApiResponse> registerUser(@RequestBody RegistrationRequest request) {
+    @PostMapping("/registerOrUpdate")
+    public ResponseEntity<ApiResponse> registerOrUpdateUser(@RequestBody RegistrationRequest request) {
         try {
-        	if (userRepository.findByUsernameAndRole(request.getUsername(), request.getRole()).isPresent()) {
-        	    return ResponseEntity.status(HttpStatus.CONFLICT)
-        	            .body(new ApiResponse("error", "User with this role already exists!", null));
-        	}
+            Optional<User> existingUser = userDetailsService.findById(request.getId());
 
-            // 1️⃣ Save User Data
-            User user = new User();
+            // Check if user with the same username and role already exists
+            if (userDetailsService.findByUsernameAndRole(request.getUsername(), request.getRole()).isPresent() && existingUser.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.CONFLICT)
+                        .body(new ApiResponse("error", "User with this role and username already exists!", null));
+            }
+
+            User user;
+            boolean isNewUser = existingUser.isEmpty();
+
+            if (isNewUser) {
+                user = new User();
+                user.setId(request.getId());
+                user.setPassword(passwordEncoder.encode(request.getPassword()));
+            } else {
+                user = existingUser.get();
+                if (request.getPassword() != null && !request.getPassword().isEmpty()) {
+                    user.setPassword(passwordEncoder.encode(request.getPassword()));
+                }
+            }
+
             user.setUsername(request.getUsername());
-            user.setPassword(passwordEncoder.encode(request.getPassword()));
             user.setMobileNo(request.getMobileNo());
             user.setRole(request.getRole());
-            userRepository.save(user);
+            userDetailsService.save(user);
 
-            // 2️⃣ Save Role-Specific Data
+            // Handle Role-Specific Data
             switch (request.getRole()) {
                 case CUSTOMER:
-                    Customer customer = new Customer();
+                    Optional<Customer> existingCustomer = customerService.findByUsername(request.getUsername());
+                    Customer customer = existingCustomer.orElse(new Customer());
+                    
                     customer.setUsername(request.getUsername());
                     customer.setMobileNo(request.getMobileNo());
                     customer.setAddress(request.getAddress());
-                    customer.setCustomerType(request.getCustomerType());
                     customer.setFlag(true);
                     customerService.save(customer);
                     break;
 
                 case SERVICE_PROVIDER:
-                    ServiceProvider serviceProvider = new ServiceProvider();
+                    Optional<ServiceProvider> existingProvider = serviceProviderService.findByUsername(request.getUsername());
+                    ServiceProvider serviceProvider = existingProvider.orElse(new ServiceProvider());
+                    
                     serviceProvider.setMobileNo(request.getMobileNo());
                     serviceProvider.setCompanyName(request.getCompanyName());
                     serviceProvider.setServiceType(request.getServiceType());
                     serviceProvider.setUsername(request.getUsername());
+                    serviceProvider.setAvailibility(request.getAvailibility());
                     serviceProvider.setFlag(false);
                     serviceProviderService.save(serviceProvider);
                     break;
 
                 case SELLER:
-                    Seller seller = new Seller();
+                    Optional<Seller> existingSeller = sellerService.findByUsername(request.getUsername());
+                    Seller seller = existingSeller.orElse(new Seller());
+                  
                     seller.setShopName(request.getShopName());
                     seller.setGstNumber(request.getGstNumber());
                     seller.setUsername(request.getUsername());
@@ -125,7 +144,9 @@ public class AuthController {
 
 
                 case MANUFACTURER:
-                    Manufacturer manufacturer = new Manufacturer();
+                    Optional<Manufacturer> existingManufacturer = manufacturerService.findByUsername(request.getUsername());
+                    Manufacturer manufacturer = existingManufacturer.orElse(new Manufacturer());
+                   
                     manufacturer.setBrandName(request.getBrandName());
                     manufacturer.setBrandWebsite(request.getBrandWebsite());
                     manufacturer.setUsername(request.getUsername());
@@ -133,17 +154,22 @@ public class AuthController {
                     manufacturer.setFlag(false);
                     manufacturerService.save(manufacturer);
                     break;
+                    
+                case ADMIN:
+                    break;
 
                 default:
                     return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                             .body(new ApiResponse("error", "Invalid role!", null));
             }
 
-            // 3️⃣ Generate JWT Token
+            // Generate JWT Token for the user
             String token = jwtUtil.generateToken(user.getUsername());
-            AuthResponse authResponse = new AuthResponse(user.getUsername(), token ,user.getRole());
+            AuthResponse authResponse = new AuthResponse(user.getId(),user.getUsername(), token, user.getRole());
 
-            return ResponseEntity.ok(new ApiResponse("success", "User registered successfully!", authResponse));
+            String message = isNewUser ? "User registered successfully!" : "User updated successfully!";
+            return ResponseEntity.ok(new ApiResponse("success", message, authResponse));
+
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(new ApiResponse("error", "Something went wrong: " + e.getMessage(), null));
@@ -165,7 +191,7 @@ public class AuthController {
 
             User user = optionalUser.get();
 
-            // Authenticate password manually
+            // Authenticate password 
             if (!passwordEncoder.matches(authRequest.getPassword(), user.getPassword())) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                         .body(new ApiResponse("error", "Invalid password", null));

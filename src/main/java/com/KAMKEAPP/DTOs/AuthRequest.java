@@ -5,8 +5,15 @@ import com.KAMKEAPP.model.Role;
 public class AuthRequest {
     private String username;
     private String password;
+    private String mobileNo;
     private Role role;
     
+	public String getMobileNo() {
+		return mobileNo;
+	}
+	public void setMobileNo(String mobileNo) {
+		this.mobileNo = mobileNo;
+	}
 	public String getUsername() {
 		return username;
 	}

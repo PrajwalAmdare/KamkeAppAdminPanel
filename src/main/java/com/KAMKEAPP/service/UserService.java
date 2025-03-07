@@ -7,7 +7,9 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.KAMKEAPP.model.Customer;
 import com.KAMKEAPP.model.MembershipPlan;
+import com.KAMKEAPP.model.Role;
 import com.KAMKEAPP.model.ServiceCategory;
 import com.KAMKEAPP.model.User;
 import com.KAMKEAPP.repo.MembershipPlanRepository;
@@ -47,6 +49,25 @@ public class UserService implements UserDetailsService {
                 user.getPassword(),
                 Collections.singleton(() -> user.getRole().name()) // Role-based access
         );
+    }
+    
+    public Optional<User> findById(Long id) {
+        return userRepository.findById(id);
+    }
+    
+    public Optional<User> findByUsernameAndRole(String username, Role role) {
+		// TODO Auto-generated method stub
+		return userRepository.findByUsernameAndRole(username, role);
+	}
+    
+
+	public Optional<User> findByUsername(String username) {
+		// TODO Auto-generated method stub
+		return userRepository.findByUsername(username);
+	}
+
+    public User save(User user) {
+        return userRepository.save(user);
     }
     
     public List<MembershipPlan> getAllPlans() {
@@ -139,5 +160,8 @@ public class UserService implements UserDetailsService {
             throw new RuntimeException("Failed to delete file: " + fileName);
         }
     }
+
+
+	
 }
 

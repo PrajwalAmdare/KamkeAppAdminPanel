@@ -40,72 +40,74 @@
 					class="text-secondary"></i> <span
 					style="font-family: 'Poppins', sans-serif">Dashboard</span>
 			</a></li>
-			
+
 			<li class="nav-item"><a class="nav-link collapsed"
 				data-bs-target="#components-nav" data-bs-toggle="collapse">
 					<div class="d-flex">
-						<i class="bi bi-menu-button-wide text-primary"></i> <span
+						<i class="fa-solid fa-screwdriver-wrench"></i></i> <span
 							style="font-family: 'Poppins', sans-serif">Apps Settings</span>
 					</div> <i class="bi bi-chevron-down"></i>
 			</a>
 
 				<ul id="components-nav" class="nav-content collapse"
 					data-bs-parent="#sidebar-nav">
-					<li><a href="#"> <i class="bi bi-circle"></i> <span
-							style="font-family: 'Poppins', sans-serif">option A</span>
+					<li><a href="appsettinopA"> <i class="bi bi-circle"></i> <span
+							style="font-family: 'Poppins', sans-serif">Customer Settings</span>
 					</a></li>
 
-					<li><a href="#"> <i class="bi bi-circle"></i> <span
+					<li><a href="bannerImage"> <i class="bi bi-circle"></i> <span
 							style="font-family: 'Poppins', sans-serif">option B</span>
 					</a></li>
-				</ul>
-			</li>
-			
+				</ul></li>
+
 			<li class="nav-item"><a class="nav-link collapsed"
 				data-bs-target="#customer-nav" data-bs-toggle="collapse">
 					<div class="d-flex">
-						<i class="bi bi-menu-button-wide text-primary"></i> <span
+						<i class="fa-solid fa-users"></i> <span
 							style="font-family: 'Poppins', sans-serif">Customer</span>
 					</div> <i class="bi bi-chevron-down"></i>
 			</a>
 
 				<ul id="customer-nav" class="nav-content collapse"
 					data-bs-parent="#customer-nav">
-					<li><a href="listOfCustomer"> <i class="bi bi-circle"></i> <span
-							style="font-family: 'Poppins', sans-serif">List Of Customer</span>
+					<li><a href="listOfCustomer"> <i class="bi bi-circle"></i>
+							<span style="font-family: 'Poppins', sans-serif">List Of
+								Customer</span>
 					</a></li>
 
 					<li><a href="#"> <i class="bi bi-circle"></i> <span
 							style="font-family: 'Poppins', sans-serif">option B</span>
 					</a></li>
-				</ul>
-			</li>
-			
+				</ul></li>
+
 			<li class="nav-item"><a class="nav-link collapsed"
 				data-bs-target="#service-nav" data-bs-toggle="collapse">
 					<div class="d-flex">
-						<i class="bi bi-menu-button-wide text-primary"></i> <span
+						<i class="fa-brands fa-servicestack"></i> <span
 							style="font-family: 'Poppins', sans-serif">Services</span>
 					</div> <i class="bi bi-chevron-down"></i>
 			</a>
 
 				<ul id="service-nav" class="nav-content collapse"
 					data-bs-parent="#service-nav">
-					<li><a href="listOfServiceProvider"> <i class="bi bi-circle"></i> <span
-							style="font-family: 'Poppins', sans-serif">List Of Service Provider</span>
+					<li><a href="listOfServiceProvider"> <i
+							class="bi bi-circle"></i> <span
+							style="font-family: 'Poppins', sans-serif">List Of Service
+								Provider</span>
 					</a></li>
+					<li><a href="serviceDropdown"> <i class="bi bi-circle"></i> <span
+							style="font-family: 'Poppins', sans-serif">List of
+								services</span>
+					</a></li>
+				</ul></li>
 
-					<li><a href="#"> <i class="bi bi-circle"></i> <span
-							style="font-family: 'Poppins', sans-serif">List of services</span>
-					</a></li>
-				</ul>
-			</li>
-			
 			<li class="nav-item"><a class="nav-link collapsed"
 				data-bs-target="#manufacturer-nav" data-bs-toggle="collapse">
 					<div class="d-flex">
-						<i class="bi bi-menu-button-wide text-primary"></i> <span
+
+						<i class="fa-solid fa-industry"></i> <span
 							style="font-family: 'Poppins', sans-serif">BO\MFG</span>
+
 					</div> <i class="bi bi-chevron-down"></i>
 			</a>
 
@@ -116,15 +118,15 @@
 					</a></li>
 
 					<li><a href="#"> <i class="bi bi-circle"></i> <span
-							style="font-family: 'Poppins', sans-serif">List Of Brand\Product</span>
+							style="font-family: 'Poppins', sans-serif">List Of
+								Brand\Product</span>
 					</a></li>
-				</ul>
-			</li>
-			
+				</ul></li>
+
 			<li class="nav-item"><a class="nav-link collapsed"
 				data-bs-target="#seller-nav" data-bs-toggle="collapse">
 					<div class="d-flex">
-						<i class="bi bi-menu-button-wide text-primary"></i> <span
+						<i class="fa-solid fa-user-tie"></i> <span
 							style="font-family: 'Poppins', sans-serif">Seller</span>
 					</div> <i class="bi bi-chevron-down"></i>
 			</a>
@@ -134,12 +136,11 @@
 					<li><a href="listOfSeller"> <i class="bi bi-circle"></i> <span
 							style="font-family: 'Poppins', sans-serif">List Of Seller</span>
 					</a></li>
-
 					<li><a href="model"> <i class="bi bi-circle"></i> <span
-							style="font-family: 'Poppins', sans-serif">List Of Brand\Product</span>
+							style="font-family: 'Poppins', sans-serif">List Of
+								Brand\Product</span>
 					</a></li>
-				</ul>
-			</li>
+				</ul></li>
 
 			<li class="nav-item"><a class="nav-link collapsed"
 				data-bs-target="#subscription-plan" data-bs-toggle="collapse">
@@ -152,16 +153,16 @@
 				<ul id="subscription-plan" class="nav-content collapse"
 					data-bs-parent="#sidebar-nav">
 					<li><a href="membership"> <i class="bi bi-circle"></i> <span
-							style="font-family: 'Poppins', sans-serif">Manage Membership</span>
+							style="font-family: 'Poppins', sans-serif">Manage
+								Membership</span>
 					</a></li>
 
 					<li><a href="#"> <i class="bi bi-circle"></i> <span
 							style="font-family: 'Poppins', sans-serif">Update Plans</span>
 					</a></li>
-				</ul>
-			</li>
+				</ul></li>
 
-			<li class="nav-item"><a href="/logout"
+			<li class="nav-item"><a href="#" onclick="confirmLogout(event)"
 				class="nav-link collapsed d-flex justify-content-start"> <i
 					class="fa-solid fa-arrow-right-from-bracket"
 					style="color: #002d62;"></i> <span
@@ -172,5 +173,14 @@
 			</li>
 		</ul>
 	</aside>
+	<script>
+    function confirmLogout(event) {
+        event.preventDefault(); // Stop immediate navigation
+
+        if (confirm("Are you sure you want to logout?")) {
+            window.location.href = "/logout"; // Redirect if confirmed
+        }
+    }
+</script>
 </body>
 </html>
