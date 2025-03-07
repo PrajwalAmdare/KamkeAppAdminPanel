@@ -1,6 +1,5 @@
 package com.KAMKEAPP.DTOs;
 
-
 import com.KAMKEAPP.model.Role;
 
 public class RegistrationRequest {
@@ -10,8 +9,7 @@ public class RegistrationRequest {
     private String mobileNo;
     private Role role;  // CUSTOMER, SERVICE_PROVIDER, SELLER, BRAND_OWNER
     private boolean flag;
-    
-    
+
     // Customer fields
     private String address;
     private String customerType;
@@ -24,11 +22,14 @@ public class RegistrationRequest {
     // Seller fields
     private String shopName;
     private String gstNumber;
+    private String emailAddress;
+    private String proprietorName;
+    private String shopOpenTime;
+    private String sellerType;
 
     // Manufacturer fields
     private String brandName;
-    private String brandWebsite;
-    
+    private String brandWebsite;   
     
 	
 	public String getAvailibility() {
@@ -123,5 +124,4 @@ public class RegistrationRequest {
 	}
     
     
-   
 }

@@ -1,3 +1,4 @@
+
 <%@ page language="java" contentType="text/html; charset=ISO-8859-1"
 pageEncoding="ISO-8859-1"%>
 <!DOCTYPE html>
@@ -58,4 +59,17 @@ pageEncoding="ISO-8859-1"%>
       </div>
     </header>
   </body>
+  
+  <script>
+  const handleToggleSidebar = () => {
+	document.body.classList.toggle('toggle-sidebar');
+  }
+  
+  document.addEventListener('DOMContentLoaded', () => {
+	const toggleSidebarBtn = document.querySelector('.toggle-sidebar-btn');
+	if (toggleSidebarBtn) {
+	  toggleSidebarBtn.addEventListener('click', handleToggleSidebar);
+	}
+  });
+</script>
 </html>

@@ -134,9 +134,14 @@ public class AuthController {
                     seller.setGstNumber(request.getGstNumber());
                     seller.setUsername(request.getUsername());
                     seller.setMobileNo(request.getMobileNo());
-                    seller.setFlag(false);
+                    seller.setEmailAddress(request.getEmailAddress());
+                    seller.setProprietorName(request.getProprietorName());
+                    seller.setShopOpenTime(request.getShopOpenTime());
+                    seller.setSellerType(request.getSellerType());
+                    seller.setFlag(false); // Default to inactive until verification
                     sellerService.save(seller);
                     break;
+
 
                 case MANUFACTURER:
                     Optional<Manufacturer> existingManufacturer = manufacturerService.findByUsername(request.getUsername());
