@@ -73,6 +73,10 @@ public class JspViewController {
         return "bannerImage";
     }
     
+    @GetMapping("/listofsellers")
+    public String listOfSeller() {
+    	return "listOfSeller";
+    }
     
     
 }
