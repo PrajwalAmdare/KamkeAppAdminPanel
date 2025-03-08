@@ -52,17 +52,19 @@
 				<ul id="components-nav" class="nav-content collapse"
 					data-bs-parent="#sidebar-nav">
 					<li><a href="appsettinopA"> <i class="bi bi-circle"></i> <span
-							style="font-family: 'Poppins', sans-serif">Customer Settings</span>
+							style="font-family: 'Poppins', sans-serif">Customer
+								Settings</span>
 					</a></li>
 
 					<li><a href="bannerImage"> <i class="bi bi-circle"></i> <span
 							style="font-family: 'Poppins', sans-serif">Banner Setting</span>
 					</a></li>
-					
-					<li><a href="serviceDropdown"> <i class="bi bi-circle"></i> <span
-							style="font-family: 'Poppins', sans-serif">Service Setting</span>
+
+					<li><a href="serviceDropdown"> <i class="bi bi-circle"></i>
+							<span style="font-family: 'Poppins', sans-serif">Service
+								Setting</span>
 					</a></li>
-					
+
 				</ul></li>
 
 			<li class="nav-item"><a class="nav-link collapsed"
@@ -100,8 +102,8 @@
 							style="font-family: 'Poppins', sans-serif">List Of Service
 								Provider</span>
 					</a></li>
-					<li><a href="serviceDropdown"> <i class="bi bi-circle"></i> <span
-							style="font-family: 'Poppins', sans-serif">List of
+					<li><a href="serviceDropdown"> <i class="bi bi-circle"></i>
+							<span style="font-family: 'Poppins', sans-serif">List of
 								services</span>
 					</a></li>
 				</ul></li>
@@ -118,8 +120,9 @@
 
 				<ul id="manufacturer-nav" class="nav-content collapse"
 					data-bs-parent="#service-nav">
-					<li><a href="listOfManufactuere"> <i class="bi bi-circle"></i> <span
-							style="font-family: 'Poppins', sans-serif">List Of BO\MFG</span>
+					<li><a href="listOfManufactuere"> <i class="bi bi-circle"></i>
+							<span style="font-family: 'Poppins', sans-serif">List Of
+								BO\MFG</span>
 					</a></li>
 
 					<li><a href="#"> <i class="bi bi-circle"></i> <span
@@ -129,23 +132,28 @@
 				</ul></li>
 
 			<li class="nav-item"><a class="nav-link collapsed"
-				data-bs-target="#seller-nav" data-bs-toggle="collapse">
+				data-bs-target="#sellerr-nav" data-bs-toggle="collapse">
 					<div class="d-flex">
+
 						<i class="fa-solid fa-user-tie"></i> <span
 							style="font-family: 'Poppins', sans-serif">Seller</span>
+
 					</div> <i class="bi bi-chevron-down"></i>
 			</a>
 
-				<ul id="Manufacturer-nav" class="nav-content collapse"
-					data-bs-parent="#seller-nav">
-					<li><a href="listOfSeller"> <i class="bi bi-circle"></i> <span
-							style="font-family: 'Poppins', sans-serif">List Of Seller</span>
+				<ul id="sellerr-nav" class="nav-content collapse"
+					data-bs-parent="#service-nav">
+					<li><a href="listofsellers"> <i class="bi bi-circle"></i>
+							<span style="font-family: 'Poppins', sans-serif">List Of
+								seller</span>
 					</a></li>
-					<li><a href="model"> <i class="bi bi-circle"></i> <span
-							style="font-family: 'Poppins', sans-serif">List Of
-								Brand\Product</span>
+
+					<li><a href="#"> <i class="bi bi-circle"></i> <span
+							style="font-family: 'Poppins', sans-serif">List Of Brand
+								Product</span>
 					</a></li>
-				</ul></li>
+				</ul>
+				</li>
 
 			<li class="nav-item"><a class="nav-link collapsed"
 				data-bs-target="#subscription-plan" data-bs-toggle="collapse">
@@ -179,13 +187,13 @@
 		</ul>
 	</aside>
 	<script>
-    function confirmLogout(event) {
-        event.preventDefault(); // Stop immediate navigation
+		function confirmLogout(event) {
+			event.preventDefault(); // Stop immediate navigation
 
-        if (confirm("Are you sure you want to logout?")) {
-            window.location.href = "/logout"; // Redirect if confirmed
-        }
-    }
-</script>
+			if (confirm("Are you sure you want to logout?")) {
+				window.location.href = "/logout"; // Redirect if confirmed
+			}
+		}
+	</script>
 </body>
 </html>
