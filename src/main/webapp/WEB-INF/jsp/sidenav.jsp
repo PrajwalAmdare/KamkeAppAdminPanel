@@ -51,7 +51,7 @@
 
 				<ul id="components-nav" class="nav-content collapse"
 					data-bs-parent="#sidebar-nav">
-					<li><a href="appsettinopA"> <i class="bi bi-circle"></i> <span
+					<li><a href="customerSettings"> <i class="bi bi-circle"></i> <span
 							style="font-family: 'Poppins', sans-serif">Customer Settings</span>
 					</a></li>
 
@@ -100,10 +100,10 @@
 							style="font-family: 'Poppins', sans-serif">List Of Service
 								Provider</span>
 					</a></li>
-					<li><a href="serviceDropdown"> <i class="bi bi-circle"></i> <span
+					<!-- <li><a href="serviceDropdown"> <i class="bi bi-circle"></i> <span
 							style="font-family: 'Poppins', sans-serif">List of
 								services</span>
-					</a></li>
+					</a></li> -->
 				</ul></li>
 
 			<li class="nav-item"><a class="nav-link collapsed"

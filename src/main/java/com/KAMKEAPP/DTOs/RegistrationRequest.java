@@ -122,6 +122,30 @@ public class RegistrationRequest {
 	public void setBrandWebsite(String brandWebsite) {
 		this.brandWebsite = brandWebsite;
 	}
+	public String getEmailAddress() {
+		return emailAddress;
+	}
+	public void setEmailAddress(String emailAddress) {
+		this.emailAddress = emailAddress;
+	}
+	public String getProprietorName() {
+		return proprietorName;
+	}
+	public void setProprietorName(String proprietorName) {
+		this.proprietorName = proprietorName;
+	}
+	public String getShopOpenTime() {
+		return shopOpenTime;
+	}
+	public void setShopOpenTime(String shopOpenTime) {
+		this.shopOpenTime = shopOpenTime;
+	}
+	public String getSellerType() {
+		return sellerType;
+	}
+	public void setSellerType(String sellerType) {
+		this.sellerType = sellerType;
+	}
     
     
 }

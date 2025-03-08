@@ -77,4 +77,9 @@ public class SellerService {
 		return sellerRepository.findByUsername(username);
 
 	}
+
+	public void save(Seller seller) {
+		// TODO Auto-generated method stub
+		sellerRepository.save(seller);
+	}
 }

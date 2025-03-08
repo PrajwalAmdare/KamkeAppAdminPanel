@@ -18,7 +18,6 @@ public class Customer {
     
     @Column(nullable = true)
     private String mobileNo;
-       
     
     @Column(nullable = true)
     private String address;

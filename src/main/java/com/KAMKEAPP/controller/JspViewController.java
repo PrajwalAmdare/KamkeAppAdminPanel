@@ -58,9 +58,9 @@ public class JspViewController {
         return "membership-plans"; // Redirects to JSP page
     }
     
-    @GetMapping("/appsettinopA")
+    @GetMapping("/customerSettings")
     public String appsettino() {
-        return "appsettinopA";
+        return "customerSettings";
     }
     
     @GetMapping("/serviceDropdown")
