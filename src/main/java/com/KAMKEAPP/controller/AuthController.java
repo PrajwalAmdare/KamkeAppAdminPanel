@@ -76,13 +76,13 @@ public class AuthController {
             Optional<User> existingUser = userDetailsService.findById(request.getId());
 
             // Check if user with the same username and role already exists
-            if (userDetailsService.findByUsernameAndRole(request.getUsername(), request.getRole()).isPresent() && existingUser.isEmpty()) {
+            if (userDetailsService.findByUsernameAndRole(request.getUsername(), request.getRole()).isPresent() && existingUser.isPresent()) {
                 return ResponseEntity.status(HttpStatus.CONFLICT)
                         .body(new ApiResponse("error", "User with this role and username already exists!", null));
             }
 
             User user;
-            boolean isNewUser = existingUser.isEmpty();
+            boolean isNewUser = existingUser.isPresent();
 
             if (isNewUser) {
                 user = new User();
@@ -138,6 +138,7 @@ public class AuthController {
                     seller.setProprietorName(request.getProprietorName());
                     seller.setShopOpenTime(request.getShopOpenTime());
                     seller.setSellerType(request.getSellerType());
+                    seller.setSellerType(request.getAddress());
                     seller.setFlag(false); // Default to inactive until verification
                     sellerService.save(seller);
                     break;
