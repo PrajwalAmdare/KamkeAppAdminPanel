@@ -14,5 +14,7 @@ public interface ServiceProviderRepository extends JpaRepository<ServiceProvider
 	Optional<ServiceProvider> findByMobileNo(String mobileNumber);
 
 	List<ServiceProvider> findByFlag(boolean flag);
+
+	 long countByFlag(boolean flag);
 	
 }

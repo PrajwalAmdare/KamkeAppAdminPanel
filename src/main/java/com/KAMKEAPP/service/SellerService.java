@@ -81,4 +81,14 @@ public class SellerService {
 		// TODO Auto-generated method stub
 		sellerRepository.save(seller);
 	}
+
+	public long count() {
+		// TODO Auto-generated method stub
+		return sellerRepository.count();
+	}
+
+	public long countByFlag(boolean b) {
+		// TODO Auto-generated method stub
+		return sellerRepository.countByFlag(true);
+	}
 }
