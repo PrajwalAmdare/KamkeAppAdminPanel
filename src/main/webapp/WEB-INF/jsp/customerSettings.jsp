@@ -5,7 +5,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>Customer Settings</title>
+<title>Membership Plans</title>
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <link rel="stylesheet" type="text/css" href="/css/admin.css">
 <link rel="stylesheet"
@@ -57,20 +57,17 @@
 	<main id="main" class="main">
 
 		<div class="pagetitle">
-			<h1>Customer Settings</h1>
+			<h1>Customer Setting</h1>
 			<nav>
 				<ol class="breadcrumb">
 					<li class="breadcrumb-item"><a href="index"> <i
 							class="fa-solid fa-user-gear" style="font-size: 20px;"></i>
 					</a></li>
-					<li class="breadcrumb-item action">Customer Settings</li>
+					<li class="breadcrumb-item action">Customer Setting</li>
 				</ol>
 			</nav>
 
 			<form id="membershipForm">
-
-				<p >Service Provider Dropdown</p>
-				<div class="row plan-header mb-4 mb-sm-0">
 				<p>Service Provider</p>
 				<div id="formid">
 				<div
@@ -102,6 +99,16 @@
 					<div class="col-12 col-lg-4">
 						<select id="planFor" required class="form-control selectField">
 							<option value="">Select</option>
+							<option value="Seller">Seller</option>
+							<option value="BO/Mfg">BO/Mfg</option>
+							<option value="Service Provider - Individual">Service
+								Provider - Individual</option>
+							<option value="Service Provider - Institute/Agency">Service
+								Provider - Institute/Agency</option>
+							<option value="Consultant - Individual">Consultant -
+								Individual</option>
+							<option value="Consultant - Institute/Agency">Consultant
+								- Institute/Agency</option>
 						</select>
 					</div>
 
@@ -204,7 +211,16 @@
 					<div class="col-12 col-lg-4">
 						<select id="planFor" required class="form-control selectField">
 							<option value="">Select</option>
-							
+							<option value="Seller">Seller</option>
+							<option value="BO/Mfg">BO/Mfg</option>
+							<option value="Service Provider - Individual">Service
+								Provider - Individual</option>
+							<option value="Service Provider - Institute/Agency">Service
+								Provider - Institute/Agency</option>
+							<option value="Consultant - Individual">Consultant -
+								Individual</option>
+							<option value="Consultant - Institute/Agency">Consultant
+								- Institute/Agency</option>
 						</select>
 					</div>
 

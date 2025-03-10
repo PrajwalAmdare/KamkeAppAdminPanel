@@ -59,7 +59,7 @@
 							style="font-family: 'Poppins', sans-serif">Banner Setting</span>
 					</a></li>
 
-					<li><a href="serviceDropdown"> <i class="bi bi-circle"></i>
+					<li><a href="serviceProviderSettings"> <i class="bi bi-circle"></i>
 							<span style="font-family: 'Poppins', sans-serif">Service
 								Setting</span>
 					</a></li>

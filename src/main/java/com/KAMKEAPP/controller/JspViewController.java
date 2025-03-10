@@ -63,9 +63,9 @@ public class JspViewController {
         return "customerSettings";
     }
     
-    @GetMapping("/serviceDropdown")
+    @GetMapping("/serviceProviderSettings")
     public String serviceDropdown() {
-        return "serviceDropdown";
+        return "serviceProviderSettings";
     }
     
     @GetMapping("/bannerImage")
