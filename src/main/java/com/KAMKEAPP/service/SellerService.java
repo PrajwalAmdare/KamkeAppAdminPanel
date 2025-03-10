@@ -73,7 +73,6 @@ public class SellerService {
 	    }
 
 	public Optional<Seller> findByUsername(String username) {
-		// TODO Auto-generated method stub
 		return sellerRepository.findByUsername(username);
 
 	}
