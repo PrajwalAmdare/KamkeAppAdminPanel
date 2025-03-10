@@ -58,14 +58,14 @@ public class JspViewController {
         return "membership-plans"; // Redirects to JSP page
     }
     
-    @GetMapping("/appsettinopA")
+    @GetMapping("/customerSettings")
     public String appsettino() {
-        return "appsettinopA";
+        return "customerSettings";
     }
     
-    @GetMapping("/serviceDropdown")
+    @GetMapping("/serviceProviderSettings")
     public String serviceDropdown() {
-        return "serviceDropdown";
+        return "serviceProviderSettings";
     }
     
     @GetMapping("/bannerImage")
@@ -73,6 +73,10 @@ public class JspViewController {
         return "bannerImage";
     }
     
+    @GetMapping("/listofsellers")
+    public String listOfSeller() {
+    	return "listOfSeller";
+    }
     
     
 }

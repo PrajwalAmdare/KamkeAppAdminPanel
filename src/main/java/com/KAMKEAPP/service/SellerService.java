@@ -77,7 +77,8 @@ public class SellerService {
 
 	}
 
-	public Seller save(Seller seller) {
-        return sellerRepository.save(seller);
-    }
+	public void save(Seller seller) {
+		// TODO Auto-generated method stub
+		sellerRepository.save(seller);
+	}
 }

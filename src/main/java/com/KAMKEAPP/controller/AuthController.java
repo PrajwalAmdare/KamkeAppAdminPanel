@@ -78,7 +78,7 @@ public class AuthController {
             // Check if user with the same username and role already exists
             if (userDetailsService.findByUsernameAndRole(request.getUsername(), request.getRole()).isPresent() && existingUser.isPresent()) {
                 return ResponseEntity.status(HttpStatus.CONFLICT)
-                        .body(new ApiResponse("error", "User with this role and username already exists!", null));
+                        .body(new ApiResponse("error", "Username already exists!", null));
             }
 
             User user;

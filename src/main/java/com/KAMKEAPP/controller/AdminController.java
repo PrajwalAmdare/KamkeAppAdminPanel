@@ -7,6 +7,8 @@ import java.util.Map;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
+import javax.servlet.http.HttpServletResponse;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
@@ -131,6 +133,22 @@ public class AdminController {
         return pendingProviders != null && !pendingProviders.isEmpty()
             ? new ApiResponse("success", "Pending service providers retrieved successfully.", pendingProviders)
             : new ApiResponse("failure", "No pending service providers found.", null);
+    }
+    
+    @PostMapping("/uploadProductInfoTemplate")
+    public ResponseEntity<String> uploadFile(@RequestParam("file") MultipartFile file,
+                                             @RequestParam("username") String username) {
+        try {
+        	userService.saveProductsFromExcel(file, username);
+            return ResponseEntity.ok("File uploaded and data saved successfully for Brand Owner: " + username);
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body("Error: " + e.getMessage());
+        }
+    }
+    
+    @GetMapping("/downloadProductInfoTemplateByUsername/{username}")
+    public void downloadFile(@PathVariable String username, HttpServletResponse response) throws Exception {
+    	userService.generateExcelForBrandOwner(username, response);
     }
     
     

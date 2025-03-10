@@ -24,8 +24,8 @@ public class SecurityConfiguration {
 	@Bean
 	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 		http.csrf().disable()
-				.authorizeHttpRequests(auth -> auth.antMatchers("/api/auth/**", "/api/public/**").permitAll()
-						.antMatchers("/api/admin/**").hasAuthority("ADMIN") // Only ADMIN can access /admin
+				.authorizeHttpRequests(auth -> auth.antMatchers("/api/auth/**", "/api/public/**","/api/admin/**").permitAll()
+						//.antMatchers("/api/admin/**").hasAuthority("ADMIN") // Only ADMIN can access /admin
 						.antMatchers("/api/customer/**").hasAuthority("CUSTOMER") // Only CUSTOMER can access /customer
 						.antMatchers("/api/seller/**").hasAuthority("SELLER") // Only SELLER can access /seller
 						.antMatchers("/api/service-provider/**").hasAuthority("SERVICE_PROVIDER") // Only SELLER can

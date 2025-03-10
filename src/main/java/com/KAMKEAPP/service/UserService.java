@@ -1,5 +1,8 @@
 package com.KAMKEAPP.service;
 
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.ss.util.CellRangeAddress;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -7,17 +10,18 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.KAMKEAPP.model.Customer;
 import com.KAMKEAPP.model.MembershipPlan;
 import com.KAMKEAPP.model.Role;
 import com.KAMKEAPP.model.ServiceCategory;
 import com.KAMKEAPP.model.User;
 import com.KAMKEAPP.repo.MembershipPlanRepository;
+import com.KAMKEAPP.repo.ProductInfoTemplateRepository;
 import com.KAMKEAPP.repo.ServiceCategoryRepository;
 import com.KAMKEAPP.repo.UserRepository;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -25,6 +29,12 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
+import javax.servlet.http.HttpServletResponse;
+
+import com.KAMKEAPP.model.ProductInfoTemplate;
+import org.apache.poi.ss.usermodel.*;
+import java.util.ArrayList;
+import javax.servlet.ServletOutputStream;
 @Service
 public class UserService implements UserDetailsService {
 	
@@ -38,6 +48,9 @@ public class UserService implements UserDetailsService {
     
     @Autowired
     private ServiceCategoryRepository serviceCategoryRepository;
+    
+    @Autowired
+    private ProductInfoTemplateRepository productInfoTemplateRepository;
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
@@ -162,6 +175,106 @@ public class UserService implements UserDetailsService {
     }
 
 
+    public void saveProductsFromExcel(MultipartFile file, String username) throws Exception {
+        InputStream inputStream = file.getInputStream();
+        Workbook workbook = new XSSFWorkbook(inputStream);
+        Sheet sheet = workbook.getSheetAt(0); // First sheet
+
+        List<ProductInfoTemplate> productList = new ArrayList<>();
+
+        for (Row row : sheet) {
+            if (row.getRowNum() < 3) continue; // Skip header rows
+
+            ProductInfoTemplate product = new ProductInfoTemplate();
+            product.setUsername(username);// Track brand owner
+            product.setBrandName(getCellValue(row.getCell(1))); 
+            product.setProductName(getCellValue(row.getCell(2))); 
+            product.setModelNumber(getCellValue(row.getCell(3))); 
+            product.setProductUOM(getCellValue(row.getCell(4))); 
+            product.setServiceCategory(getCellValue(row.getCell(5))); 
+            product.setCategory(getCellValue(row.getCell(6))); 
+            product.setSubCategory(getCellValue(row.getCell(7))); 
+            product.setProductType(getCellValue(row.getCell(8))); 
+            product.setProductUse(getCellValue(row.getCell(9))); 
+            product.setProductDescription(getCellValue(row.getCell(10))); 
+            product.setFeatures(getCellValue(row.getCell(11))); 
+            product.setSpecifications(getCellValue(row.getCell(12))); 
+            product.setWarranty(getCellValue(row.getCell(13))); 
+            product.setImageUrl(getCellValue(row.getCell(14)));
+
+            productList.add(product);
+        }
+
+        workbook.close();
+        productInfoTemplateRepository.saveAll(productList);
+    }
+
+    private String getCellValue(Cell cell) {
+        if (cell == null) return "";
+        switch (cell.getCellType()) {
+            case STRING: return cell.getStringCellValue();
+            case NUMERIC: return String.valueOf((int) cell.getNumericCellValue());
+            case BOOLEAN: return String.valueOf(cell.getBooleanCellValue());
+            default: return "";
+        }
+    }
+    
+    public void generateExcelForBrandOwner(String username, HttpServletResponse response) throws Exception {
+        List<ProductInfoTemplate> products = productInfoTemplateRepository.findByUsername(username);
+
+        Workbook workbook = new XSSFWorkbook();
+        Sheet sheet = workbook.createSheet("Products");
+
+        // Create Header Rows
+        Row titleRow = sheet.createRow(0);
+        titleRow.createCell(0).setCellValue("KAMKE");
+        sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, 14));
+
+        Row subTitleRow = sheet.createRow(1);
+        subTitleRow.createCell(0).setCellValue("Product Information Template");
+        sheet.addMergedRegion(new CellRangeAddress(1, 1, 0, 14));
+
+        Row headerRow = sheet.createRow(2);
+        String[] headers = {"Sr no.", "Brand Name", "Product Name", "Model Number", "Product UOM",
+                "Service Category", "Category", "Subcategory", "Product Type",
+                "Product Use", "Product Description", "Features",
+                "Specifications", "Warranty", "Images"};
+
+        for (int i = 0; i < headers.length; i++) {
+            headerRow.createCell(i).setCellValue(headers[i]);
+        }
+
+        // Populate Data
+        int rowIdx = 3;
+        int serialNumber = 1;
+        for (ProductInfoTemplate product : products) {
+            Row row = sheet.createRow(rowIdx++);
+            row.createCell(0).setCellValue(serialNumber++);
+            row.createCell(1).setCellValue(product.getBrandName());
+            row.createCell(2).setCellValue(product.getProductName());
+            row.createCell(3).setCellValue(product.getModelNumber());
+            row.createCell(4).setCellValue(product.getProductUOM());
+            row.createCell(5).setCellValue(product.getServiceCategory());
+            row.createCell(6).setCellValue(product.getCategory());
+            row.createCell(7).setCellValue(product.getSubCategory());
+            row.createCell(8).setCellValue(product.getProductType());
+            row.createCell(9).setCellValue(product.getProductUse());
+            row.createCell(10).setCellValue(product.getProductDescription());
+            row.createCell(11).setCellValue(product.getFeatures());
+            row.createCell(12).setCellValue(product.getSpecifications());
+            row.createCell(13).setCellValue(product.getWarranty());
+            row.createCell(14).setCellValue(product.getImageUrl());
+        }
+
+        // Set response headers
+        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        response.setHeader("Content-Disposition", "attachment; filename=BrandOwner_" + username + "_Products.xlsx");
+
+        ServletOutputStream outputStream = response.getOutputStream();
+        workbook.write(outputStream);
+        workbook.close();
+        outputStream.close();
+    }
 	
 }
 
