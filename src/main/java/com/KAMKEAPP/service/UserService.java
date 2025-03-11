@@ -4,16 +4,20 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.KAMKEAPP.DTOs.ApiResponse;
+import com.KAMKEAPP.model.Banner;
 import com.KAMKEAPP.model.MembershipPlan;
 import com.KAMKEAPP.model.Role;
 import com.KAMKEAPP.model.ServiceCategory;
 import com.KAMKEAPP.model.User;
+import com.KAMKEAPP.repo.BannerRepo;
 import com.KAMKEAPP.repo.MembershipPlanRepository;
 import com.KAMKEAPP.repo.ProductInfoTemplateRepository;
 import com.KAMKEAPP.repo.ServiceCategoryRepository;
@@ -30,6 +34,7 @@ import java.util.List;
 import java.util.Optional;
 
 import javax.servlet.http.HttpServletResponse;
+import javax.transaction.Transactional;
 
 import com.KAMKEAPP.model.ProductInfoTemplate;
 import org.apache.poi.ss.usermodel.*;
@@ -38,7 +43,8 @@ import javax.servlet.ServletOutputStream;
 @Service
 public class UserService implements UserDetailsService {
 	
-	private final String uploadDirectory = "uploads/";
+
+
 
     @Autowired
     private UserRepository userRepository;
@@ -51,6 +57,14 @@ public class UserService implements UserDetailsService {
     
     @Autowired
     private ProductInfoTemplateRepository productInfoTemplateRepository;
+    
+    @Autowired
+    BannerRepo bannerRepo;
+    
+
+    @Value("${upload.directory}")
+	private String uploadDirectory;
+    
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
@@ -275,6 +289,170 @@ public class UserService implements UserDetailsService {
         workbook.close();
         outputStream.close();
     }
+
+
+
+//akansha code
+   /* @Transactional  // Ensures database transaction management
+    public ApiResponse saveBannerImage(MultipartFile image) {
+        if (image == null || image.isEmpty()) {
+            return new ApiResponse("No image provided", "", false);
+        }
+
+        Banner banner = new Banner();  // Ensure a new banner instance
+
+        try {
+            String fileName = saveFile2(image);
+            banner.setImage(fileName);  // Save image path
+
+            banner = bannerRepo.save(banner);  // Save to DB
+            System.out.println("Banner saved with ID: " + banner.getId());
+
+            return new ApiResponse("Banner image saved successfully", uploadDirectory, true);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            return new ApiResponse("Error saving banner", uploadDirectory1, false);
+        }
+    }
+
+	
+	private String saveFile2(MultipartFile file) throws IOException{
+		if(file != null && !file.isEmpty()) {
+			ensureUploadDirectoryExists1();
+			String fileName = System.currentTimeMillis() + "_" + file.getOriginalFilename();
+			File destinationFile = new File(uploadDirectory1 + File.separator + fileName);
+			try {
+				file.transferTo(destinationFile);
+				System.out.println("File successfully saved at: "+destinationFile.getAbsolutePath());
+				return fileName;
+			} catch(Exception ex) {
+				System.out.println("File saving failed: "+ex.getMessage());
+				throw ex;
+			}
+		}
+		return null;
+	}
+	
+	private void ensureUploadDirectoryExists1() {
+		File uploadDir = new File(uploadDirectory1);
+		if(!uploadDir.exists()) {
+			boolean created = uploadDir.mkdirs();
+			if(created) {
+				System.out.println("Upload directory created as: " + uploadDirectory1);
+			}
+			else {
+				System.out.println("Failed to create upload Directory: : " + uploadDirectory1);
+			}
+				
+		}
+	}
+
+	public void addBannerImages(Banner bannerImages) {
+		// TODO Auto-generated method stub
+		 bannerRepo.save(bannerImages);
+		
+	}
+
+	
+
+	public String saveBannerImage(MultipartFile file, String uploadDirectory) throws IOException {
+        // Ensure upload directory exists
+        File directory = new File(uploadDirectory);
+        if (!directory.exists()) {
+            directory.mkdirs();
+        }
+
+        // Get original filename and resolve duplicate names
+        String originalFilename = file.getOriginalFilename();
+        Path filePath = Paths.get(uploadDirectory, originalFilename);
+        int counter = 1;
+        while (Files.exists(filePath)) {
+            originalFilename = addCounterToFilename(originalFilename, counter++);
+            filePath = Paths.get(uploadDirectory, originalFilename);
+        }
+
+        // Save the file
+        Files.copy(file.getInputStream(), filePath);
+
+        // Save file info to DB
+        Banner banner = new Banner();
+        banner.setImage(originalFilename);
+        bannerRepo.save(banner);
+
+        return filePath.toString();
+    }
+
+    private String addCounterToFilename(String filename, int counter) {
+        int dotIndex = filename.lastIndexOf(".");
+        if (dotIndex == -1) {
+            return filename + "_" + counter; // No extension
+        }
+        String name = filename.substring(0, dotIndex);
+        String extension = filename.substring(dotIndex);
+        return name + "_" + counter + extension;
+    }
+}*/
+    
+    public String saveBannerImage(MultipartFile file, String uploadDirectory) throws IOException {
+        // Ensure upload directory exists
+        File directory = new File(uploadDirectory);
+        if (!directory.exists()) {
+            directory.mkdirs();
+        }
+
+        // Get original filename and resolve duplicate names
+        String originalFilename = file.getOriginalFilename();
+        Path filePath = Paths.get(uploadDirectory, originalFilename);
+        int counter = 1;
+        while (Files.exists(filePath)) {
+            originalFilename = addCounterToFilename(originalFilename, counter++);
+            filePath = Paths.get(uploadDirectory, originalFilename);
+        }
+
+        // Save the file
+        Files.copy(file.getInputStream(), filePath);
+
+        // Save file info to DB
+        Banner banner = new Banner();
+        banner.setImage(originalFilename);
+        bannerRepo.save(banner);
+
+        return filePath.toString();
+    }
+
+    private String addCounterToFilename(String filename, int counter) {
+        int dotIndex = filename.lastIndexOf(".");
+        if (dotIndex == -1) {
+            return filename + "_" + counter; // No extension
+        }
+        String name = filename.substring(0, dotIndex);
+        String extension = filename.substring(dotIndex);
+        return name + "_" + counter + extension;
+    }
+//feacth code
+    public List<Banner> findAll() {
+		// TODO Auto-generated method stub
+		return bannerRepo.findAll();
+	}
+
+    public void deleteById(Long id) {
+		// TODO Auto-generated method stub
+		bannerRepo.deleteById(id);
+	}
+
+    public boolean existsById(Long id) {
+		// TODO Auto-generated method stub
+		return bannerRepo.existsById(id);
+	}
+
+	public Banner findBannerImageById(Long id) {
+		// TODO Auto-generated method stub
+		return bannerRepo.getById(id);
+	}
+
 	
 }
+    
+	
+
 

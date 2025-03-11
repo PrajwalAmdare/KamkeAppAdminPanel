@@ -1,7 +1,13 @@
 package com.KAMKEAPP.controller;
 
 import java.awt.PageAttributes.MediaType;
+import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collector;
@@ -11,19 +17,24 @@ import javax.servlet.http.HttpServletResponse;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.KAMKEAPP.DTOs.ApiResponse;
+import com.KAMKEAPP.model.Banner;
 import com.KAMKEAPP.model.Customer;
 import com.KAMKEAPP.model.Manufacturer;
 import com.KAMKEAPP.model.MembershipPlan;
@@ -35,6 +46,9 @@ import com.KAMKEAPP.service.ManufacturerService;
 import com.KAMKEAPP.service.SellerService;
 import com.KAMKEAPP.service.ServiceProviderService;
 import com.KAMKEAPP.service.UserService;
+
+
+
 
 @RestController
 @RequestMapping("/api/admin")
@@ -150,7 +164,151 @@ public class AdminController {
     public void downloadFile(@PathVariable String username, HttpServletResponse response) throws Exception {
     	userService.generateExcelForBrandOwner(username, response);
     }
+    // akansha code
+
+
+
+
+        // Endpoint for saving the banner along with the image
+//        @ResponseBody
+//        @PostMapping("/saveOrUpdateFixedDepositeCollector")
+//        public ResponseEntity<String> saveOrUpdateFixDepositeCollector(
+//                @ModelAttribute Banner banner,  // Assuming 'Banner' is a form object
+//                @RequestParam(value = "photoWithAadhar", required = false) MultipartFile photoWithAadhar) {
+//            
+//            // Log the received file (for debugging purposes)
+//            if (photoWithAadhar != null) {
+//                System.out.println("Received file: " + photoWithAadhar.getOriginalFilename());
+//            }
+//
+//            // Delegate the save process to the service
+//            ApiResponse<Banner>  saveBanner= userService.save(banner, photoWithAadhar);
+//
+//            // Return the appropriate response based on service outcome
+//            if (response != null && response.getData() != null) {
+//                return ResponseEntity.ok("success");
+//            } else {
+//                return ResponseEntity.badRequest().body("fail");
+//            }
+//        }
+
+   /* @ResponseBody
+    @PostMapping("/saveBannerImg")
+    public ResponseEntity<ApiResponse> saveBannerImage(@RequestParam(value = "image", required = false) MultipartFile image) {
+        // Call the service to save the image and get the Banner object
+        ApiResponse response = userService.saveBannerImage(image);
+
+        // Return the response with status OK or INTERNAL_SERVER_ERROR
+        return new ResponseEntity<>(response, response.getStatus().equals("success") ? HttpStatus.OK : HttpStatus.INTERNAL_SERVER_ERROR);
+    }*/
     
+  /*  @PostMapping("/saveBannerImg1")
+    @ResponseBody
+    public ApiResponse saveBannerImage(@RequestParam("bannerImages") MultipartFile image) {
+        try {
+            // Call service to save the banner image
+            userService.saveBannerImage(image);
+            return new ApiResponse("Banner image saved successfully", "", true);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ApiResponse("Failed to save banner image", "", false);
+        }
+    }
+    */
+    @PostMapping("/saveBannerImage")
+    public ResponseEntity<Map<String, Object>> uploadFile(@RequestParam("image") MultipartFile file) {
+        Map<String, Object> response = new HashMap<>();
+
+        if (file.isEmpty()) {
+            response.put("status", "error");
+            response.put("message", "File is empty");
+            return ResponseEntity.badRequest().body(response);
+        }
+
+        try {
+            String filePath = userService.saveBannerImage(file, uploadDirectory);
+            response.put("status", "success");
+            response.put("message", "File uploaded successfully");
+            response.put("filePath", filePath);
+            return ResponseEntity.ok(response);
+
+        } catch (IOException e) {
+            response.put("status", "error");
+            response.put("message", "File upload failed: " + e.getMessage());
+            return ResponseEntity.internalServerError().body(response);
+        }
+    }
+    
+    @GetMapping("/getAllBannerImages")
+	public ResponseEntity<?> getAllBannerImages() {
+	    // Retrieve all BannerImages entities from the database
+	    List<Banner> bannerImagesList = userService.findAll();
+
+	    // Map each BannerImages entity to a response object containing id and images as a single string
+	    List<Map<String, Object>> data = new ArrayList<>();
+	    for (Banner bannerImages : bannerImagesList) {
+	        if (bannerImages.getImage() != null && !bannerImages.getImage().isEmpty()) {
+	            Map<String, Object> bannerImageData = new HashMap<>();
+	            bannerImageData.put("id", bannerImages.getId());
+	            bannerImageData.put("bannerImages", bannerImages.getImage()); // Comma-separated string of images
+	            data.add(bannerImageData);
+	        }
+	    }
+
+	    // Create a response object
+	    Map<String, Object> response = new HashMap<>();
+	    response.put("status", "success");
+	    response.put("message", "Banner images retrieved successfully");
+	    response.put("data", data);
+
+	    // Return the response with OK status
+	    return new ResponseEntity<>(response, HttpStatus.OK);
+	}
+    
+    @PostMapping("/deleteBannerImage")
+	public ResponseEntity<?> deleteBannerImage1(@RequestParam Long id) {
+	    // Check if the BannerImages entity with the given ID exists
+	    if (!userService.existsById(id)) {
+	        Map<String, Object> errorResponse = new HashMap<>();
+	        errorResponse.put("status", "error");
+	        errorResponse.put("message", "Banner image not found with ID: " + id);
+	        errorResponse.put("data", null);
+	        return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
+	    }
+
+	    // Retrieve the BannerImages entity
+	    Banner bannerImages = userService.findBannerImageById(id);
+
+	    // Split the bannerImages string and delete each file
+	    String[] bannerImagesArray = bannerImages.getImage().split(",");
+	    for (String bannerImageName : bannerImagesArray) {
+	        try {
+	            Path filePath = Paths.get(uploadDirectory + bannerImageName);
+	            Files.deleteIfExists(filePath);
+	        } catch (IOException e) {
+	            Map<String, Object> errorResponse = new HashMap<>();
+	            errorResponse.put("status", "error");
+	            errorResponse.put("message", "Failed to delete photo: " + e.getMessage());
+	            errorResponse.put("data", null);
+	            return new ResponseEntity<>(errorResponse, HttpStatus.INTERNAL_SERVER_ERROR);
+	        }
+	    }
+
+	    // Delete the BannerImages entity from the database
+	    userService.deleteById(id);
+
+	    // Create a success response
+	    Map<String, Object> successResponse = new HashMap<>();
+	    successResponse.put("status", "success");
+	    successResponse.put("message", "Banner image deleted successfully");
+	    successResponse.put("data", null);
+
+	    return new ResponseEntity<>(successResponse, HttpStatus.OK);
+	}
+    
+    	
+	
+	
     
 // service category 
     
