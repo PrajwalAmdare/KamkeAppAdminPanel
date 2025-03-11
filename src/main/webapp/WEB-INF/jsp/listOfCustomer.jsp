@@ -5,59 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Customer</title>
 <style>
-/* body {
-	font-family: Arial, sans-serif;
-	background-color: #f4f4f4;
-	padding: 20px;
-}
 
-table {
-	width: 100%;
-	border-collapse: collapse;
-	margin: 20px 0;
-	background-color: white;
-	box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
-	border-radius: 8px;
-	overflow: hidden;
-}
-
-th, td {
-	border: 1px solid #ddd;
-	padding: 12px;
-	text-align: left;
-}
-
-th {
-	background-color: #007BFF;
-	color: white;
-}
-
-tr:nth-child(even) {
-	background-color: #f9f9f9;
-}
-
-tr:hover {
-	background-color: #f1f1f1;
-}
-
-.action-icons {
-	display: flex;
-	gap: 10px;
-}
-
-.action-icons i {
-	cursor: pointer;
-	font-size: 18px;
-}
-
-.table-heading {
-	text-align: center;
-	font-size: 20px;
-	font-weight: bold;
-	padding: 10px;
-	background-color: #007BFF;
-	color: white;
-} */
 </style>
 <link rel="stylesheet"
 	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
