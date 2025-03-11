@@ -33,4 +33,14 @@ public class ManufacturerService {
 		return manufacturerRepository.findByUsername(username);
 	}
 
+	public long count() {
+		// TODO Auto-generated method stub
+		return manufacturerRepository.count();
+	}
+
+	public long countByFlag(boolean b) {
+		// TODO Auto-generated method stub
+		return manufacturerRepository.countByFlag(true);
+	}
+
 }

@@ -36,4 +36,14 @@ public class ServiceProviderService {
 		// TODO Auto-generated method stub
 		return serviceProviderRepository.findByUsername(username);
 	}
+
+	public long count() {
+		// TODO Auto-generated method stub
+		return serviceProviderRepository.count();
+	}
+
+	public long countByFlag(boolean b) {
+		// TODO Auto-generated method stub
+		return serviceProviderRepository.countByFlag(true);
+	}
 }

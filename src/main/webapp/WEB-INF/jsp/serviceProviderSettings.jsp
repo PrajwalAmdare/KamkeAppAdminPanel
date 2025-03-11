@@ -69,7 +69,8 @@
 
 			<form id="membershipForm">
 			
-			<p >Type of profession</p>
+			<p >Education Qualification
+			</p>
 				<div class="row plan-header mb-4 mb-sm-0">
 					<div class="col-lg-3">
 						<div class="d-flex flex-column formFields">
