@@ -103,6 +103,11 @@ public class JspViewController {
         return "unverifiedSellers";
     }
     
+    @GetMapping("/otherMasterSetting")
+    public String otherMasterSetting() {
+        return "otherMasterSetting";
+    }
+    
     
     
 }
