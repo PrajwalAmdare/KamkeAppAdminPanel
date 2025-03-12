@@ -66,112 +66,7 @@ tr:hover {
 	<jsp:include page="sidenav.jsp"></jsp:include>
 	<jsp:include page="header.jsp"></jsp:include>
 	<main id="main" class="main">
-		<!-- <div class="pagetitle">
-			<table>
-				<thead>
-					<tr>
-						<th colspan="8" class="table-heading">Brand Owner /
-							Manufacturer Form</th>
-					</tr>
-					<tr>
-						<th>Sr No</th>
-						<th>Brand Name</th>
-						<th>Company Name</th>
-						<th>Location</th>
-						<th>Email</th>
-						<th>Product Categories</th>
-						<th>Logo</th>
-						<th>Action</th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr>
-						<td>1</td>
-						<td>BrandX</td>
-						<td>BrandX Pvt Ltd</td>
-						<td>City A</td>
-						<td>brandx@example.com</td>
-						<td>Clothing, Accessories</td>
-						<td><img src="logo1.png" alt="BrandX Logo" width="50"></td>
-						<td class="action-icons"><i class="fas fa-eye" title="View"></i><i
-							class="fas fa-check-circle" title="Accept"></i><i
-							class="fas fa-ban" title="Block"></i></td>
-					</tr>
-					<tr>
-						<td>2</td>
-						<td>BrandY</td>
-						<td>BrandY Industries</td>
-						<td>City B</td>
-						<td>brandy@example.com</td>
-						<td>Electronics, Gadgets</td>
-						<td><img src="logo2.png" alt="BrandY Logo" width="50"></td>
-						<td class="action-icons"><i class="fas fa-eye" title="View"></i><i
-							class="fas fa-check-circle" title="Accept"></i><i
-							class="fas fa-ban" title="Block"></i></td>
-					</tr>
-					<tr>
-						<td>3</td>
-						<td>BrandZ</td>
-						<td>BrandZ Enterprises</td>
-						<td>City C</td>
-						<td>brandz@example.com</td>
-						<td>Home Decor, Furniture</td>
-						<td><img src="logo3.png" alt="BrandZ Logo" width="50"></td>
-						<td class="action-icons"><i class="fas fa-eye" title="View"></i><i
-							class="fas fa-check-circle" title="Accept"></i><i
-							class="fas fa-ban" title="Block"></i></td>
-					</tr>
-					<tr>
-						<td>4</td>
-						<td>BrandA</td>
-						<td>BrandA Ltd</td>
-						<td>City D</td>
-						<td>branda@example.com</td>
-						<td>Automobile</td>
-						<td><img src="logo4.png" alt="BrandA Logo" width="50"></td>
-						<td class="action-icons"><i class="fas fa-eye" title="View"></i><i
-							class="fas fa-check-circle" title="Accept"></i><i
-							class="fas fa-ban" title="Block"></i></td>
-					</tr>
-					<tr>
-						<td>5</td>
-						<td>BrandB</td>
-						<td>BrandB Corp</td>
-						<td>City E</td>
-						<td>brandb@example.com</td>
-						<td>Sports Equipment</td>
-						<td><img src="logo5.png" alt="BrandB Logo" width="50"></td>
-						<td class="action-icons"><i class="fas fa-eye" title="View"></i><i
-							class="fas fa-check-circle" title="Accept"></i><i
-							class="fas fa-ban" title="Block"></i></td>
-					</tr>
-					<tr>
-						<td>6</td>
-						<td>BrandC</td>
-						<td>BrandC Industries</td>
-						<td>City F</td>
-						<td>brandc@example.com</td>
-						<td>Beauty Products</td>
-						<td><img src="logo6.png" alt="BrandC Logo" width="50"></td>
-						<td class="action-icons"><i class="fas fa-eye" title="View"></i><i
-							class="fas fa-check-circle" title="Accept"></i><i
-							class="fas fa-ban" title="Block"></i></td>
-					</tr>
-					<tr>
-						<td>7</td>
-						<td>BrandD</td>
-						<td>BrandD Pvt Ltd</td>
-						<td>City G</td>
-						<td>brandd@example.com</td>
-						<td>Healthcare</td>
-						<td><img src="logo7.png" alt="BrandD Logo" width="50"></td>
-						<td class="action-icons"><i class="fas fa-eye" title="View"></i><i
-							class="fas fa-check-circle" title="Accept"></i><i
-							class="fas fa-ban" title="Block"></i></td>
-					</tr>
-				</tbody>
-			</table>
-		</div> -->
+		
 		
 		<div class="pagetitle">
 
@@ -184,62 +79,6 @@ tr:hover {
 					<li class="breadcrumb-item action">List Of Customer</li>
 				</ol>
 			</nav>
-
-			<!-- <div style="width: 100%;">
-				<table class="table table-striped">
-					<thead>
-						<tr>
-							<th scope="col">Sr.no</th>
-							<th scope="col">Provider name</th>
-							<th scope="col">Business type</th>
-							<th scope="col">Location</th>
-							<th scope="col">Email</th>
-							<th scope="col">Services offered</th>
-							<th scope="col">Experience</th>
-							<th scope="col">Action</th>
-						</tr>
-					</thead>
-					<tbody>
-						<tr>
-							<th scope="row">1</th>
-							<td>Mark</td>
-							<td>Otto</td>
-							<td>@mdo</td>
-							<td>Mark</td>
-							<td>Otto</td>
-							<td>@mdo</td>
-							<td class="action-button"><i class="fa-solid fa-eye"></i> <i
-								class="fa-solid fa-pen-to-square"></i> <i
-								class="fa-solid fa-trash"></i></td>
-						</tr>
-						<tr>
-							<th scope="row">1</th>
-							<td>Mark</td>
-							<td>Otto</td>
-							<td>@mdo</td>
-							<td>Mark</td>
-							<td>Otto</td>
-							<td>@mdo</td>
-							<td class="action-button"><i class="fa-solid fa-eye"></i> <i
-								class="fa-solid fa-pen-to-square"></i> <i
-								class="fa-solid fa-trash"></i></td>
-						</tr>
-						<tr>
-							<th scope="row">1</th>
-							<td>Mark</td>
-							<td>Otto</td>
-							<td>@mdo</td>
-							<td>Mark</td>
-							<td>Otto</td>
-							<td>@mdo</td>
-							<td class="action-button"><i class="fa-solid fa-eye"
-								type="button" data-toggle="modal" data-target="#exampleModal"></i>
-								<i class="fa-solid fa-pen-to-square"></i> <i
-								class="fa-solid fa-trash"></i></td>
-						</tr>
-					</tbody>
-				</table>
-			</div> -->
 
 
 			<div class="dashboard mt-5">
@@ -269,11 +108,9 @@ tr:hover {
 											<td>1234567890</td>
 											<td>AT.Nagpur Maharashtra 440024</td>
 											<td>mark@gmail.com</td>
-											<td class="action-button"><i class="fa-solid fa-eye"
+											<td class="action-button" style="padding-left:30px;"><i class="fa-solid fa-eye"
 												type="button" data-toggle="modal"
-												data-target="#exampleModal" style="color:black;"></i> <i
-												class="fa-solid fa-pen-to-square"  style="color:green;"></i> <i
-												class="fa-solid fa-trash" style="color:red;"></i></td>
+												data-target="#exampleModal" style="color:green;"></i></td>
 										</tr>
 										<!-- Data will be loaded dynamically -->
 									</tbody>
@@ -283,22 +120,6 @@ tr:hover {
 					</div>
 				</div>
 			</div>
-
-
-
-			<!-- Button trigger modal -->
-			<!-- <button type="button" class="btn btn-primary" data-toggle="modal"
-				data-target=".bd-example-modal-lg">Large modal</button>
-
-			<div class="modal fade bd-example-modal-lg" tabindex="-1"
-				role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
-				<div class="modal-dialog modal-lg">
-					<div class="modal-content">...</div>
-				</div>
-			</div> -->
-
-
-
 
 		</div>
 	</main>

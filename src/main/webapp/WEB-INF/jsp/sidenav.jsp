@@ -33,7 +33,7 @@
 	;
 </style>
 <body>
-	<aside id="sidebar" class="sidebar">
+	<aside id="sidebar" class="sidebar" >
 		<ul class="sidebar-nav" id="sidebar-nav">
 			<li class="nav-item"><a href="index" class="nav-link"
 				style="display: block"> <i class="bi bi-house-door"
@@ -51,9 +51,9 @@
 
 				<ul id="components-nav" class="nav-content collapse"
 					data-bs-parent="#sidebar-nav">
-					<li><a href="customerSettings"> <i class="bi bi-circle"></i> <span
+					<!-- <li><a href="customerSettings"> <i class="bi bi-circle"></i> <span
 							style="font-family: 'Poppins', sans-serif">Customer Settings</span>
-					</a></li>
+					</a></li> -->
 
 					<li><a href="bannerImage"> <i class="bi bi-circle"></i> <span
 							style="font-family: 'Poppins', sans-serif">Banner Setting</span>
@@ -62,6 +62,9 @@
 					<li><a href="serviceProviderSettings"> <i class="bi bi-circle"></i>
 							<span style="font-family: 'Poppins', sans-serif">Service
 								Setting</span>
+					</a></li>
+					<li><a href="otherMasterSetting"> <i class="bi bi-circle"></i>
+							<span style="font-family: 'Poppins', sans-serif">Other Master Settings</span>
 					</a></li>
 
 				</ul></li>
@@ -81,9 +84,9 @@
 								Customer</span>
 					</a></li>
 
-					<li><a href="#"> <i class="bi bi-circle"></i> <span
+					<!-- <li><a href="#"> <i class="bi bi-circle"></i> <span
 							style="font-family: 'Poppins', sans-serif">option B</span>
-					</a></li>
+					</a></li> -->
 				</ul></li>
 
 			<li class="nav-item"><a class="nav-link collapsed"
@@ -98,18 +101,16 @@
 					data-bs-parent="#service-nav">
 					<li><a href="listOfServiceProvider"> <i
 							class="bi bi-circle"></i> <span
-							style="font-family: 'Poppins', sans-serif">List Of Service
+							style="font-family: 'Poppins', sans-serif">Unverfied Service
 								Provider</span>
 					</a></li>
+					
+					<li><a href="verifiedServiceProvider"> <i
+							class="bi bi-circle"></i> <span
+							style="font-family: 'Poppins', sans-serif">Verfied Service Provider</span>
+					</a></li>
 
-					<!-- <li><a href="serviceDropdown"> <i class="bi bi-circle"></i> <span
-							style="font-family: 'Poppins', sans-serif">List of
-
-					<li><a href="serviceDropdown"> <i class="bi bi-circle"></i>
-							<span style="font-family: 'Poppins', sans-serif">List of
-
-								services</span>
-					</a></li> -->
+					
 				</ul></li>
 
 			<li class="nav-item"><a class="nav-link collapsed"
@@ -124,7 +125,7 @@
 
 				<ul id="manufacturer-nav" class="nav-content collapse"
 					data-bs-parent="#service-nav">
-					<li><a href="listOfManufactuere"> <i class="bi bi-circle"></i>
+					<!-- <li><a href="listOfManufactuere"> <i class="bi bi-circle"></i>
 							<span style="font-family: 'Poppins', sans-serif">List Of
 								BO\MFG</span>
 					</a></li>
@@ -132,7 +133,17 @@
 					<li><a href="#"> <i class="bi bi-circle"></i> <span
 							style="font-family: 'Poppins', sans-serif">List Of
 								Brand\Product</span>
+					</a></li> -->
+					<li><a href="unverifiedBomfg"> <i
+							class="bi bi-circle"></i> <span
+							style="font-family: 'Poppins', sans-serif">Unverfied BO/MFG</span>
 					</a></li>
+					
+					<li><a href="verifiedBomfg"> <i
+							class="bi bi-circle"></i> <span
+							style="font-family: 'Poppins', sans-serif">Verfied BO/MFG</span>
+					</a></li>
+					
 				</ul></li>
 
 			<li class="nav-item"><a class="nav-link collapsed"
@@ -141,7 +152,6 @@
 
 						<i class="fa-solid fa-user-tie"></i> <span
 							style="font-family: 'Poppins', sans-serif">Seller</span>
-
 					</div> <i class="bi bi-chevron-down"></i>
 			</a>
 
@@ -156,6 +166,16 @@
 							style="font-family: 'Poppins', sans-serif">List Of Brand
 								Product</span>
 					</a></li>
+						<!-- <li><a href="unverifiedSellers"> <i
+								class="bi bi-circle"></i> <span
+								style="font-family: 'Poppins', sans-serif">Unverfied Sellers</span>
+						</a></li>
+						
+						<li><a href="verifiedSellers"> <i
+								class="bi bi-circle"></i> <span
+								style="font-family: 'Poppins', sans-serif">Verfied Sellers
+								</span>
+						</a></li> -->
 				</ul>
 				</li>
 

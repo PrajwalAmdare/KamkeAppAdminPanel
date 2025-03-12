@@ -78,5 +78,36 @@ public class JspViewController {
     	return "listOfSeller";
     }
     
+    @GetMapping("/verifiedServiceProvider")
+    public String verifiedServiceProvider() {
+        return "verifiedServiceProvider";
+    }
+    
+    @GetMapping("/unverifiedBomfg")
+    public String unverifiedBomfg() {
+        return "unverifiedBomfg";
+    }
+    
+    @GetMapping("/verifiedBomfg")
+    public String verifiedBomfg() {
+        return "verifiedBomfg";
+    }
+    
+    @GetMapping("/verifiedSellers")
+    public String verifiedSellers() {
+        return "verifiedSellers";
+    }
+    
+    @GetMapping("/unverifiedSellers")
+    public String unverifiedSellers() {
+        return "unverifiedSellers";
+    }
+    
+    @GetMapping("/otherMasterSetting")
+    public String otherMasterSetting() {
+        return "otherMasterSetting";
+    }
+    
+    
     
 }
