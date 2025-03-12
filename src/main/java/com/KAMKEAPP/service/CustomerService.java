@@ -32,5 +32,10 @@ public class CustomerService {
 		return customerRepository.findByUsername(username);
 	}
 
+	public long count() {
+		// TODO Auto-generated method stub
+		return customerRepository.count();
+	}
+
 
 }

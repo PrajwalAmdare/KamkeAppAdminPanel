@@ -1,6 +1,8 @@
 package com.KAMKEAPP.service;
 
 import org.apache.poi.ss.usermodel.Workbook;
+
+
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,16 +12,22 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.KAMKEAPP.DTOs.ApiResponse;
 import com.KAMKEAPP.model.Banner;
+import com.KAMKEAPP.model.MemberServiceMaster;
 import com.KAMKEAPP.model.MembershipPlan;
 import com.KAMKEAPP.model.Role;
+import com.KAMKEAPP.model.SellerType;
 import com.KAMKEAPP.model.ServiceCategory;
 import com.KAMKEAPP.model.User;
 import com.KAMKEAPP.repo.BannerRepo;
+import com.KAMKEAPP.repo.MemberServiceMasterRepository;
 import com.KAMKEAPP.repo.MembershipPlanRepository;
 import com.KAMKEAPP.repo.ProductInfoTemplateRepository;
+import com.KAMKEAPP.repo.QualificationRepository;
+import com.KAMKEAPP.repo.SellerTypeRepository;
 import com.KAMKEAPP.repo.ServiceCategoryRepository;
 import com.KAMKEAPP.repo.UserRepository;
 
@@ -37,6 +45,8 @@ import javax.servlet.http.HttpServletResponse;
 import javax.transaction.Transactional;
 
 import com.KAMKEAPP.model.ProductInfoTemplate;
+import com.KAMKEAPP.model.Qualification;
+
 import org.apache.poi.ss.usermodel.*;
 import java.util.ArrayList;
 import javax.servlet.ServletOutputStream;
@@ -60,6 +70,15 @@ public class UserService implements UserDetailsService {
     
     @Autowired
     BannerRepo bannerRepo;
+    
+    @Autowired
+    private MemberServiceMasterRepository memberServiceMasterRepository;
+
+    @Autowired
+    private QualificationRepository qualificationRepository;
+
+    @Autowired
+    private SellerTypeRepository sellerTypeRepository;
     
 
     @Value("${upload.directory}")
@@ -291,108 +310,6 @@ public class UserService implements UserDetailsService {
     }
 
 
-
-//akansha code
-   /* @Transactional  // Ensures database transaction management
-    public ApiResponse saveBannerImage(MultipartFile image) {
-        if (image == null || image.isEmpty()) {
-            return new ApiResponse("No image provided", "", false);
-        }
-
-        Banner banner = new Banner();  // Ensure a new banner instance
-
-        try {
-            String fileName = saveFile2(image);
-            banner.setImage(fileName);  // Save image path
-
-            banner = bannerRepo.save(banner);  // Save to DB
-            System.out.println("Banner saved with ID: " + banner.getId());
-
-            return new ApiResponse("Banner image saved successfully", uploadDirectory, true);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            return new ApiResponse("Error saving banner", uploadDirectory1, false);
-        }
-    }
-
-	
-	private String saveFile2(MultipartFile file) throws IOException{
-		if(file != null && !file.isEmpty()) {
-			ensureUploadDirectoryExists1();
-			String fileName = System.currentTimeMillis() + "_" + file.getOriginalFilename();
-			File destinationFile = new File(uploadDirectory1 + File.separator + fileName);
-			try {
-				file.transferTo(destinationFile);
-				System.out.println("File successfully saved at: "+destinationFile.getAbsolutePath());
-				return fileName;
-			} catch(Exception ex) {
-				System.out.println("File saving failed: "+ex.getMessage());
-				throw ex;
-			}
-		}
-		return null;
-	}
-	
-	private void ensureUploadDirectoryExists1() {
-		File uploadDir = new File(uploadDirectory1);
-		if(!uploadDir.exists()) {
-			boolean created = uploadDir.mkdirs();
-			if(created) {
-				System.out.println("Upload directory created as: " + uploadDirectory1);
-			}
-			else {
-				System.out.println("Failed to create upload Directory: : " + uploadDirectory1);
-			}
-				
-		}
-	}
-
-	public void addBannerImages(Banner bannerImages) {
-		// TODO Auto-generated method stub
-		 bannerRepo.save(bannerImages);
-		
-	}
-
-	
-
-	public String saveBannerImage(MultipartFile file, String uploadDirectory) throws IOException {
-        // Ensure upload directory exists
-        File directory = new File(uploadDirectory);
-        if (!directory.exists()) {
-            directory.mkdirs();
-        }
-
-        // Get original filename and resolve duplicate names
-        String originalFilename = file.getOriginalFilename();
-        Path filePath = Paths.get(uploadDirectory, originalFilename);
-        int counter = 1;
-        while (Files.exists(filePath)) {
-            originalFilename = addCounterToFilename(originalFilename, counter++);
-            filePath = Paths.get(uploadDirectory, originalFilename);
-        }
-
-        // Save the file
-        Files.copy(file.getInputStream(), filePath);
-
-        // Save file info to DB
-        Banner banner = new Banner();
-        banner.setImage(originalFilename);
-        bannerRepo.save(banner);
-
-        return filePath.toString();
-    }
-
-    private String addCounterToFilename(String filename, int counter) {
-        int dotIndex = filename.lastIndexOf(".");
-        if (dotIndex == -1) {
-            return filename + "_" + counter; // No extension
-        }
-        String name = filename.substring(0, dotIndex);
-        String extension = filename.substring(dotIndex);
-        return name + "_" + counter + extension;
-    }
-}*/
-    
     public String saveBannerImage(MultipartFile file, String uploadDirectory) throws IOException {
         // Ensure upload directory exists
         File directory = new File(uploadDirectory);
@@ -451,6 +368,46 @@ public class UserService implements UserDetailsService {
 	}
 
 	
+	
+    // MemberServiceMaster methods
+    public MemberServiceMaster saveMemberServiceMaster(MemberServiceMaster entity) {
+        return memberServiceMasterRepository.save(entity);
+    }
+
+    public void deleteMemberServiceMaster(Long id) {
+        memberServiceMasterRepository.deleteById(id);
+    }
+
+    public List<MemberServiceMaster> getAllMemberServiceMasters() {
+        return memberServiceMasterRepository.findAll();
+    }
+	
+	
+	// Qualification methods
+	public Qualification saveQualification(Qualification entity) {
+	    return qualificationRepository.save(entity);
+	}
+
+	public void deleteQualification(Long id) {
+	    qualificationRepository.deleteById(id);
+	}
+
+	public List<Qualification> getAllQualifications() {
+	    return qualificationRepository.findAll();
+	}
+	
+	// SellerType methods
+	public SellerType saveSellerType(SellerType entity) {
+	    return sellerTypeRepository.save(entity);
+	}
+
+	public void deleteSellerType(Long id) {
+	    sellerTypeRepository.deleteById(id);
+	}
+
+	public List<SellerType> getAllSellerTypes() {
+	    return sellerTypeRepository.findAll();
+	}
 }
     
 	
