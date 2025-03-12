@@ -84,9 +84,9 @@
 								Customer</span>
 					</a></li>
 
-					<li><a href="#"> <i class="bi bi-circle"></i> <span
+					<!-- <li><a href="#"> <i class="bi bi-circle"></i> <span
 							style="font-family: 'Poppins', sans-serif">option B</span>
-					</a></li>
+					</a></li> -->
 				</ul></li>
 
 			<li class="nav-item"><a class="nav-link collapsed"

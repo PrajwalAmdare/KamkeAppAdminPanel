@@ -210,122 +210,122 @@ body {
 	}
 }
 
-/* From Uiverse.io by Yaya12085 */ 
+/* From Uiverse.io by Yaya12085 */
 .plan {
-  border-radius: 16px;
-  box-shadow: 0 30px 30px -25px rgba(0, 38, 255, 0.205);
-  padding: 10px;
-  background-color: #fff;
-  color: #697e91;
-  max-width: 300px;
+	border-radius: 16px;
+	box-shadow: 0 30px 30px -25px rgba(0, 38, 255, 0.205);
+	padding: 10px;
+	background-color: #fff;
+	color: #697e91;
+	max-width: 300px;
 }
 
 .plan strong {
-  font-weight: 600;
-  color: #425275;
+	font-weight: 600;
+	color: #425275;
 }
 
 .plan .inner {
-  align-items: center;
-  padding: 20px;
-  padding-top: 40px;
-  background-color: #ecf0ff;
-  border-radius: 12px;
-  position: relative;
+	align-items: center;
+	padding: 20px;
+	padding-top: 40px;
+	background-color: #ecf0ff;
+	border-radius: 12px;
+	position: relative;
 }
 
 .plan .pricing {
-  position: absolute;
-  top: 0;
-  right: 0;
-  background-color: #bed6fb;
-  border-radius: 99em 0 0 99em;
-  display: flex;
-  align-items: center;
-  padding: 0.625em 0.75em;
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: #425475;
+	position: absolute;
+	top: 0;
+	right: 0;
+	background-color: #bed6fb;
+	border-radius: 99em 0 0 99em;
+	display: flex;
+	align-items: center;
+	padding: 0.625em 0.75em;
+	font-size: 1.25rem;
+	font-weight: 600;
+	color: #425475;
 }
 
 .plan .pricing small {
-  color: #707a91;
-  font-size: 0.75em;
-  margin-left: 0.25em;
+	color: #707a91;
+	font-size: 0.75em;
+	margin-left: 0.25em;
 }
 
 .plan .title {
-  font-weight: 600;
-  font-size: 1.25rem;
-  color: #425675;
+	font-weight: 600;
+	font-size: 1.25rem;
+	color: #425675;
 }
 
-.plan .title + * {
-  margin-top: 0.75rem;
+.plan .title+* {
+	margin-top: 0.75rem;
 }
 
-.plan .info + * {
-  margin-top: 1rem;
+.plan .info+* {
+	margin-top: 1rem;
 }
 
 .plan .features {
-  display: flex;
-  flex-direction: column;
+	display: flex;
+	flex-direction: column;
 }
 
 .plan .features li {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
 }
 
-.plan .features li + * {
-  margin-top: 0.75rem;
+.plan .features li+* {
+	margin-top: 0.75rem;
 }
 
 .plan .features .icon {
-  background-color: #1FCAC5;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  border-radius: 50%;
-  width: 20px;
-  height: 20px;
+	background-color: #1FCAC5;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: #fff;
+	border-radius: 50%;
+	width: 20px;
+	height: 20px;
 }
 
 .plan .features .icon svg {
-  width: 14px;
-  height: 14px;
+	width: 14px;
+	height: 14px;
 }
 
-.plan .features + * {
-  margin-top: 1.25rem;
+.plan .features+* {
+	margin-top: 1.25rem;
 }
 
 .plan .action {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: end;
+	width: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: end;
 }
 
 .plan .button {
-  background-color: #6558d3;
-  border-radius: 6px;
-  color: #fff;
-  font-weight: 500;
-  font-size: 1.125rem;
-  text-align: center;
-  border: 0;
-  outline: 0;
-  width: 100%;
-  padding: 0.625em 0.75em;
-  text-decoration: none;
+	background-color: #6558d3;
+	border-radius: 6px;
+	color: #fff;
+	font-weight: 500;
+	font-size: 1.125rem;
+	text-align: center;
+	border: 0;
+	outline: 0;
+	width: 100%;
+	padding: 0.625em 0.75em;
+	text-decoration: none;
 }
 
 .plan .button:hover, .plan .button:focus {
-  background-color: #4133B7;
+	background-color: #4133B7;
 }
 </style>
 <body>
@@ -344,159 +344,79 @@ body {
 			</nav>
 			<div class="container text-center">
 				<div class="row">
-
 					<div class="col col-lg-3">
 						<div class="plan">
 							<div class="inner">
-								<span class="pricing"> <span> <i class="fa-regular fa-user" style="font-size:30px; width:40px;"></i>
+								<span class="pricing"> <i class="fa-solid fa-users"
+									style="font-size: 30px; width: 40px;"></i>
 								</span>
-								</span>
-								<p class="title" style="font-size:25px;  height:70px;">Sellers</p>
-								
+								<p class="title"
+									style="font-size: 20px; height: 50px; margin-top: 20px">CUSTOMER</p>
 								<ul class="features">
-									<li><span class="icon"> <svg height="24" width="24"
-												viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-							<path d="M0 0h24v24H0z" fill="none"></path>
-							<path fill="currentColor"
-													d="M10 15.172l9.192-9.193 1.415 1.414L10 18l-6.364-6.364 1.414-1.414z"></path>
-						</svg>
-									</span> <span><strong>Total:</strong> 30</span></li>
-									<li><span class="icon"> <svg height="24" width="24"
-												viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-							<path d="M0 0h24v24H0z" fill="none"></path>
-							<path fill="currentColor"
-													d="M10 15.172l9.192-9.193 1.415 1.414L10 18l-6.364-6.364 1.414-1.414z"></path>
-						</svg>
-									</span>  <span><strong>Active :</strong> 30</span></li>
-									<li><span class="icon"> <svg height="24" width="24"
-												viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-							<path d="M0 0h24v24H0z" fill="none"></path>
-							<path fill="currentColor"
-													d="M10 15.172l9.192-9.193 1.415 1.414L10 18l-6.364-6.364 1.414-1.414z"></path>
-						</svg>
-									</span>  <span><strong>Inactive:</strong> 30</span></li>
+									<li><strong>Total:</strong> <span id="totalCustomer"></span></li>
+									<li><strong>Active:</strong> <span id="">N/A</span></li>
+									<li><strong>Inactive:</strong> <span id="">N/A</span></li>
 								</ul>
-								<!-- <div class="action">
-									<a class="button" href="#"> Choose plan </a>
-								</div> -->
-							</div>
-						</div>
-					</div>
-
-					<div class="col col-lg-3">
-						<div class="plan">
-							<div class="inner">
-								<span class="pricing"> <span> <i class="fa-solid fa-user-tie" style="font-size:30px; width:40px;"></i>
-								</span>
-								</span>
-								<p class="title" style="font-size:25px;height:70px;">Service Provider</p>
-								
-								<ul class="features">
-									<li><span class="icon"> <svg height="24" width="24"
-												viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-							<path d="M0 0h24v24H0z" fill="none"></path>
-							<path fill="currentColor"
-													d="M10 15.172l9.192-9.193 1.415 1.414L10 18l-6.364-6.364 1.414-1.414z"></path>
-						</svg>
-									</span> <span><strong>Total:</strong> 30</span></li>
-									<li><span class="icon"> <svg height="24" width="24"
-												viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-							<path d="M0 0h24v24H0z" fill="none"></path>
-							<path fill="currentColor"
-													d="M10 15.172l9.192-9.193 1.415 1.414L10 18l-6.364-6.364 1.414-1.414z"></path>
-						</svg>
-									</span>  <span><strong>Active :</strong> 30</span></li>
-									<li><span class="icon"> <svg height="24" width="24"
-												viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-							<path d="M0 0h24v24H0z" fill="none"></path>
-							<path fill="currentColor"
-													d="M10 15.172l9.192-9.193 1.415 1.414L10 18l-6.364-6.364 1.414-1.414z"></path>
-						</svg>
-									</span>  <span><strong>Inactive:</strong> 30</span></li>
-								</ul>
-								<!-- <div class="action">
-									<a class="button" href="#"> Choose plan </a>
-								</div> -->
 							</div>
 						</div>
 					</div>
 					<div class="col col-lg-3">
 						<div class="plan">
 							<div class="inner">
-								<span class="pricing"> <span> <i class="fa-solid fa-industry" style="font-size:30px; width:40px;"></i>
+								<span class="pricing"> <i class="fa-regular fa-user"
+									style="font-size: 30px; width: 40px;"></i>
 								</span>
-								</span>
-								<p class="title" style="font-size:25px;  height:50px; margin-top:20px;">Manufacturer</p>
-								
+								<p class="title"
+									style="font-size: 20px; height: 50px; margin-top: 20px">SELLER</p>
 								<ul class="features">
-									<li><span class="icon"> <svg height="24" width="24"
-												viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-							<path d="M0 0h24v24H0z" fill="none"></path>
-							<path fill="currentColor"
-													d="M10 15.172l9.192-9.193 1.415 1.414L10 18l-6.364-6.364 1.414-1.414z"></path>
-						</svg>
-									</span> <span><strong>Total:</strong> 30</span></li>
-									<li><span class="icon"> <svg height="24" width="24"
-												viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-							<path d="M0 0h24v24H0z" fill="none"></path>
-							<path fill="currentColor"
-													d="M10 15.172l9.192-9.193 1.415 1.414L10 18l-6.364-6.364 1.414-1.414z"></path>
-						</svg>
-									</span>  <span><strong>Active :</strong> 30</span></li>
-									<li><span class="icon"> <svg height="24" width="24"
-												viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-							<path d="M0 0h24v24H0z" fill="none"></path>
-							<path fill="currentColor"
-													d="M10 15.172l9.192-9.193 1.415 1.414L10 18l-6.364-6.364 1.414-1.414z"></path>
-						</svg>
-									</span>  <span><strong>Inactive:</strong> 30</span></li>
+									<li><strong>Total:</strong> <span id="totalSellers">-</span></li>
+									<li><strong>Active:</strong> <span id="activeSellers"></span></li>
+									<li><strong>Inactive:</strong> <span id="inactiveSellers">-</span></li>
 								</ul>
-								<!-- <div class="action">
-									<a class="button" href="#"> Choose plan </a>
-								</div> -->
 							</div>
 						</div>
 					</div>
 					<div class="col col-lg-3">
 						<div class="plan">
 							<div class="inner">
-								<span class="pricing"> <span> <i class="fa-solid fa-users" style="font-size:30px; width:40px;"></i>
+								<span class="pricing"> <i class="fa-solid fa-user-tie"
+									style="font-size: 30px; width: 40px;"></i>
 								</span>
-								</span>
-								<p class="title" style="font-size:25px; height:50px; margin-top:20px;">Customer</p>
-								
+								<p class="title"
+									style="font-size: 20px; height: 50px; margin-top: 20px">
+									PROVIDER</p>
 								<ul class="features">
-									<li><span class="icon"> <svg height="24" width="24"
-												viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-							<path d="M0 0h24v24H0z" fill="none"></path>
-							<path fill="currentColor"
-													d="M10 15.172l9.192-9.193 1.415 1.414L10 18l-6.364-6.364 1.414-1.414z"></path>
-						</svg>
-									</span> <span><strong>Total:</strong> 30</span></li>
-									<li><span class="icon"> <svg height="24" width="24"
-												viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-							<path d="M0 0h24v24H0z" fill="none"></path>
-							<path fill="currentColor"
-													d="M10 15.172l9.192-9.193 1.415 1.414L10 18l-6.364-6.364 1.414-1.414z"></path>
-						</svg>
-									</span>  <span><strong>Active :</strong> 30</span></li>
-									<li><span class="icon"> <svg height="24" width="24"
-												viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-							<path d="M0 0h24v24H0z" fill="none"></path>
-							<path fill="currentColor"
-													d="M10 15.172l9.192-9.193 1.415 1.414L10 18l-6.364-6.364 1.414-1.414z"></path>
-						</svg>
-									</span>  <span><strong>Inactive:</strong> 30</span></li>
+									<li><strong>Total:</strong> <span
+										id="totalServiceProviders">-</span></li>
+									<li><strong>Active:</strong> <span
+										id="activeServiceProviders">-</span></li>
+									<li><strong>Inactive:</strong> <span
+										id="inactiveServiceProviders">-</span></li>
 								</ul>
-								<!-- <div class="action">
-									<a class="button" href="#"> Choose plan </a>
-								</div> -->
 							</div>
 						</div>
 					</div>
-
+					<div class="col col-lg-3">
+						<div class="plan">
+							<div class="inner">
+								<span class="pricing"> <i class="fa-solid fa-industry"
+									style="font-size: 30px; width: 40px;"></i>
+								</span>
+								<p class="title"
+									style="font-size: 20px; height: 50px; margin-top: 20px">MANUFACTURER</p>
+								<ul class="features">
+									<li><strong>Total:</strong> <span id="totalManufacturers">-</span></li>
+									<li><strong>Active:</strong> <span
+										id="activeManufacturers">-</span></li>
+									<li><strong>Inactive:</strong> <span
+										id="inactiveManufacturers">-</span></li>
+								</ul>
+							</div>
+						</div>
+					</div>
 
 				</div>
+				`;
 			</div>
 
 			<div style="" class="chart-div">
@@ -515,271 +435,9 @@ body {
 
 
 	</main>
-	<script src="js/chartScript.js"></script>
-
+	<script src="js/Admin/chartScript.js"></script>
+	<script src="js/Admin/index.js"></script>
 	<script src="js/adminscript.js"></script>
-
-	<script>
-		window.onload = function() {
-			var chart = new CanvasJS.Chart("chartContainer", {
-				animationEnabled : true,
-				theme : "light2",
-				title : {
-					text : ""
-				},
-				axisX : {
-					valueFormatString : "MMMM"
-				},
-				axisY : {
-					prefix : "Rs",
-					title : ""
-				},
-				data : [ {
-					type : "splineArea",
-					color : "#01BF23",
-					markerSize : 5,
-					xValueFormatString : "MMMM",
-					yValueFormatString : "$#,##0.##",
-					dataPoints : getMonthlyData()
-				} ]
-			});
-
-			chart.render();
-
-			// Function to return Monthly Data
-			function getMonthlyData() {
-				return [ {
-					x : new Date(2024, 0),
-					y : 3289000
-				}, {
-					x : new Date(2024, 1),
-					y : 3830000
-				}, {
-					x : new Date(2024, 2),
-					y : 2009000
-				}, {
-					x : new Date(2024, 3),
-					y : 2840000
-				}, {
-					x : new Date(2024, 4),
-					y : 2396000
-				}, {
-					x : new Date(2024, 5),
-					y : 1613000
-				}, {
-					x : new Date(2024, 6),
-					y : 2821000
-				}, {
-					x : new Date(2024, 7),
-					y : 2000000
-				}, {
-					x : new Date(2024, 8),
-					y : 1397000
-				}, {
-					x : new Date(2024, 9),
-					y : 2506000
-				}, {
-					x : new Date(2024, 10),
-					y : 2798000
-				}, {
-					x : new Date(2024, 11),
-					y : 3386000
-				} ];
-			}
-
-			// Function to return Weekly Data
-			function getWeeklyData() {
-				return [ {
-					x : new Date(2024, 0, 7),
-					y : 100000,
-					label : "Sunday"
-				}, // Jan 7
-				{
-					x : new Date(2024, 0, 8),
-					y : 120000,
-					label : "Monday"
-				}, // Jan 8
-				{
-					x : new Date(2024, 0, 9),
-					y : 150000,
-					label : "Tuesday"
-				}, // Jan 9
-				{
-					x : new Date(2024, 0, 10),
-					y : 180000,
-					label : "Wednesday"
-				},// Jan 10
-				{
-					x : new Date(2024, 0, 11),
-					y : 130000,
-					label : "Thursday"
-				}, // Jan 11
-				{
-					x : new Date(2024, 0, 12),
-					y : 170000,
-					label : "Friday"
-				}, // Jan 12
-				{
-					x : new Date(2024, 0, 13),
-					y : 160000,
-					label : "Saturday"
-				} // Jan 13
-				];
-			}
-
-			// Function to return Quarterly Data
-			function getQuarterlyData() {
-				return [ {
-					x : new Date(2024, 0, 1),
-					y : 500000
-				}, // Jan 1
-				{
-					x : new Date(2024, 0, 2),
-					y : 700000
-				}, // Jan 2
-				{
-					x : new Date(2024, 0, 3),
-					y : 400000
-				}, // Jan 3
-				{
-					x : new Date(2024, 0, 4),
-					y : 1100000
-				}, // Jan 4
-				{
-					x : new Date(2024, 0, 5),
-					y : 1300000
-				}, // Jan 5
-				{
-					x : new Date(2024, 0, 6),
-					y : 1500000
-				}, // Jan 6
-				{
-					x : new Date(2024, 0, 7),
-					y : 1700000
-				}, // Jan 7
-				{
-					x : new Date(2024, 0, 8),
-					y : 1900000
-				}, // Jan 8
-				{
-					x : new Date(2024, 0, 9),
-					y : 200000
-				}, // Jan 9
-				{
-					x : new Date(2024, 0, 10),
-					y : 2200000
-				}, // Jan 10
-				{
-					x : new Date(2024, 0, 11),
-					y : 400000
-				}, // Jan 11
-				{
-					x : new Date(2024, 0, 12),
-					y : 2600000
-				}, // Jan 12
-				{
-					x : new Date(2024, 0, 13),
-					y : 2800000
-				}, // Jan 13
-				{
-					x : new Date(2024, 0, 14),
-					y : 300000
-				}, // Jan 14
-				{
-					x : new Date(2024, 0, 15),
-					y : 3200000
-				}, // Jan 15
-				{
-					x : new Date(2024, 0, 16),
-					y : 3400000
-				}, // Jan 16
-				{
-					x : new Date(2024, 0, 17),
-					y : 600000
-				}, // Jan 17
-				{
-					x : new Date(2024, 0, 18),
-					y : 3800000
-				}, // Jan 18
-				{
-					x : new Date(2024, 0, 19),
-					y : 000000
-				}, // Jan 19
-				{
-					x : new Date(2024, 0, 20),
-					y : 4200000
-				}, // Jan 20
-				{
-					x : new Date(2024, 0, 21),
-					y : 4400000
-				}, // Jan 21
-				{
-					x : new Date(2024, 0, 22),
-					y : 600000
-				}, // Jan 22
-				{
-					x : new Date(2024, 0, 23),
-					y : 4800000
-				}, // Jan 23
-				{
-					x : new Date(2024, 0, 24),
-					y : 5000000
-				}, // Jan 24
-				{
-					x : new Date(2024, 0, 25),
-					y : 5200000
-				}, // Jan 25
-				{
-					x : new Date(2024, 0, 26),
-					y : 5400000
-				}, // Jan 26
-				{
-					x : new Date(2024, 0, 27),
-					y : 5600000
-				}, // Jan 27
-				{
-					x : new Date(2024, 0, 28),
-					y : 800000
-				}, // Jan 28
-				{
-					x : new Date(2024, 0, 29),
-					y : 6000000
-				}, // Jan 29
-				{
-					x : new Date(2024, 0, 30),
-					y : 6200000
-				}, // Jan 30
-				{
-					x : new Date(2024, 0, 31),
-					y : 6400000
-				} // Jan 31
-				];
-
-			}
-
-			// Function to show Weekly Data
-			window.showWeekly = function() {
-				chart.options.axisX.valueFormatString = "MMM DD";
-				chart.options.data[0].dataPoints = getWeeklyData();
-				chart.render();
-			}
-
-			// Function to show Monthly Data
-			window.showMonthly = function() {
-				chart.options.axisX.valueFormatString = "MMMM";
-				chart.options.data[0].dataPoints = getMonthlyData();
-				chart.render();
-			}
-
-			// Function to show Quarterly Data
-			window.showQuarterly = function() {
-				chart.options.axisX.valueFormatString = "DD";
-				chart.options.data[0].dataPoints = getQuarterlyData();
-				chart.render();
-			}
-		}
-	</script>
-
 
 </body>
 </html>
