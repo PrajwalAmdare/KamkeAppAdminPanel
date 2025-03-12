@@ -37,8 +37,11 @@ import com.KAMKEAPP.DTOs.ApiResponse;
 import com.KAMKEAPP.model.Banner;
 import com.KAMKEAPP.model.Customer;
 import com.KAMKEAPP.model.Manufacturer;
+import com.KAMKEAPP.model.MembershipAndRegistration;
 import com.KAMKEAPP.model.MembershipPlan;
+import com.KAMKEAPP.model.Qualification;
 import com.KAMKEAPP.model.Seller;
+import com.KAMKEAPP.model.SellerType;
 import com.KAMKEAPP.model.ServiceCategory;
 import com.KAMKEAPP.model.ServiceProvider;
 import com.KAMKEAPP.service.CustomerService;
@@ -164,57 +167,7 @@ public class AdminController {
     public void downloadFile(@PathVariable String username, HttpServletResponse response) throws Exception {
     	userService.generateExcelForBrandOwner(username, response);
     }
-    // akansha code
-
-
-
-
-        // Endpoint for saving the banner along with the image
-//        @ResponseBody
-//        @PostMapping("/saveOrUpdateFixedDepositeCollector")
-//        public ResponseEntity<String> saveOrUpdateFixDepositeCollector(
-//                @ModelAttribute Banner banner,  // Assuming 'Banner' is a form object
-//                @RequestParam(value = "photoWithAadhar", required = false) MultipartFile photoWithAadhar) {
-//            
-//            // Log the received file (for debugging purposes)
-//            if (photoWithAadhar != null) {
-//                System.out.println("Received file: " + photoWithAadhar.getOriginalFilename());
-//            }
-//
-//            // Delegate the save process to the service
-//            ApiResponse<Banner>  saveBanner= userService.save(banner, photoWithAadhar);
-//
-//            // Return the appropriate response based on service outcome
-//            if (response != null && response.getData() != null) {
-//                return ResponseEntity.ok("success");
-//            } else {
-//                return ResponseEntity.badRequest().body("fail");
-//            }
-//        }
-
-   /* @ResponseBody
-    @PostMapping("/saveBannerImg")
-    public ResponseEntity<ApiResponse> saveBannerImage(@RequestParam(value = "image", required = false) MultipartFile image) {
-        // Call the service to save the image and get the Banner object
-        ApiResponse response = userService.saveBannerImage(image);
-
-        // Return the response with status OK or INTERNAL_SERVER_ERROR
-        return new ResponseEntity<>(response, response.getStatus().equals("success") ? HttpStatus.OK : HttpStatus.INTERNAL_SERVER_ERROR);
-    }*/
     
-  /*  @PostMapping("/saveBannerImg1")
-    @ResponseBody
-    public ApiResponse saveBannerImage(@RequestParam("bannerImages") MultipartFile image) {
-        try {
-            // Call service to save the banner image
-            userService.saveBannerImage(image);
-            return new ApiResponse("Banner image saved successfully", "", true);
-        } catch (Exception e) {
-            e.printStackTrace();
-            return new ApiResponse("Failed to save banner image", "", false);
-        }
-    }
-    */
     @PostMapping("/saveBannerImage")
     public ResponseEntity<Map<String, Object>> uploadFile(@RequestParam("image") MultipartFile file) {
         Map<String, Object> response = new HashMap<>();
@@ -306,51 +259,62 @@ public class AdminController {
 	    return new ResponseEntity<>(successResponse, HttpStatus.OK);
 	}
     
-    	
-	
-	
     
-// service category 
     
-	/*
-	 * // Fetch all categories
-	 * 
-	 * @GetMapping("/getAllCategories") public ResponseEntity<ApiResponse>
-	 * getAllCategories() { List<ServiceCategory> categories =
-	 * serviceCategoryService.getAllCategories();
-	 * 
-	 * List<Map<String, Object>> data = categories.stream().map(category -> Map.of(
-	 * "id", category.getId(), "categoryName", category.getCategoryName(),
-	 * "categoryImage", category.getCategoryImage() )).collect(Collectors.toList());
-	 * 
-	 * return ResponseEntity.ok(new ApiResponse("success", "Categories retrieved",
-	 * data)); }
-	 * 
-	 * // Save or Update Category
-	 * 
-	 * @PostMapping(value = "/saveOrUpdate", consumes =
-	 * {MediaType.MULTIPART_FORM_DATA_VALUE}) public ResponseEntity<ApiResponse>
-	 * saveOrUpdateCategory(
-	 * 
-	 * @RequestParam(value = "id", required = false) Long id,
-	 * 
-	 * @RequestParam("categoryName") String categoryName,
-	 * 
-	 * @RequestParam(value = "imageFile", required = false) MultipartFile imageFile)
-	 * throws IOException {
-	 * 
-	 * if (id == null) { serviceCategoryService.saveCategory(categoryName,
-	 * imageFile); return ResponseEntity.ok(new ApiResponse("success",
-	 * "Category saved successfully", null)); } else {
-	 * serviceCategoryService.updateCategory(id, categoryName, imageFile); return
-	 * ResponseEntity.ok(new ApiResponse("success", "Category updated successfully",
-	 * null)); } }
-	 * 
-	 * // Delete a category
-	 * 
-	 * @DeleteMapping("/delete/{id}") public ResponseEntity<ApiResponse>
-	 * deleteCategory(@PathVariable Long id) {
-	 * serviceCategoryService.deleteCategory(id); return ResponseEntity.ok(new
-	 * ApiResponse("success", "Category deleted successfully", null)); }
-	 */
+    // MembershipAndRegistration endpoints
+    @PostMapping("/membershipAndRegistration")
+    public ApiResponse saveMembershipAndRegistration(@RequestBody MembershipAndRegistration entity) {
+        userService.saveMembershipAndRegistration(entity);
+        return new ApiResponse("success", "Membership and Registration saved successfully.", null);
+    }
+
+    @DeleteMapping("/membershipAndRegistration/{id}")
+    public ApiResponse deleteMembershipAndRegistration(@PathVariable Long id) {
+        userService.deleteMembershipAndRegistration(id);
+        return new ApiResponse("success", "Membership and Registration deleted successfully.", null);
+    }
+
+    @GetMapping("/membershipAndRegistrations")
+    public ApiResponse getAllMembershipAndRegistrations() {
+        List<MembershipAndRegistration> entities = userService.getAllMembershipAndRegistrations();
+        return new ApiResponse("success", "Membership and Registrations retrieved successfully.", entities);
+    }
+
+    // Qualification endpoints
+    @PostMapping("/qualification")
+    public ApiResponse saveQualification(@RequestBody Qualification entity) {
+        userService.saveQualification(entity);
+        return new ApiResponse("success", "Qualification saved successfully.", null);
+    }
+
+    @DeleteMapping("/qualification/{id}")
+    public ApiResponse deleteQualification(@PathVariable Long id) {
+        userService.deleteQualification(id);
+        return new ApiResponse("success", "Qualification deleted successfully.", null);
+    }
+
+    @GetMapping("/qualifications")
+    public ApiResponse getAllQualifications() {
+        List<Qualification> entities = userService.getAllQualifications();
+        return new ApiResponse("success", "Qualifications retrieved successfully.", entities);
+    }
+
+    // SellerType endpoints
+    @PostMapping("/sellerType")
+    public ApiResponse saveSellerType(@RequestBody SellerType entity) {
+        userService.saveSellerType(entity);
+        return new ApiResponse("success", "Seller Type saved successfully.", null);
+    }
+
+    @DeleteMapping("/sellerType/{id}")
+    public ApiResponse deleteSellerType(@PathVariable Long id) {
+        userService.deleteSellerType(id);
+        return new ApiResponse("success", "Seller Type deleted successfully.", null);
+    }
+
+    @GetMapping("/sellerTypes")
+    public ApiResponse getAllSellerTypes() {
+        List<SellerType> entities = userService.getAllSellerTypes();
+        return new ApiResponse("success", "Seller Types retrieved successfully.", entities);
+    }
 }
