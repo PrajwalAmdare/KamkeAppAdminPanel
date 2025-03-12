@@ -240,7 +240,7 @@ public class AdminController {
             return ResponseEntity.internalServerError().body(response);
         }
     }
-    
+   
     @GetMapping("/getAllBannerImages")
 	public ResponseEntity<?> getAllBannerImages() {
 	    // Retrieve all BannerImages entities from the database
@@ -309,7 +309,7 @@ public class AdminController {
 	}
     
     	
-	
+	//institude code
 
     @PostMapping("/updateServiceProviderStatus")
     public ResponseEntity<ApiResponse> updateServiceProviderStatus(@RequestParam Long id) {
