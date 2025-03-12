@@ -73,18 +73,20 @@
 				<p>Type</p>
 				<div class="row plan-header mb-4 mb-sm-0">
 					<div class="col-lg-3">
+
 						<div class="d-flex flex-column formFields">
+							<!-- <label>Proprietor name</label> -->
 							<input type="text" id="" placeholder="Type" required />
 						</div>
 					</div>
 
 
-					<div class="col-lg-2 col-6 text-center mt-sm-0 mt-4">
+					<div class="col-lg-2 col-6 text-center mt-sm-0 mt-4 ">
 						<button class="day-btn" onclick=""
 							style="width: 150px; margin-top: -5px; height: 45px">Save</button>
 					</div>
 
-					<div class="col-lg-2 col-6 text-center mt-sm-0 mt-4">
+					<div class="col-lg-2 col-6 text-center mt-sm-0 mt-4 ">
 						<button class="day-btn" onclick=""
 							style="width: 150px; margin-top: -5px; height: 45px; background-color: green;"
 							type="button" data-toggle="modal"
@@ -222,12 +224,6 @@
 
 				<p>Service / Consultant for</p>
 				<div class="row plan-header mb-4 mb-sm-0">
-					<div class="col-lg-3">
-						<div class="d-flex flex-column formFields">
-							<input type="text" id="" placeholder="Service Provider Type"
-								required />
-						</div>
-					</div>
 
 					<div class="col-lg-3">
 						<select id="planFor" required class="form-control selectField">
@@ -243,6 +239,12 @@
 							<option value="Consultant - Institute/Agency">Consultant
 								- Institute/Agency</option>
 						</select>
+					</div>
+					<div class="col-lg-3">
+						<div class="d-flex flex-column formFields">
+							<input type="text" id="" placeholder="Service Provider Type"
+								required />
+						</div>
 					</div>
 
 
@@ -271,7 +273,117 @@
 					</div>
 				</div>
 
+				<div class="row plan-header mb-4 mb-sm-4">
+					<div class="col-lg-2 col-6 text-center mt-sm-0 mt-4">
+						<button class="day-btn" onclick=""
+							style="width: 150px; margin-top: -5px; height: 45px">Save</button>
+					</div>
+
+					<div class="col-lg-2 col-6 text-center mt-sm-0 mt-4">
+						<button class="day-btn" onclick=""
+							style="width: 150px; margin-top: -5px; height: 45px; background-color: green;"
+							type="button" data-toggle="modal"
+							data-target=".bd-example-modal-sm">View</button>
+					</div>
+				</div>
+
+				<p>Skills</p>
+
 				<div class="row plan-header mb-4 mb-sm-0">
+					<div class="col-lg-3">
+						<select id="planFor" required class="form-control selectField">
+							<option value="">Select</option>
+							<option value="Seller">Seller</option>
+							<option value="BO/Mfg">BO/Mfg</option>
+							<option value="Service Provider - Individual">Service
+								Provider - Individual</option>
+							<option value="Service Provider - Institute/Agency">Service
+								Provider - Institute/Agency</option>
+							<option value="Consultant - Individual">Consultant -
+								Individual</option>
+							<option value="Consultant - Institute/Agency">Consultant
+								- Institute/Agency</option>
+						</select>
+					</div>
+
+					<div class="col-lg-3">
+						<select id="planFor" required class="form-control selectField">
+							<option value="">Select</option>
+							<option value="Seller">Seller</option>
+							<option value="BO/Mfg">BO/Mfg</option>
+							<option value="Service Provider - Individual">Service
+								Provider - Individual</option>
+							<option value="Service Provider - Institute/Agency">Service
+								Provider - Institute/Agency</option>
+							<option value="Consultant - Individual">Consultant -
+								Individual</option>
+							<option value="Consultant - Institute/Agency">Consultant
+								- Institute/Agency</option>
+						</select>
+					</div>
+
+					<div class="col-lg-3">
+						<div class="d-flex flex-column formFields">
+							<input type="text" id="" placeholder="Skills" required />
+						</div>
+					</div>
+				</div>
+				<div class="row plan-header mb-4 mb-sm-4">
+					<div class="col-lg-2 col-6 text-center mt-sm-0 mt-4">
+						<button class="day-btn" onclick=""
+							style="width: 150px; margin-top: -5px; height: 45px">Save</button>
+					</div>
+
+					<div class="col-lg-2 col-6 text-center mt-sm-0 mt-4">
+						<button class="day-btn" onclick=""
+							style="width: 150px; margin-top: -5px; height: 45px; background-color: green;"
+							type="button" data-toggle="modal"
+							data-target=".bd-example-modal-sm">View</button>
+					</div>
+				</div>
+
+				<p>Expertise</p>
+
+				<div class="row plan-header mb-4 mb-sm-0">
+					<div class="col-lg-3">
+						<select id="planFor" required class="form-control selectField">
+							<option value="">Select</option>
+							<option value="Seller">Seller</option>
+							<option value="BO/Mfg">BO/Mfg</option>
+							<option value="Service Provider - Individual">Service
+								Provider - Individual</option>
+							<option value="Service Provider - Institute/Agency">Service
+								Provider - Institute/Agency</option>
+							<option value="Consultant - Individual">Consultant -
+								Individual</option>
+							<option value="Consultant - Institute/Agency">Consultant
+								- Institute/Agency</option>
+						</select>
+					</div>
+
+					<div class="col-lg-3">
+						<select id="planFor" required class="form-control selectField">
+							<option value="">Select</option>
+							<option value="Seller">Seller</option>
+							<option value="BO/Mfg">BO/Mfg</option>
+							<option value="Service Provider - Individual">Service
+								Provider - Individual</option>
+							<option value="Service Provider - Institute/Agency">Service
+								Provider - Institute/Agency</option>
+							<option value="Consultant - Individual">Consultant -
+								Individual</option>
+							<option value="Consultant - Institute/Agency">Consultant
+								- Institute/Agency</option>
+						</select>
+					</div>
+
+					<div class="col-lg-3">
+						<div class="d-flex flex-column formFields">
+							<input type="text" id="" placeholder="Skills" required />
+						</div>
+					</div>
+				</div>
+				<div class="row plan-header mb-4 mb-sm-4">
 					<div class="col-lg-2 col-6 text-center mt-sm-0 mt-4">
 						<button class="day-btn" onclick=""
 							style="width: 150px; margin-top: -5px; height: 45px">Save</button>

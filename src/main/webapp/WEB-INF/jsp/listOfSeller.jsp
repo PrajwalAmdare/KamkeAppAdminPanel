@@ -41,6 +41,7 @@
 											<th>Sr.no</th>
 											<th>Name</th>
 											<th>Proprietor name</th>
+											<th>Seller Type</th>
 											<th>Email
 											<th>Phone no</th>
 											<th>Shop open</th>
@@ -52,6 +53,7 @@
 											<th scope="row">1</th>
 											<td>Mark Devid</td>
 											<td>Shubham ghadai</td>
+											<td>XYZ</td>
 											<td>Shubhamghadai@gmail.com</td>
 											<td>9607735051</td>
 											<td>10:00 Am</td>
