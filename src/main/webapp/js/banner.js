@@ -133,7 +133,7 @@ $(document).ready(function(){
 	                    let row = `<tr>
 	                        <td>${image.id}</td>
 	                        <td><img src="uploads/${image.bannerImages}" width="100" height="50"></td>
-	                        <td><button type="button" class="action-btns delete-btn" data-toggle="modal" style="border:none; outline:none; padding-left:20px; background-color:#fff;" data-id="${image.id}"><i class="fa-solid fa-trash" style="color: green; border:none; outline:none;"></i></button></td>
+	                        <td><button type="button" class="action-btns delete-btn" data-toggle="modal" style="border:none; outline:none; padding-left:20px; background-color:#fff;" data-id="${image.id}"><i class="fa-solid fa-trash" style="color: red; border:none; outline:none;"></i></button></td>
 							
 	                    </tr>`;
 	                    mytbody.append(row);
@@ -165,7 +165,7 @@ $(document).on('click', '.delete-btn', function () {
         success: function (response) {
             console.log("Delete Response:", response);
             if (response.status === 'success') {
-               // row.remove(); // Remove the row from the table
+                row.remove(); // Remove the row from the table
                 alert('Banner image deleted successfully.');
             } else {
                 alert('Failed to delete Banner image: ' + response.message);
