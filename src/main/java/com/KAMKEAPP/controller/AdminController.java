@@ -40,7 +40,7 @@ import com.KAMKEAPP.DTOs.ApiResponse;
 import com.KAMKEAPP.model.Banner;
 import com.KAMKEAPP.model.Customer;
 import com.KAMKEAPP.model.Manufacturer;
-import com.KAMKEAPP.model.MemberServiceMaster;
+import com.KAMKEAPP.model.SpecificRegistrationMaster;
 import com.KAMKEAPP.model.MembershipPlan;
 import com.KAMKEAPP.model.Qualification;
 import com.KAMKEAPP.model.Seller;
@@ -369,21 +369,21 @@ public class AdminController {
     
     
  // MemberServiceMaster endpoints
-    @PostMapping("/memberServiceMaster")
-    public ApiResponse saveMemberServiceMaster(@RequestBody MemberServiceMaster entity) {
-        userService.saveMemberServiceMaster(entity);
+    @PostMapping("/specificRegistrationMaster")
+    public ApiResponse saveSpecificRegistrationMaster(@RequestBody SpecificRegistrationMaster entity) {
+        userService.saveSpecificRegistrationMaster(entity);
         return new ApiResponse("success", "Member Service Master saved successfully.", null);
     }
 
-    @DeleteMapping("/memberServiceMaster/{id}")
-    public ApiResponse deleteMemberServiceMaster(@PathVariable Long id) {
-        userService.deleteMemberServiceMaster(id);
+    @DeleteMapping("/specificRegistrationMaster/{id}")
+    public ApiResponse deleteSpecificRegistrationMaster(@PathVariable Long id) {
+        userService.deleteSpecificRegistrationMaster(id);
         return new ApiResponse("success", "Member Service Master deleted successfully.", null);
     }
 
-    @GetMapping("/memberServiceMasters")
-    public ApiResponse getAllMemberServiceMaster() {
-        List<MemberServiceMaster> entities = userService.getAllMemberServiceMasters();
+    @GetMapping("/specificRegistrationMaster")
+    public ApiResponse getAllSpecificRegistrationMaster() {
+        List<SpecificRegistrationMaster> entities = userService.getAllSpecificRegistrationMaster();
         return new ApiResponse("success", "Member Service Masters retrieved successfully.", entities);
     }
 

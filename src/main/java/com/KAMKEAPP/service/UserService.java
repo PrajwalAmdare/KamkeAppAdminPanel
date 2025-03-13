@@ -16,14 +16,14 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.KAMKEAPP.DTOs.ApiResponse;
 import com.KAMKEAPP.model.Banner;
-import com.KAMKEAPP.model.MemberServiceMaster;
+import com.KAMKEAPP.model.SpecificRegistrationMaster;
 import com.KAMKEAPP.model.MembershipPlan;
 import com.KAMKEAPP.model.Role;
 import com.KAMKEAPP.model.SellerType;
 import com.KAMKEAPP.model.ServiceCategory;
 import com.KAMKEAPP.model.User;
 import com.KAMKEAPP.repo.BannerRepo;
-import com.KAMKEAPP.repo.MemberServiceMasterRepository;
+import com.KAMKEAPP.repo.SpecificRegistrationMasterRepository;
 import com.KAMKEAPP.repo.MembershipPlanRepository;
 import com.KAMKEAPP.repo.ProductInfoTemplateRepository;
 import com.KAMKEAPP.repo.QualificationRepository;
@@ -72,7 +72,7 @@ public class UserService implements UserDetailsService {
     BannerRepo bannerRepo;
     
     @Autowired
-    private MemberServiceMasterRepository memberServiceMasterRepository;
+    private SpecificRegistrationMasterRepository specificRegistrationMasterRepository;
 
     @Autowired
     private QualificationRepository qualificationRepository;
@@ -370,16 +370,16 @@ public class UserService implements UserDetailsService {
 	
 	
     // MemberServiceMaster methods
-    public MemberServiceMaster saveMemberServiceMaster(MemberServiceMaster entity) {
-        return memberServiceMasterRepository.save(entity);
+    public SpecificRegistrationMaster saveSpecificRegistrationMaster(SpecificRegistrationMaster entity) {
+        return specificRegistrationMasterRepository.save(entity);
     }
 
-    public void deleteMemberServiceMaster(Long id) {
-        memberServiceMasterRepository.deleteById(id);
+    public void deleteSpecificRegistrationMaster(Long id) {
+    	specificRegistrationMasterRepository.deleteById(id);
     }
 
-    public List<MemberServiceMaster> getAllMemberServiceMasters() {
-        return memberServiceMasterRepository.findAll();
+    public List<SpecificRegistrationMaster> getAllSpecificRegistrationMaster() {
+        return specificRegistrationMasterRepository.findAll();
     }
 	
 	
