@@ -83,6 +83,11 @@ public class JspViewController {
         return "verifiedServiceProvider";
     }
     
+    @GetMapping("/unverifiedServiceProvider")
+    public String unverifiedServiceProvider() {
+        return "unverifiedServiceProvider";
+    }
+    
     @GetMapping("/unverifiedBomfg")
     public String unverifiedBomfg() {
         return "unverifiedBomfg";

@@ -18,12 +18,15 @@ public class Manufacturer {
     
     @Column(nullable = true)
     private String mobileNo;
-       
-    @Column(nullable = true)
-    private String brandName;
     
     @Column(nullable = true)
-    private String brandWebsite;
+    private String email;
+    
+    @Column(nullable = true)
+    private String name;
+    
+    @Column(nullable = true)
+    private String address;
     
     @Column(nullable = true)
     private boolean flag;
@@ -52,20 +55,28 @@ public class Manufacturer {
 		this.mobileNo = mobileNo;
 	}
 
-	public String getBrandName() {
-		return brandName;
+	public String getEmail() {
+		return email;
 	}
 
-	public void setBrandName(String brandName) {
-		this.brandName = brandName;
+	public void setEmail(String email) {
+		this.email = email;
 	}
 
-	public String getBrandWebsite() {
-		return brandWebsite;
+	public String getName() {
+		return name;
 	}
 
-	public void setBrandWebsite(String brandWebsite) {
-		this.brandWebsite = brandWebsite;
+	public void setName(String name) {
+		this.name = name;
+	}
+
+	public String getAddress() {
+		return address;
+	}
+
+	public void setAddress(String address) {
+		this.address = address;
 	}
 
 	public boolean isFlag() {

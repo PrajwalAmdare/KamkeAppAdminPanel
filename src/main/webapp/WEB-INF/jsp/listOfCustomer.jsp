@@ -42,24 +42,16 @@
 										style="position: sticky; top: 0; left: 0">
 										<tr style="font-family: 'Poppins', sans-serif">
 											<th>Sr.no</th>
-											<th>Customer Name</th>
-											<th>Mobile No.</th>
-											<th>Location</th>
+											<th>User Name</th>
+											<th>Name</th>
+											<th>Mobile No</th>
 											<th>Email</th>
+											<th>Address</th>
 											<th>Actions</th>
 										</tr>
 									</thead>
 									<tbody id="tableBody">
-										<tr>
-											<th scope="row">1</th>
-											<td>Mark Devid</td>
-											<td>1234567890</td>
-											<td>AT.Nagpur Maharashtra 440024</td>
-											<td>mark@gmail.com</td>
-											<td class="action-button" style="padding-left:30px;"><i class="fa-solid fa-eye"
-												type="button" data-toggle="modal"
-												data-target="#exampleModal" style="color:green;"></i></td>
-										</tr>
+										
 										<!-- Data will be loaded dynamically -->
 									</tbody>
 								</table>
@@ -71,5 +63,6 @@
 
 		</div>
 	</main>
+	<script src="js/Admin/listOfCustomer.js"></script>
 </body>
 </html>

@@ -43,4 +43,11 @@ public class ManufacturerService {
 		return manufacturerRepository.countByFlag(true);
 	}
 
+	public void deleteManufacturer(Long id) {
+		if(!manufacturerRepository.existsById(id)) {
+			throw new RuntimeException("Manufacturer not found with id: " + id);
+		}
+		 manufacturerRepository.deleteById(id);
+	}
+	
 }

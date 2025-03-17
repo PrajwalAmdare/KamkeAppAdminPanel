@@ -408,6 +408,20 @@ public class UserService implements UserDetailsService {
 	public List<SellerType> getAllSellerTypes() {
 	    return sellerTypeRepository.findAll();
 	}
+
+	public void deleteByUsername(String username) {
+		Optional<User> user = userRepository.findByUsername(username);
+	    user.ifPresent(value -> userRepository.delete(value));
+	}
+
+	public void deleteByUsernameAndRole(String username, Role role) {
+		Optional<User> user = userRepository.deleteByUsernameAndRole(username, role);
+	    user.ifPresent(value -> userRepository.delete(value));
+	}
+	
+	public void deleteByUsernameAndRole(String username, String role) {
+        userRepository.deleteByUsernameAndRole(username, role);
+    }
 }
     
 	

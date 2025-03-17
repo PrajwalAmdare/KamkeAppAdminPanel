@@ -15,4 +15,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 	Optional<User> findByUsernameAndRole(String username, Role role);
 
 	Optional<User> findByMobileNoAndRole(String mobileNo, Role role);
+
+	Optional<User> deleteByUsernameAndRole(String username, Role role);
+
+	void deleteByUsernameAndRole(String username, String role);
 }

@@ -30,6 +30,8 @@ public class Customer {
     
     @Column(nullable = true)
     private boolean flag;
+    
+    
 
 	public Long getId() {
 		return id;
