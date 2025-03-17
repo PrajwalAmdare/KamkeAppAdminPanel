@@ -30,6 +30,9 @@
 	src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.min.js"
 	integrity="sha384-w1Q4orYjBQndcko6MimVbzY0tgp4pWB4lZ7lr30WKz0vr/aWKhXdBNmNb5D92v7s"
 	crossorigin="anonymous"></script>
+	<script
+	src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <style type="text/css">
 </style>
 </head>
@@ -76,20 +79,20 @@
 
 						<div class="d-flex flex-column formFields">
 							<!-- <label>Proprietor name</label> -->
-							<input type="text" id="" placeholder="Qualification" required />
+							<input type="text" id="qualificationName" name="qualificationName" placeholder="Qualification" required />
 						</div>
 					</div>
 
 
 					<div class="col-lg-2 col-6 text-center mt-sm-0 mt-4 ">
-						<button class="day-btn" onclick=""
+						<button class="day-btn" onclick="" type="button" id="savebtn"
 							style="width: 150px; margin-top: -5px; height: 45px">Save</button>
 					</div>
 
 					<div class="col-lg-2 col-6 text-center mt-sm-0 mt-4 ">
 						<button class="day-btn" onclick=""
 							style="width: 150px; margin-top: -5px; height: 45px; background-color: green;"
-							type="button" data-toggle="modal"
+							type="button" data-toggle="modal" id="viewbtn"
 							data-target=".bd-example-modal-sm">View</button>
 					</div>
 
@@ -109,7 +112,7 @@
 												<div class="card-body p-0"
 													style="height: 200px; width: 100%; overflow: auto">
 													<table class="table table-borderless datatable"
-														id="membershipTable">
+														>
 														<thead class="table-light"
 															style="position: sticky; top: 0; left: 0">
 															<tr style="font-family: 'Poppins', sans-serif">
@@ -119,7 +122,7 @@
 															</tr>
 														</thead>
 														<tbody id="tableBody">
-															<tr>
+															 <!-- <tr>
 																<th scope="row">1</th>
 																<td>Mark</td>
 
@@ -132,7 +135,7 @@
 																	</button>
 
 																</td>
-															</tr>
+															</tr>   -->
 															<!-- Data will be loaded dynamically -->
 														</tbody>
 													</table>
@@ -152,24 +155,24 @@
 				<div class="row plan-header mb-4 mb-sm-0">
 					<div class="col-lg-3">
 						<div class="d-flex flex-column formFields">
-							<input type="text" id="" placeholder="Membership" required />
+							<input type="text" id="membershipType" name="membershipType" placeholder="Membership" required />
 						</div>
 					</div>
 
 
 					<div class="col-lg-2 col-6 text-center mt-sm-0 mt-4">
-						<button class="day-btn" onclick=""
+						<button class="day-btn" onclick="" type="button" id="memberservice"
 							style="width: 150px; margin-top: -5px; height: 45px">Save</button>
 					</div>
 
 					<div class="col-lg-2 col-6 text-center mt-sm-0 mt-4">
-						<button class="day-btn" onclick=""
+						<button class="day-btn" onclick="" id="memberserviceview"
 							style="width: 150px; margin-top: -5px; height: 45px; background-color: green;"
 							type="button" data-toggle="modal"
-							data-target=".bd-example-modal-sm">View</button>
+							data-target=".bd-example-modal-md">View</button>
 					</div>
 
-					<div class="modal fade bd-example-modal-sm" tabindex="-1"
+					<div class="modal fade bd-example-modal-md" tabindex="-1"
 						role="dialog" aria-labelledby="mySmallModalLabel"
 						aria-hidden="true">
 						<div class="modal-dialog modal-md">
@@ -194,8 +197,8 @@
 																<th>Actions</th>
 															</tr>
 														</thead>
-														<tbody id="tableBody">
-															<tr>
+														<tbody id="tableBody1">
+															<!-- <tr>
 																<th scope="row">1</th>
 																<td>Mark</td>
 
@@ -208,7 +211,7 @@
 																	</button>
 
 																</td>
-															</tr>
+															</tr> -->
 															<!-- Data will be loaded dynamically -->
 														</tbody>
 													</table>
@@ -226,24 +229,25 @@
 				<div class="row plan-header mb-4 mb-sm-0">
 					<div class="col-lg-3">
 						<div class="d-flex flex-column formFields">
-							<input type="text" id="" placeholder="Seller Type" required />
+						<input type="text" id="sellerType" name="sellerType" placeholder="Membership" required />
+
 						</div>
 					</div>
 
 
 					<div class="col-lg-2 col-6 text-center mt-sm-0 mt-4">
-						<button class="day-btn" onclick=""
+						<button class="day-btn" onclick="" type="button" id="sellersave"
 							style="width: 150px; margin-top: -5px; height: 45px">Save</button>
 					</div>
 
 					<div class="col-lg-2 col-6 text-center mt-sm-0 mt-4">
-						<button class="day-btn" onclick=""
+						<button class="day-btn" onclick="" id="sellerview"
 							style="width: 150px; margin-top: -5px; height: 45px; background-color: green;"
 							type="button" data-toggle="modal"
-							data-target=".bd-example-modal-sm">View</button>
+							data-target=".bd-example-modal-sm1">View</button>
 					</div>
 
-					<div class="modal fade bd-example-modal-sm" tabindex="-1"
+					<div class="modal fade bd-example-modal-sm1" tabindex="-1"
 						role="dialog" aria-labelledby="mySmallModalLabel"
 						aria-hidden="true">
 						<div class="modal-dialog modal-md">
@@ -268,8 +272,8 @@
 																<th>Actions</th>
 															</tr>
 														</thead>
-														<tbody id="tableBody">
-															<tr>
+														<tbody id="tableBody2">
+															<!-- <tr>
 																<th scope="row">1</th>
 																<td>Mark</td>
 
@@ -282,7 +286,7 @@
 																	</button>
 
 																</td>
-															</tr>
+															</tr> -->
 															<!-- Data will be loaded dynamically -->
 														</tbody>
 													</table>
@@ -301,6 +305,7 @@
 
 		</div>
 	</main>
-	<script src="/js/Admin/membership.js"></script>
+	<!-- <script src="/js/Admin/membership.js"></script> -->
+	<script src="/js/Admin/othermaster.js"></script>
 </body>
 </html>
