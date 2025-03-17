@@ -20,6 +20,12 @@ public class Customer {
     private String mobileNo;
     
     @Column(nullable = true)
+    private String email;
+    
+    @Column(nullable = true)
+    private String name;
+    
+    @Column(nullable = true)
     private String address;
     
     @Column(nullable = true)
@@ -31,6 +37,23 @@ public class Customer {
 
 	public void setId(Long id) {
 		this.id = id;
+	}
+
+	
+	public String getEmail() {
+		return email;
+	}
+
+	public void setEmail(String email) {
+		this.email = email;
+	}
+
+	public String getName() {
+		return name;
+	}
+
+	public void setName(String name) {
+		this.name = name;
 	}
 
 	public String getUsername() {
