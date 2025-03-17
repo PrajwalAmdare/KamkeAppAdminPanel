@@ -79,6 +79,7 @@ public class AdminController {
     @Autowired
     private UserService userService;
     
+    //Membership Plan
     
     @GetMapping("/getAllMembershipPlans")
     public ApiResponse getAllPlans() {
@@ -114,6 +115,8 @@ public class AdminController {
         userService.deletePlan(id);
         return new ApiResponse("success", "Membership plan deleted successfully.", null);
     }
+    
+    //Get All
 
     @GetMapping("/getAllCustomers")
     public ApiResponse getAllCustomers() {
@@ -146,6 +149,8 @@ public class AdminController {
             ? new ApiResponse("success", "Manufacturers retrieved successfully.", manufacturers)
             : new ApiResponse("failure", "No manufacturers found.", null);
     }
+    
+    //Pending Service Providers
 
     @GetMapping("/getApprovedServiceProviders/pending")
     public ApiResponse getPendingServiceProviders() {
@@ -171,7 +176,7 @@ public class AdminController {
     	userService.generateExcelForBrandOwner(username, response);
     }
 
-    
+    //Banner Image
     @PostMapping("/saveBannerImage")
     public ResponseEntity<Map<String, Object>> uploadFile(@RequestParam("image") MultipartFile file) {
         Map<String, Object> response = new HashMap<>();
@@ -262,7 +267,8 @@ public class AdminController {
 
 	    return new ResponseEntity<>(successResponse, HttpStatus.OK);
 	}
-    
+     
+    //Approve Status
 
     @PostMapping("/updateServiceProviderStatus")
     public ResponseEntity<ApiResponse> updateServiceProviderStatus(@RequestParam Long id) {
@@ -425,4 +431,5 @@ public class AdminController {
         List<SellerType> entities = userService.getAllSellerTypes();
         return new ApiResponse("success", "Seller Types retrieved successfully.", entities);
     }
+    
 }

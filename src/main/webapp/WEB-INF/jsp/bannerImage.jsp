@@ -151,8 +151,6 @@
 		</div>
 
 	</main>
-	<!-- <script src="js/adminscript.js"></script> -->
-	<!-- <script src="js/advertisement.js"></script> -->
 	<script src="js/banner.js"></script>
 
 

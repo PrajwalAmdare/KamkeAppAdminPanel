@@ -213,11 +213,11 @@ body {
 /* From Uiverse.io by Yaya12085 */
 .plan {
 	border-radius: 16px;
-	box-shadow: 0 30px 30px -25px rgba(0, 38, 255, 0.205);
 	padding: 10px;
 	background-color: #fff;
 	color: #697e91;
 	max-width: 300px;
+	margin:auto;
 }
 
 .plan strong {
@@ -344,7 +344,7 @@ body {
 			</nav>
 			<div class="container text-center">
 				<div class="row">
-					<div class="col col-lg-3">
+					<div class="col-12 col-lg-3 col-sm-6">
 						<div class="plan">
 							<div class="inner">
 								<span class="pricing"> <i class="fa-solid fa-users"
@@ -360,7 +360,7 @@ body {
 							</div>
 						</div>
 					</div>
-					<div class="col col-lg-3">
+					<div class="col-12 col-lg-3 col-sm-6">
 						<div class="plan">
 							<div class="inner">
 								<span class="pricing"> <i class="fa-regular fa-user"
@@ -376,7 +376,7 @@ body {
 							</div>
 						</div>
 					</div>
-					<div class="col col-lg-3">
+					<div class="col-12 col-lg-3 col-sm-6">
 						<div class="plan">
 							<div class="inner">
 								<span class="pricing"> <i class="fa-solid fa-user-tie"
@@ -396,7 +396,7 @@ body {
 							</div>
 						</div>
 					</div>
-					<div class="col col-lg-3">
+					<div class="col-12 col-lg-3 col-sm-6">
 						<div class="plan">
 							<div class="inner">
 								<span class="pricing"> <i class="fa-solid fa-industry"
@@ -414,13 +414,12 @@ body {
 							</div>
 						</div>
 					</div>
-
 				</div>
-				`;
 			</div>
 
-			<div style="" class="chart-div">
-				<div id="chartContainer"></div>
+
+			<div style="" class="chart-div" style="width:100%">
+				<div id="chartContainer" style="width:100%;"></div>
 
 				<div class="btns-div">
 					<div class="float">

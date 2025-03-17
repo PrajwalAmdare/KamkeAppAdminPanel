@@ -211,8 +211,6 @@ button:focus {
 															<td>Otto</td>
 															<td>@mdo</td>
 														</tr>
-														
-														
 														<!-- Data will be loaded dynamically -->
 													</tbody>
 												</table>
