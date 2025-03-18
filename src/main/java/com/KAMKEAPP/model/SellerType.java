@@ -8,25 +8,25 @@ import javax.persistence.Id;
 @Entity
 public class SellerType {
 
-	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Long id;
-	
-	private String sellerType;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    
+    private String sellerType;
 
-	public Long getId() {
-		return id;
-	}
+    public Long getId() {
+        return id;
+    }
 
-	public void setId(Long id) {
-		this.id = id;
-	}
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-	public String getTypeName() {
-		return sellerType;
-	}
+    public String getSellerType() {
+        return sellerType;
+    }
 
-	public void setTypeName(String typeName) {
-		this.sellerType = typeName;
-	}
+    public void setSellerType(String sellerType) {
+        this.sellerType = sellerType;
+    }
 }
