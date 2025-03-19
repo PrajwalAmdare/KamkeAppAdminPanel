@@ -27,6 +27,15 @@
 					<li class="breadcrumb-item action">List Of Customer</li>
 				</ol>
 			</nav>
+			
+			 <div class="row">
+				<div class="col-lg-3">
+					<div class="d-flex flex-column formFields">
+						<input type="text" id="searchBox"
+							placeholder="Search in Customer" onkeyup="searchTable()" />
+					</div>
+				</div>
+			</div>
 
 
 			<div class="dashboard mt-5">
@@ -37,7 +46,7 @@
 							<div class="card-body p-0"
 								style="height: 500px; width: 100%; overflow: auto">
 								<table class="table table-borderless datatable"
-									id="membershipTable">
+									id="customer">
 									<thead class="table-light"
 										style="position: sticky; top: 0; left: 0">
 										<tr style="font-family: 'Poppins', sans-serif">

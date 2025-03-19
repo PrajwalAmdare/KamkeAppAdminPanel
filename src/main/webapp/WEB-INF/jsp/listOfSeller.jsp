@@ -11,8 +11,8 @@
 	<jsp:include page="sidenav.jsp"></jsp:include>
 	<jsp:include page="header.jsp"></jsp:include>
 	<main id="main" class="main">
-		
-		
+
+
 		<div class="pagetitle">
 
 			<h1>List Of Sellers</h1>
@@ -25,7 +25,15 @@
 				</ol>
 			</nav>
 
-
+			<div class="row">
+				<div class="col-lg-3">
+					<div class="d-flex flex-column formFields">
+						<input type="text" id="searchBox"
+							placeholder="Search in Seller"
+							onkeyup="searchTable()" />
+					</div>
+				</div>
+			</div>
 			<div class="dashboard mt-5">
 				<div class="row">
 					<div class="col-lg-12">
@@ -34,7 +42,7 @@
 							<div class="card-body p-0"
 								style="height: 500px; width: 100%; overflow: auto">
 								<table class="table table-borderless datatable"
-									id="membershipTable">
+									id="seller">
 									<thead class="table-light"
 										style="position: sticky; top: 0; left: 0">
 										<tr style="font-family: 'Poppins', sans-serif">
@@ -48,11 +56,11 @@
 											<th>Shop Name</th>
 											<th>Shop Open Time</th>
 											<th>Shop Close Time</th>
-											<th>Action</th>											
+											<th>Action</th>
 										</tr>
 									</thead>
 									<tbody id="tableBody">
-										
+
 										<!-- Data will be loaded dynamically -->
 									</tbody>
 								</table>

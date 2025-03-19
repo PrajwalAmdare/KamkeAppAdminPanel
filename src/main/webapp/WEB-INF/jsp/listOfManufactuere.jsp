@@ -54,10 +54,11 @@ body {
 	outline: none;
 	background-color: transparent;
 }
+
 button:focus {
-            outline: none;
-            border:none;
-        }
+	outline: none;
+	border: none;
+}
 </style>
 <link rel="stylesheet"
 	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
@@ -79,9 +80,15 @@ button:focus {
 				</ol>
 			</nav>
 
-
-
-
+			<div class="row">
+				<div class="col-lg-3">
+					<div class="d-flex flex-column formFields">
+						<input type="text" id="searchBox"
+							placeholder="Search in BO/Mfg"
+							onkeyup="searchTable()" />
+					</div>
+				</div>
+			</div>
 			<div class="dashboard mt-5">
 				<div class="row">
 					<div class="col-lg-12">
@@ -90,7 +97,7 @@ button:focus {
 							<div class="card-body p-0"
 								style="height: 500px; width: 100%; overflow: auto">
 								<table class="table table-borderless datatable"
-									id="membershipTable">
+									id="Bo/Mfg">
 									<thead class="table-light"
 										style="position: sticky; top: 0; left: 0">
 										<tr style="font-family: 'Poppins', sans-serif">
@@ -104,7 +111,7 @@ button:focus {
 										</tr>
 									</thead>
 									<tbody id="tableBody">
-										
+
 										<!-- Data will be loaded dynamically -->
 									</tbody>
 								</table>

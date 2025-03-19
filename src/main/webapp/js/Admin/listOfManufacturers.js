@@ -53,3 +53,12 @@ function deleteManufacturer(id) {
         .catch(error => console.error("Error:", error));
     }
 }
+ function searchTable() {
+            let input = document.getElementById("searchBox").value.toLowerCase();
+            let rows = document.querySelectorAll("#Bo/Mfg tbody tr");
+
+            rows.forEach(row => {
+                let text = row.textContent.toLowerCase();
+                row.style.display = text.includes(input) ? "" : "none";
+            });
+        }

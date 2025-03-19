@@ -1,29 +1,35 @@
-document.addEventListener("DOMContentLoaded", function () {
-    fetchUnverifiedServiceProviders();
+document.addEventListener("DOMContentLoaded", function() {
+	fetchUnverifiedServiceProviders();
 });
 
 // 🔹 Fetch unverified service providers
 function fetchUnverifiedServiceProviders() {
-    fetch("/api/admin/getUnverifiedServiceProviders")
-        .then(response => response.json())
-        .then(data => {
-            if (data.status === "success" && data.data) {
-                populateTable(data.data);
-            } else {
-                document.getElementById("tableBody").innerHTML =
-                    '<tr><td colspan="7" class="text-center text-danger">No unverified service providers found.</td></tr>';
-            }
-        })
-        .catch(error => console.error("Error fetching data:", error));
+	fetch("/api/admin/getUnverifiedServiceProviders")
+		.then(response => response.json())
+		.then(data => {
+			if (data.status === "success" && data.data) {
+				populateTable(data.data);
+			} else {
+				document.getElementById("tableBody").innerHTML =
+					'<tr><td colspan="7" class="text-center text-danger">No unverified service providers found.</td></tr>';
+			}
+		})
+		.catch(error => console.error("Error fetching data:", error));
 }
+
+// 🔹 Store service providers globally
+let serviceProviders = [];
 
 // 🔹 Populate Table with Data
 function populateTable(providers) {
-    let tableBody = document.getElementById("tableBody");
-    tableBody.innerHTML = ""; // Clear existing data
+	let tableBody = document.getElementById("tableBody");
+	tableBody.innerHTML = ""; // Clear existing data
 
-    providers.forEach((provider, index) => {
-        let row = `
+	// Store providers globally for later use
+	serviceProviders = providers;
+
+	providers.forEach((provider, index) => {
+		let row = `
             <tr>
                 <td>${index + 1}</td>
                 <td>${provider.username}</td>
@@ -31,81 +37,104 @@ function populateTable(providers) {
                 <td>${provider.mobileNo}</td>
                 <td>${provider.email}</td>
                 <td>${provider.address}</td>
-                <td>
-                    <button class="btn btn-info btn-sm" onclick="viewProviderDetails(${index})">
-                        <i class="fa fa-eye"></i> View
-                    </button>
-                    <button class="btn btn-success btn-sm" onclick="approveProvider('${provider.id}')">
-                        <i class="fa fa-check"></i> Approve
-                    </button>
-                    <button class="btn btn-danger btn-sm" onclick="rejectProvider('${provider.id}')">
-                        <i class="fa fa-times"></i> Reject
-                    </button>
+                <td class="action-button">
+                <button type="button" class="action-btns" style="border:none;" onclick="viewProviderDetails(${provider.id})">
+                    <i class="fa-solid fa-eye" style="color: green;"></i>
+                </button>
                 </td>
             </tr>
         `;
-        tableBody.innerHTML += row;
-    });
-
-    // Store data for modal view
-    window.serviceProviders = providers;
+		tableBody.innerHTML += row;
+	});
 }
+
+// Store the selected provider ID globally
+let selectedProviderId = null;
 
 // 🔹 Show provider details in modal
-function viewProviderDetails(index) {
-    let provider = window.serviceProviders[index];
+function viewProviderDetails(id) {
+	let provider = serviceProviders.find(p => p.id === id);
 
-    let fields = [
-        "Name", "Middle name", "Last name", "Gender", "Contact no", "Email",
-        "Address", "Skills", "Qualification", "Membership Certification",
-        "Range of Service", "Visit Charge", "Service", "Team of",
-        "Consultant for", "Proprietor name", "Expertise in", "Experience in"
-    ];
+	if (!provider) {
+		alert("Provider details not found!");
+		return;
+	}
 
-    let inputs = document.querySelectorAll(".modal-content input, .modal-content textarea");
-    
-    inputs.forEach((input, i) => {
-        input.value = provider[fields[i].toLowerCase().replace(/\s/g, "")] || "N/A";
-    });
+	selectedProviderId = provider.id; // Store the ID globally
+	console.log("selectedProviderId " + selectedProviderId);
+	// Populate modal fields
+	document.getElementById("username").value = provider.username || "N/A";
+	document.getElementById("name").value = provider.name || "N/A";
+	document.getElementById("mobileNo").value = provider.mobileNo || "N/A";
+	document.getElementById("email").value = provider.email || "N/A";
+	document.getElementById("address").value = provider.address || "N/A";
+	document.getElementById("gender").value = provider.gender || "N/A";
+	document.getElementById("qualification").value = provider.qualification || "N/A";
+	document.getElementById("skills").value = provider.skills || "N/A";
+	document.getElementById("experience").value = provider.experiance || "N/A";
+	document.getElementById("expertise").value = provider.expertise || "N/A";
+	document.getElementById("spRegMembership").value = provider.spRegMembership || "N/A";
+	document.getElementById("visitCharge").value = provider.visitCharge || "N/A";
+	document.getElementById("teamOf").value = provider.teamOf || "N/A";
+	document.getElementById("modeOfService").value = provider.modeOfService || "N/A";
+	document.getElementById("providerFor").value = provider.providerFor || "N/A";
+	document.getElementById("providerName").value = provider.providerName || "N/A";
+	document.getElementById("providerRange").value = provider.providerRange || "N/A";
+	document.getElementById("availibility").value = provider.availibility || "N/A";
+	document.getElementById("rateList").value = provider.rateList || "N/A";
+	document.getElementById("typeOfProfession").value = provider.typeOfProfession || "N/A";
 
-    $(".modal").modal("show"); // Open modal
+	document.getElementById("approveBtn").setAttribute("onclick", `approveProvider(${provider.id})`);
+	document.getElementById("rejectBtn").setAttribute("onclick", `rejectProvider(${provider.id})`);
+
+	// Show the modal
+	$("#providerModal").modal("show");
 }
+
+
 
 // 🔹 Approve Provider
 function approveProvider(id) {
-    if (!confirm("Are you sure you want to approve this provider?")) return;
+	 alert("Approving provider with ID: " + id);
+	if (!confirm("Are you sure you want to approve this provider?")) return;
 
-    fetch(`/api/admin/updateServiceProviderStatus/${id}`, {
-        method: "POST"
-    })
-    .then(response => response.json())
-    .then(data => {
-        alert(data.message);
-        fetchUnverifiedServiceProviders(); // Refresh table
-    })
-    .catch(error => console.error("Error approving provider:", error));
+	fetch(`/api/admin/updateServiceProviderStatus/${id}`, {
+		method: "POST"
+	})
+		.then(response => response.json())
+		.then(data => {
+			alert(data.message);
+			fetchUnverifiedServiceProviders(); // Refresh table
+		})
+		.catch(error => console.error("Error approving provider:", error));
 }
 
 // 🔹 Reject Provider
 function rejectProvider(id) {
-    if (!confirm("Are you sure you want to reject this provider?")) return;
+	  alert("Rejecting provider with ID: " + id);
+	if (!confirm("Are you sure you want to reject this provider?")) return;
 
-    fetch(`/api/admin/deleteProvider/${id}`, {
-        method: "DELETE"
-    })
-    .then(response => response.json())
-    .then(data => {
-        alert(data.message);
-        fetchUnverifiedServiceProviders(); // Refresh table
-    })
-    .catch(error => console.error("Error rejecting provider:", error));
+	fetch(`/api/admin/deleteProvider/${id}`, {
+		method: "DELETE"
+	})
+		.then(response => response.json())
+		.then(data => {
+			alert(data.message);
+			fetchUnverifiedServiceProviders(); // Refresh table
+		})
+		.catch(error => console.error("Error rejecting provider:", error));
 }
- function searchTable() {
-            let input = document.getElementById("searchBox").value.toLowerCase();
-            let rows = document.querySelectorAll("#membershipTable tbody tr");
+function searchTable() {
+	let input = document.getElementById("searchBox").value.toLowerCase();
+	let rows = document.querySelectorAll("#unverifiedProviderTable tbody tr");
 
-            rows.forEach(row => {
-                let text = row.textContent.toLowerCase();
-                row.style.display = text.includes(input) ? "" : "none";
-            });
-        }
+	rows.forEach(row => {
+		let text = row.textContent.toLowerCase();
+		row.style.display = text.includes(input) ? "" : "none";
+	});
+}
+
+// Close modal function
+function closeModal() {
+	$("#providerModal").modal("hide"); // Hide modal using Bootstrap
+}
