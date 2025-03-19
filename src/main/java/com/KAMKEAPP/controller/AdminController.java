@@ -345,9 +345,6 @@ public class AdminController {
 
 		return new ResponseEntity<>(successResponse, HttpStatus.OK);
 	}
-
-
-     
     //Approve Status
 
     @PostMapping("/updateServiceProviderStatus")
@@ -476,45 +473,48 @@ public class AdminController {
     }
 
 
-   
 
-	// Qualification endpoints
-	@PostMapping("/qualification")
-	public ApiResponse saveQualification(@RequestBody Qualification entity) {
-		userService.saveQualification(entity);
-		return new ApiResponse("success", "Qualification saved successfully.", null);
-	}
+    // Qualification endpoints
+    @PostMapping("/qualification")
+    public ApiResponse saveQualification(@RequestBody Qualification entity) {
+        Qualification savedEntity = userService.saveQualification(entity);
+        return new ApiResponse("success", "Qualification saved successfully.", savedEntity);
+    }
 
-	@DeleteMapping("/qualification/{id}")
-	public ApiResponse deleteQualification(@PathVariable Long id) {
-		userService.deleteQualification(id);
-		return new ApiResponse("success", "Qualification deleted successfully.", null);
-	}
+    @DeleteMapping("/qualification/{id}")
+    public ApiResponse deleteQualification(@PathVariable Long id) {
+        userService.deleteQualification(id);
+        Map<String, Long> responseData = new HashMap<>();
+        responseData.put("deletedId", id);
+        return new ApiResponse("success", "Qualification deleted successfully.", responseData);
+    }
 
-	@GetMapping("/qualifications")
-	public ApiResponse getAllQualifications() {
-		List<Qualification> entities = userService.getAllQualifications();
-		return new ApiResponse("success", "Qualifications retrieved successfully.", entities);
-	}
+    @GetMapping("/qualification")
+    public ApiResponse getAllQualifications() {
+        List<Qualification> entities = userService.getAllQualifications();
+        return new ApiResponse("success", "Qualifications retrieved successfully.", entities);
+    }
 
-	// SellerType endpoints
-	@PostMapping("/sellerType")
-	public ApiResponse saveSellerType(@RequestBody SellerType entity) {
-		userService.saveSellerType(entity);
-		return new ApiResponse("success", "Seller Type saved successfully.", null);
-	}
+    // SellerType endpoints
+    @PostMapping("/sellerType")
+    public ApiResponse saveSellerType(@RequestBody SellerType entity) {
+        SellerType savedEntity = userService.saveSellerType(entity);
+        return new ApiResponse("success", "Seller Type saved successfully.", savedEntity);
+    }
+    
+    @DeleteMapping("/sellerType/{id}")
+    public ApiResponse deleteSellerType(@PathVariable Long id) {
+        userService.deleteSellerType(id);
+        Map<String, Long> responseData = new HashMap<>();
+        responseData.put("deletedId", id);
+        return new ApiResponse("success", "Seller Type deleted successfully.", responseData);
+    }
 
-	@DeleteMapping("/sellerType/{id}")
-	public ApiResponse deleteSellerType(@PathVariable Long id) {
-		userService.deleteSellerType(id);
-		return new ApiResponse("success", "Seller Type deleted successfully.", null);
-	}
-
-	@GetMapping("/sellerTypes")
-	public ApiResponse getAllSellerTypes() {
-		List<SellerType> entities = userService.getAllSellerTypes();
-		return new ApiResponse("success", "Seller Types retrieved successfully.", entities);
-	}
-
+    @GetMapping("/sellerType")
+    public ApiResponse getAllSellerTypes() {
+        List<SellerType> entities = userService.getAllSellerTypes();
+        return new ApiResponse("success", "Seller Types retrieved successfully.", entities);
+    }
+    
 
 }
