@@ -176,26 +176,26 @@ public class AdminController {
 		}
 		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("error", "Customer not found!", null));
 	}
-	
-	// DELETE Provider
-		@DeleteMapping("/deleteProvider/{id}")
-		@Transactional
-		public ResponseEntity<ApiResponse> deleteProvider(@PathVariable Long id) {
-			Optional<ServiceProvider> provider = serviceProviderService.findById(id);
-			if (provider.isPresent()) {
-				try {
-					ServiceProvider pvd = provider.get();
-					serviceProviderService.deleteServiceProvider(id);
-					userService.deleteByUsernameAndRole(pvd.getUsername(), Role.SERVICE_PROVIDER);
 
-					return ResponseEntity.ok(new ApiResponse("success", "Provider deleted successfully!", null));
-				} catch (Exception e) {
-					return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-							.body(new ApiResponse("error", "Error deleting Provider: " + e.getMessage(), null));
-				}
+	// DELETE Provider
+	@DeleteMapping("/deleteProvider/{id}")
+	@Transactional
+	public ResponseEntity<ApiResponse> deleteProvider(@PathVariable Long id) {
+		Optional<ServiceProvider> provider = serviceProviderService.findById(id);
+		if (provider.isPresent()) {
+			try {
+				ServiceProvider pvd = provider.get();
+				serviceProviderService.deleteServiceProvider(id);
+				userService.deleteByUsernameAndRole(pvd.getUsername(), Role.SERVICE_PROVIDER);
+
+				return ResponseEntity.ok(new ApiResponse("success", "Provider deleted successfully!", null));
+			} catch (Exception e) {
+				return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+						.body(new ApiResponse("error", "Error deleting Provider: " + e.getMessage(), null));
 			}
-			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("error", "Provider not found!", null));
 		}
+		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("error", "Provider not found!", null));
+	}
 
 	// Get All
 
@@ -231,29 +231,27 @@ public class AdminController {
 				: new ApiResponse("failure", "No manufacturers found.", null);
 	}
 
-	// Pending  Providers
-	
+	// Pending Providers
+
 	@GetMapping("/getUnverifiedServiceProviders")
 	public ResponseEntity<ApiResponse> getUnverifiedServiceProviders() {
-	    List<ServiceProvider> unverifiedProviders = serviceProviderService.getServiceProvidersByFlag(false);
-	    
-	    return unverifiedProviders != null && !unverifiedProviders.isEmpty()
-	            ? ResponseEntity.ok(new ApiResponse("success", "Unverified service providers retrieved successfully.", unverifiedProviders))
-	            : ResponseEntity.ok(new ApiResponse("failure", "No unverified service providers found.", null));
+		List<ServiceProvider> unverifiedProviders = serviceProviderService.getServiceProvidersByFlag(false);
+
+		return unverifiedProviders != null && !unverifiedProviders.isEmpty()
+				? ResponseEntity.ok(new ApiResponse("success", "Unverified service providers retrieved successfully.",
+						unverifiedProviders))
+				: ResponseEntity.ok(new ApiResponse("failure", "No unverified service providers found.", null));
 	}
 
 	@GetMapping("/getVerifiedServiceProviders")
 	public ResponseEntity<ApiResponse> getVerifiedServiceProviders() {
-	    List<ServiceProvider> verifiedProviders = serviceProviderService.getServiceProvidersByFlag(true);
-	    
-	    return verifiedProviders != null && !verifiedProviders.isEmpty()
-	            ? ResponseEntity.ok(new ApiResponse("success", "Verified service providers retrieved successfully.", verifiedProviders))
-	            : ResponseEntity.ok(new ApiResponse("failure", "No Verified service providers found.", null));
+		List<ServiceProvider> verifiedProviders = serviceProviderService.getServiceProvidersByFlag(true);
+
+		return verifiedProviders != null && !verifiedProviders.isEmpty()
+				? ResponseEntity.ok(new ApiResponse("success", "Verified service providers retrieved successfully.",
+						verifiedProviders))
+				: ResponseEntity.ok(new ApiResponse("failure", "No Verified service providers found.", null));
 	}
-
-
-
-	
 
 	// Banner Image
 	@PostMapping("/saveBannerImage")
@@ -347,7 +345,6 @@ public class AdminController {
 
 		return new ResponseEntity<>(successResponse, HttpStatus.OK);
 	}
-
     //Approve Status
 
     @PostMapping("/updateServiceProviderStatus")
@@ -474,6 +471,7 @@ public class AdminController {
         List<SpecificRegistrationMaster> entities = userService.getAllSpecificRegistrationMaster();
         return new ApiResponse("success", "Member Service Masters retrieved successfully.", entities);
     }
+
 
 
     // Qualification endpoints
