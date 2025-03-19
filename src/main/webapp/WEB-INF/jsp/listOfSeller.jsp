@@ -39,26 +39,20 @@
 										style="position: sticky; top: 0; left: 0">
 										<tr style="font-family: 'Poppins', sans-serif">
 											<th>Sr.no</th>
+											<th>User Name</th>
 											<th>Name</th>
-											<th>Proprietor name</th>
+											<th>Mobile No</th>
+											<th>Email</th>
+											<th>Address</th>
 											<th>Seller Type</th>
-											<th>Email
-											<th>Phone no</th>
-											<th>Shop open</th>
-											<th>Shop close</th>
+											<th>Shop Name</th>
+											<th>Shop Open Time</th>
+											<th>Shop Close Time</th>
+											<th>Action</th>											
 										</tr>
 									</thead>
 									<tbody id="tableBody">
-										<tr>
-											<th scope="row">1</th>
-											<td>Mark Devid</td>
-											<td>Shubham ghadai</td>
-											<td>XYZ</td>
-											<td>Shubhamghadai@gmail.com</td>
-											<td>9607735051</td>
-											<td>10:00 Am</td>
-											<td>10:00 Pm</td>
-										</tr>
+										
 										<!-- Data will be loaded dynamically -->
 									</tbody>
 								</table>
@@ -70,5 +64,6 @@
 
 		</div>
 	</main>
+	<script src="js/Admin/listOfSeller.js"></script>
 </body>
 </html>

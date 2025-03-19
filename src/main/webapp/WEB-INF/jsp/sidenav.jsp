@@ -93,21 +93,21 @@
 				data-bs-target="#service-nav" data-bs-toggle="collapse">
 					<div class="d-flex">
 						<i class="fa-brands fa-servicestack"></i> <span
-							style="font-family: 'Poppins', sans-serif">Services</span>
+							style="font-family: 'Poppins', sans-serif">Provider</span>
 					</div> <i class="bi bi-chevron-down"></i>
 			</a>
 
 				<ul id="service-nav" class="nav-content collapse"
 					data-bs-parent="#service-nav">
-					<li><a href="listOfServiceProvider"> <i
+					<li><a href="unverifiedServiceProvider"> <i
 							class="bi bi-circle"></i> <span
-							style="font-family: 'Poppins', sans-serif">Unverfied Service
+							style="font-family: 'Poppins', sans-serif">Unverified Service
 								Provider</span>
 					</a></li>
 					
 					<li><a href="verifiedServiceProvider"> <i
 							class="bi bi-circle"></i> <span
-							style="font-family: 'Poppins', sans-serif">Verfied Service Provider</span>
+							style="font-family: 'Poppins', sans-serif">Verified Service Provider</span>
 					</a></li>
 
 					
@@ -125,24 +125,24 @@
 
 				<ul id="manufacturer-nav" class="nav-content collapse"
 					data-bs-parent="#service-nav">
-					<!-- <li><a href="listOfManufactuere"> <i class="bi bi-circle"></i>
+					<li><a href="listOfManufactuere"> <i class="bi bi-circle"></i>
 							<span style="font-family: 'Poppins', sans-serif">List Of
 								BO\MFG</span>
 					</a></li>
 
-					<li><a href="#"> <i class="bi bi-circle"></i> <span
+					<!--<li><a href="#"> <i class="bi bi-circle"></i> <span
 							style="font-family: 'Poppins', sans-serif">List Of
 								Brand\Product</span>
 					</a></li> -->
-					<li><a href="unverifiedBomfg"> <i
+					<!-- <li><a href="unverifiedBomfg"> <i
 							class="bi bi-circle"></i> <span
 							style="font-family: 'Poppins', sans-serif">Unverfied BO/MFG</span>
-					</a></li>
+					</a></li> -->
 					
-					<li><a href="verifiedBomfg"> <i
+					<!-- <li><a href="verifiedBomfg"> <i
 							class="bi bi-circle"></i> <span
-							style="font-family: 'Poppins', sans-serif">Verfied BO/MFG</span>
-					</a></li>
+							style="font-family: 'Poppins', sans-serif">Verified BO/MFG</span>
+					</a></li> -->
 					
 				</ul></li>
 
@@ -159,13 +159,12 @@
 					data-bs-parent="#service-nav">
 					<li><a href="listofsellers"> <i class="bi bi-circle"></i>
 							<span style="font-family: 'Poppins', sans-serif">List Of
-								seller</span>
+								Seller</span>
 					</a></li>
 
-					<li><a href="#"> <i class="bi bi-circle"></i> <span
-							style="font-family: 'Poppins', sans-serif">List Of Brand
-								Product</span>
-					</a></li>
+					<!-- <li><a href="#"> <i class="bi bi-circle"></i> <span
+							style="font-family: 'Poppins', sans-serif">List Of Brand/Product</span>
+					</a></li> -->
 						<!-- <li><a href="unverifiedSellers"> <i
 								class="bi bi-circle"></i> <span
 								style="font-family: 'Poppins', sans-serif">Unverfied Sellers</span>
@@ -194,9 +193,9 @@
 								Membership</span>
 					</a></li>
 
-					<li><a href="#"> <i class="bi bi-circle"></i> <span
+					<!-- <li><a href="#"> <i class="bi bi-circle"></i> <span
 							style="font-family: 'Poppins', sans-serif">Update Plans</span>
-					</a></li>
+					</a></li> -->
 				</ul></li>
 
 			<li class="nav-item"><a href="#" onclick="confirmLogout(event)"

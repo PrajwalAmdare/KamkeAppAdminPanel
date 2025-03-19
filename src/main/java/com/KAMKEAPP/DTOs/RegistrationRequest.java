@@ -3,41 +3,45 @@ package com.KAMKEAPP.DTOs;
 import com.KAMKEAPP.model.Role;
 
 public class RegistrationRequest {
+	// common
 	private long id;
-    private String username;
-    private String password;
-    private String mobileNo;
-    private Role role;  // CUSTOMER, SERVICE_PROVIDER, SELLER, BRAND_OWNER
-    private boolean flag;
+	private String username;
+	private String password;
+	private String name;
+	private String mobileNo;
+	private String email;
+	private String address;
+	private Role role;
+	private boolean flag;
 
-    // Customer fields
-    private String address;
-    private String customerType;
+	// Customer fields
+	// Same As Common
 
-    // Service Provider fields
-    private String companyName;
-    private String serviceType;
-    private String availibility;
-
-    // Seller fields
-    private String shopName;
-    private String gstNumber;
-    private String emailAddress;
-    private String proprietorName;
-    private String shopOpenTime;
-    private String sellerType;
-
-    // Manufacturer fields
-    private String brandName;
-    private String brandWebsite;   
-    
+	// Seller fields
+	private String shopName;
+	private String shopOpenTime;
+	private String shopCloseTime;
+	private String sellerType;
 	
-	public String getAvailibility() {
-		return availibility;
-	}
-	public void setAvailibility(String availibility) {
-		this.availibility = availibility;
-	}
+	// Manufacturer fields
+	// Same As Common
+
+	// Service Provider field
+	private String typeOfProfession;
+	private String modeOfService;
+	private String teamOf;
+	private String providerFor;
+	private String skills;
+	private String expertise;
+	private String experiance;
+	private String spRegMembership;
+	private String qualification;
+	private String rateList;
+	private String providerRange;
+	private String visitCharge;
+	private String gender;
+	private String providerName;
+	private String availibility;
 	public long getId() {
 		return id;
 	}
@@ -56,11 +60,29 @@ public class RegistrationRequest {
 	public void setPassword(String password) {
 		this.password = password;
 	}
+	public String getName() {
+		return name;
+	}
+	public void setName(String name) {
+		this.name = name;
+	}
 	public String getMobileNo() {
 		return mobileNo;
 	}
 	public void setMobileNo(String mobileNo) {
 		this.mobileNo = mobileNo;
+	}
+	public String getEmail() {
+		return email;
+	}
+	public void setEmail(String email) {
+		this.email = email;
+	}
+	public String getAddress() {
+		return address;
+	}
+	public void setAddress(String address) {
+		this.address = address;
 	}
 	public Role getRole() {
 		return role;
@@ -74,65 +96,12 @@ public class RegistrationRequest {
 	public void setFlag(boolean flag) {
 		this.flag = flag;
 	}
-	public String getAddress() {
-		return address;
-	}
-	public void setAddress(String address) {
-		this.address = address;
-	}
-	public String getCustomerType() {
-		return customerType;
-	}
-	public void setCustomerType(String customerType) {
-		this.customerType = customerType;
-	}
-	public String getCompanyName() {
-		return companyName;
-	}
-	public void setCompanyName(String companyName) {
-		this.companyName = companyName;
-	}
-	public String getServiceType() {
-		return serviceType;
-	}
-	public void setServiceType(String serviceType) {
-		this.serviceType = serviceType;
-	}
+	
 	public String getShopName() {
 		return shopName;
 	}
 	public void setShopName(String shopName) {
 		this.shopName = shopName;
-	}
-	public String getGstNumber() {
-		return gstNumber;
-	}
-	public void setGstNumber(String gstNumber) {
-		this.gstNumber = gstNumber;
-	}
-	public String getBrandName() {
-		return brandName;
-	}
-	public void setBrandName(String brandName) {
-		this.brandName = brandName;
-	}
-	public String getBrandWebsite() {
-		return brandWebsite;
-	}
-	public void setBrandWebsite(String brandWebsite) {
-		this.brandWebsite = brandWebsite;
-	}
-	public String getEmailAddress() {
-		return emailAddress;
-	}
-	public void setEmailAddress(String emailAddress) {
-		this.emailAddress = emailAddress;
-	}
-	public String getProprietorName() {
-		return proprietorName;
-	}
-	public void setProprietorName(String proprietorName) {
-		this.proprietorName = proprietorName;
 	}
 	public String getShopOpenTime() {
 		return shopOpenTime;
@@ -140,12 +109,112 @@ public class RegistrationRequest {
 	public void setShopOpenTime(String shopOpenTime) {
 		this.shopOpenTime = shopOpenTime;
 	}
+	public String getShopCloseTime() {
+		return shopCloseTime;
+	}
+	public void setShopCloseTime(String shopCloseTime) {
+		this.shopCloseTime = shopCloseTime;
+	}
 	public String getSellerType() {
 		return sellerType;
 	}
 	public void setSellerType(String sellerType) {
 		this.sellerType = sellerType;
 	}
-    
-    
+	public String getTypeOfProfession() {
+		return typeOfProfession;
+	}
+	public void setTypeOfProfession(String typeOfProfession) {
+		this.typeOfProfession = typeOfProfession;
+	}
+	public String getModeOfService() {
+		return modeOfService;
+	}
+	public void setModeOfService(String modeOfService) {
+		this.modeOfService = modeOfService;
+	}
+	public String getTeamOf() {
+		return teamOf;
+	}
+	public void setTeamOf(String teamOf) {
+		this.teamOf = teamOf;
+	}
+	public String getProviderFor() {
+		return providerFor;
+	}
+	public void setProviderFor(String providerFor) {
+		this.providerFor = providerFor;
+	}
+	public String getSkills() {
+		return skills;
+	}
+	public void setSkills(String skills) {
+		this.skills = skills;
+	}
+	public String getExpertise() {
+		return expertise;
+	}
+	public void setExpertise(String expertise) {
+		this.expertise = expertise;
+	}
+	public String getExperiance() {
+		return experiance;
+	}
+	public void setExperiance(String experiance) {
+		this.experiance = experiance;
+	}
+	public String getSpRegMembership() {
+		return spRegMembership;
+	}
+	public void setSpRegMembership(String spRegMembership) {
+		this.spRegMembership = spRegMembership;
+	}
+	public String getQualification() {
+		return qualification;
+	}
+	public void setQualification(String qualification) {
+		this.qualification = qualification;
+	}
+	public String getRateList() {
+		return rateList;
+	}
+	public void setRateList(String rateList) {
+		this.rateList = rateList;
+	}
+	
+	public String getProviderRange() {
+		return providerRange;
+	}
+	public void setProviderRange(String providerRange) {
+		this.providerRange = providerRange;
+	}
+	public String getVisitCharge() {
+		return visitCharge;
+	}
+	public void setVisitCharge(String visitCharge) {
+		this.visitCharge = visitCharge;
+	}
+	public String getGender() {
+		return gender;
+	}
+	public void setGender(String gender) {
+		this.gender = gender;
+	}
+	
+	public String getProviderName() {
+		return providerName;
+	}
+	public void setProviderName(String providerName) {
+		this.providerName = providerName;
+	}
+	public String getAvailibility() {
+		return availibility;
+	}
+	public void setAvailibility(String availibility) {
+		this.availibility = availibility;
+	}
+
+	
+
+	
 }

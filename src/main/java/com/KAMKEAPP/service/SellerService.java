@@ -1,6 +1,8 @@
 package com.KAMKEAPP.service;
 
 import java.util.List;
+import org.springframework.beans.BeanUtils;
+
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -18,7 +20,7 @@ public class SellerService {
 
     // Register a new seller with validation
     public Seller registerSeller(Seller seller) {
-        if (sellerRepository.findByEmailAddress(seller.getEmailAddress()).isPresent()) {
+        if (sellerRepository.findByEmail(seller.getEmail()).isPresent()) {
             throw new RuntimeException("Email already in use!");
         }
         if (sellerRepository.findByMobileNo(seller.getMobileNo()).isPresent()) {
@@ -37,29 +39,15 @@ public class SellerService {
         return sellerRepository.findAll();
     }
 
-    // Update seller details
+ // Update seller details
     public Seller updateSeller(Long id, Seller sellerDetails) {
-        Optional<Seller> existingSeller = sellerRepository.findById(id);
-
-        if (existingSeller.isPresent()) {
-            Seller seller = existingSeller.get();
-            seller.setUsername(sellerDetails.getUsername());
-            seller.setMobileNo(sellerDetails.getMobileNo());
-            seller.setShopName(sellerDetails.getShopName());
-            seller.setGstNumber(sellerDetails.getGstNumber());
-            seller.setAddress(sellerDetails.getAddress());
-            seller.setProprietorName(sellerDetails.getProprietorName());
-            seller.setEmailAddress(sellerDetails.getEmailAddress());
-            seller.setShopOpenTime(sellerDetails.getShopOpenTime());
-            seller.setSellerType(sellerDetails.getSellerType());
-            seller.setSellerType(sellerDetails.getAddress());
-
-            return sellerRepository.save(seller);
-        } else {
-            throw new RuntimeException("Seller not found with id: " + id);
-        }
+        return sellerRepository.findById(id).map(existingSeller -> {
+            BeanUtils.copyProperties(sellerDetails, existingSeller, "id"); // Exclude ID to avoid overwriting
+            return sellerRepository.save(existingSeller);
+        }).orElseThrow(() -> new RuntimeException("Seller not found with id: " + id));
     }
-
+    
+    
     // Delete seller by ID
     public void deleteSeller(Long id) {
         if (!sellerRepository.existsById(id)) {
@@ -91,4 +79,5 @@ public class SellerService {
 		// TODO Auto-generated method stub
 		return sellerRepository.countByFlag(true);
 	}
+
 }

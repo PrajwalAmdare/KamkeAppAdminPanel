@@ -95,33 +95,16 @@ button:focus {
 										style="position: sticky; top: 0; left: 0">
 										<tr style="font-family: 'Poppins', sans-serif">
 											<th>Sr.no</th>
-											<th>Provider name</th>
-											<th>Business type</th>
-											<th>Location</th>
+											<th>User Name</th>
+											<th>Name</th>
+											<th>Mobile No</th>
 											<th>Email</th>
-											<th>Services Offered</th>
-											<th>Experience</th>
+											<th>Address</th>
 											<th>Actions</th>
 										</tr>
 									</thead>
 									<tbody id="tableBody">
-										<tr>
-											<th scope="row">1</th>
-											<td>Mark</td>
-											<td>Otto</td>
-											<td>@mdo</td>
-											<td>Mark</td>
-											<td>Otto</td>
-											<td>@mdo</td>
-
-											<td class="action-button" style="padding-left:30px;">
-												<button type="button" data-toggle="modal"
-													class="action-btns" data-target=".bd-example-modal-lg" style="focus:none">
-													<i class="fa-solid fa-eye" style="color: green;"></i>
-												</button>
-											</td>
-
-										</tr>
+										
 										<!-- Data will be loaded dynamically -->
 									</tbody>
 								</table>
@@ -135,7 +118,7 @@ button:focus {
 
 			<!-- Button trigger modal -->
 
-			<div class="modal fade bd-example-modal-lg" tabindex="-1"
+			<!-- <div class="modal fade bd-example-modal-lg" tabindex="-1"
 				role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
 				<div class="modal-dialog modal-lg">
 					<div class="modal-content">
@@ -285,8 +268,9 @@ button:focus {
 
 					</div>
 				</div>
-			</div>
+			</div> -->
 		</div>
 	</main>
+	<script src="js/Admin/listOfManufacturers.js"></script>
 </body>
 </html>

@@ -11,33 +11,37 @@ public class Seller {
 
     @Column(nullable = true)
     private String username;
+    
+    @Column(nullable = true)
+    private String name;
 
     @Column(nullable = true)
     private String mobileNo;
 
     @Column(nullable = true)
-    private String shopName;
-
-    @Column(nullable = true)
-    private String gstNumber;
-
-    @Column(nullable = true)
-    private String emailAddress;
+    private String email;
     
     @Column(nullable = true)
     private String address;
-
+    
     @Column(nullable = true)
-    private String proprietorName;
+    private boolean flag;
+    
+    //
+    
+    @Column(nullable = true)
+    private String sellerType;
 
 	@Column(nullable = true)
     private String shopOpenTime;
 
     @Column(nullable = true)
-    private String sellerType; 
-
+    private String shopCloseTime; 
+    
     @Column(nullable = true)
-    private boolean flag;
+    private String shopName; 
+
+   
 
 	public Long getId() {
 		return id;
@@ -63,28 +67,12 @@ public class Seller {
 		this.mobileNo = mobileNo;
 	}
 
-	public String getShopName() {
-		return shopName;
+	public String getEmail() {
+		return email;
 	}
 
-	public void setShopName(String shopName) {
-		this.shopName = shopName;
-	}
-
-	public String getGstNumber() {
-		return gstNumber;
-	}
-
-	public void setGstNumber(String gstNumber) {
-		this.gstNumber = gstNumber;
-	}
-
-	public String getEmailAddress() {
-		return emailAddress;
-	}
-
-	public void setEmailAddress(String emailAddress) {
-		this.emailAddress = emailAddress;
+	public void setEmail(String email) {
+		this.email = email;
 	}
 
 	public String getAddress() {
@@ -95,20 +83,12 @@ public class Seller {
 		this.address = address;
 	}
 
-	public String getProprietorName() {
-		return proprietorName;
+	public String getName() {
+		return name;
 	}
 
-	public void setProprietorName(String proprietorName) {
-		this.proprietorName = proprietorName;
-	}
-
-	public String getShopOpenTime() {
-		return shopOpenTime;
-	}
-
-	public void setShopOpenTime(String shopOpenTime) {
-		this.shopOpenTime = shopOpenTime;
+	public void setName(String name) {
+		this.name = name;
 	}
 
 	public String getSellerType() {
@@ -119,6 +99,30 @@ public class Seller {
 		this.sellerType = sellerType;
 	}
 
+	public String getShopOpenTime() {
+		return shopOpenTime;
+	}
+
+	public void setShopOpenTime(String shopOpenTime) {
+		this.shopOpenTime = shopOpenTime;
+	}
+
+	public String getShopCloseTime() {
+		return shopCloseTime;
+	}
+
+	public void setShopCloseTime(String shopCloseTime) {
+		this.shopCloseTime = shopCloseTime;
+	}
+
+	public String getShopName() {
+		return shopName;
+	}
+
+	public void setShopName(String shopName) {
+		this.shopName = shopName;
+	}
+
 	public boolean isFlag() {
 		return flag;
 	}
@@ -126,7 +130,7 @@ public class Seller {
 	public void setFlag(boolean flag) {
 		this.flag = flag;
 	}
-
-    // Getters and Setters
+    
+    
     
 }

@@ -46,4 +46,14 @@ public class ServiceProviderService {
 		// TODO Auto-generated method stub
 		return serviceProviderRepository.countByFlag(true);
 	}
+
+	public void deleteServiceProvider(Long id) {
+		// TODO Auto-generated method stub
+		if (!serviceProviderRepository.existsById(id)) {
+            throw new RuntimeException("Provider not found with id: " + id);
+        }
+        serviceProviderRepository.deleteById(id);
+	}
+	
+	
 }

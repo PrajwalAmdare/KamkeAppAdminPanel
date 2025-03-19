@@ -37,5 +37,13 @@ public class CustomerService {
 		return customerRepository.count();
 	}
 
+	public void deleteCustomer(Long id) {
+		if (!customerRepository.existsById(id)) {
+            throw new RuntimeException("Customer not found with id: " + id);
+        }
+        customerRepository.deleteById(id);
+		
+	}
+	
 
 }

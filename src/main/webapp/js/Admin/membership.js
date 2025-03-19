@@ -64,7 +64,7 @@
 
     $.ajax({
         type: "POST",
-        url: "/api/admin/saveOrUpdate",
+        url: "/api/admin/saveOrUpdateMembershipPlan",
         contentType: "application/json",
         data: JSON.stringify(plan),
         success: function (response) {
@@ -104,7 +104,7 @@
             if (confirm("Are you sure you want to delete this plan?")) {
                 $.ajax({
                     type: "DELETE",
-                    url: `/api/admin/deletePlanById/${id}`,
+                    url: `/api/admin/deleteMembershipPlanById/${id}`,
                     success: function () {
                         alert("Plan deleted successfully!");
                         loadMembershipPlans();
