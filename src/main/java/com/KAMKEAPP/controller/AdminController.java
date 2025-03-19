@@ -44,6 +44,7 @@ import com.KAMKEAPP.model.Manufacturer;
 import com.KAMKEAPP.model.MemberServiceMaster;
 import com.KAMKEAPP.model.MembershipPlan;
 import com.KAMKEAPP.model.Qualification;
+import com.KAMKEAPP.model.Role;
 import com.KAMKEAPP.model.Seller;
 import com.KAMKEAPP.model.SellerType;
 import com.KAMKEAPP.model.ServiceCategory;
@@ -87,7 +88,7 @@ public class AdminController {
 				: new ApiResponse("failure", "No membership plans found.", null);
 	}
 
-	@PostMapping("/saveOrUpdate")
+	@PostMapping("/saveOrUpdateMembershipPlan")
 	public ApiResponse saveOrUpdatePlan(@RequestBody MembershipPlan plan) {
 		if (plan.getId() == null) {
 			userService.savePlan(plan);
@@ -106,7 +107,7 @@ public class AdminController {
 				: new ApiResponse("failure", "Membership plan not found.", null);
 	}
 
-	@DeleteMapping("/deletePlanById/{id}")
+	@DeleteMapping("/deleteMembershipPlanById/{id}")
 	public ApiResponse deletePlan(@PathVariable Long id) {
 		userService.deletePlan(id);
 		return new ApiResponse("success", "Membership plan deleted successfully.", null);
@@ -123,7 +124,7 @@ public class AdminController {
 			try {
 				Seller slr = seller.get();
 				sellerService.deleteSeller(id);
-				userService.deleteByUsernameAndRole(seller.get().getUsername(), "SELLER");
+				userService.deleteByUsernameAndRole(slr.getUsername(), Role.SELLER);
 
 				return ResponseEntity.ok(new ApiResponse("success", "Seller deleted successfully!", null));
 			} catch (Exception e) {
@@ -144,7 +145,7 @@ public class AdminController {
 			try {
 				Manufacturer mfg = manufacturer.get();
 				manufacturerService.deleteManufacturer(id);
-				userService.deleteByUsernameAndRole(mfg.getUsername(), "MANUFACTURER"); // Pass the correct role
+				userService.deleteByUsernameAndRole(mfg.getUsername(), Role.MANUFACTURER); // Pass the correct role
 
 				return ResponseEntity.ok(new ApiResponse("success", "Manufacturer deleted successfully!", null));
 			} catch (Exception e) {
@@ -165,7 +166,7 @@ public class AdminController {
 			try {
 				Customer cst = customer.get();
 				customerService.deleteCustomer(id);
-				userService.deleteByUsernameAndRole(customer.get().getUsername(), "CUSTOMER");
+				userService.deleteByUsernameAndRole(cst.getUsername(), Role.CUSTOMER);
 
 				return ResponseEntity.ok(new ApiResponse("success", "Customer deleted successfully!", null));
 			} catch (Exception e) {
@@ -175,6 +176,26 @@ public class AdminController {
 		}
 		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("error", "Customer not found!", null));
 	}
+	
+	// DELETE Provider
+		@DeleteMapping("/deleteProvider/{id}")
+		@Transactional
+		public ResponseEntity<ApiResponse> deleteProvider(@PathVariable Long id) {
+			Optional<ServiceProvider> provider = serviceProviderService.findById(id);
+			if (provider.isPresent()) {
+				try {
+					ServiceProvider pvd = provider.get();
+					serviceProviderService.deleteServiceProvider(id);
+					userService.deleteByUsernameAndRole(pvd.getUsername(), Role.SERVICE_PROVIDER);
+
+					return ResponseEntity.ok(new ApiResponse("success", "Provider deleted successfully!", null));
+				} catch (Exception e) {
+					return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+							.body(new ApiResponse("error", "Error deleting Provider: " + e.getMessage(), null));
+				}
+			}
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("error", "Provider not found!", null));
+		}
 
 	// Get All
 
@@ -210,15 +231,7 @@ public class AdminController {
 				: new ApiResponse("failure", "No manufacturers found.", null);
 	}
 
-	// Pending Service Providers
-
-	@GetMapping("/getApprovedServiceProviders/pending")
-	public ApiResponse getPendingServiceProviders() {
-		List<ServiceProvider> pendingProviders = serviceProviderService.getServiceProvidersByFlag(false);
-		return pendingProviders != null && !pendingProviders.isEmpty()
-				? new ApiResponse("success", "Pending service providers retrieved successfully.", pendingProviders)
-				: new ApiResponse("failure", "No pending service providers found.", null);
-	}
+	// Pending  Providers
 	
 	@GetMapping("/getUnverifiedServiceProviders")
 	public ResponseEntity<ApiResponse> getUnverifiedServiceProviders() {
@@ -240,21 +253,7 @@ public class AdminController {
 
 
 
-	@PostMapping("/uploadProductInfoTemplate")
-	public ResponseEntity<String> uploadFile(@RequestParam("file") MultipartFile file,
-			@RequestParam("username") String username) {
-		try {
-			userService.saveProductsFromExcel(file, username);
-			return ResponseEntity.ok("File uploaded and data saved successfully for Brand Owner: " + username);
-		} catch (Exception e) {
-			return ResponseEntity.status(500).body("Error: " + e.getMessage());
-		}
-	}
-
-	@GetMapping("/downloadProductInfoTemplateByUsername/{username}")
-	public void downloadFile(@PathVariable String username, HttpServletResponse response) throws Exception {
-		userService.generateExcelForBrandOwner(username, response);
-	}
+	
 
 	// Banner Image
 	@PostMapping("/saveBannerImage")

@@ -35,10 +35,10 @@ function populateTable(providers) {
                     <button class="btn btn-info btn-sm" onclick="viewProviderDetails(${index})">
                         <i class="fa fa-eye"></i> View
                     </button>
-                    <button class="btn btn-success btn-sm" onclick="approveProvider('${provider.username}')">
+                    <button class="btn btn-success btn-sm" onclick="approveProvider('${provider.id}')">
                         <i class="fa fa-check"></i> Approve
                     </button>
-                    <button class="btn btn-danger btn-sm" onclick="rejectProvider('${provider.username}')">
+                    <button class="btn btn-danger btn-sm" onclick="rejectProvider('${provider.id}')">
                         <i class="fa fa-times"></i> Reject
                     </button>
                 </td>
@@ -72,11 +72,11 @@ function viewProviderDetails(index) {
 }
 
 // 🔹 Approve Provider
-function approveProvider(username) {
+function approveProvider(id) {
     if (!confirm("Are you sure you want to approve this provider?")) return;
 
-    fetch(`/api/admin/approveServiceProvider/${username}`, {
-        method: "PUT"
+    fetch(`/api/admin/updateServiceProviderStatus/${id}`, {
+        method: "POST"
     })
     .then(response => response.json())
     .then(data => {
@@ -87,10 +87,10 @@ function approveProvider(username) {
 }
 
 // 🔹 Reject Provider
-function rejectProvider(username) {
+function rejectProvider(id) {
     if (!confirm("Are you sure you want to reject this provider?")) return;
 
-    fetch(`/api/admin/rejectServiceProvider/${username}`, {
+    fetch(`/api/admin/deleteProvider/${id}`, {
         method: "DELETE"
     })
     .then(response => response.json())
@@ -100,3 +100,12 @@ function rejectProvider(username) {
     })
     .catch(error => console.error("Error rejecting provider:", error));
 }
+ function searchTable() {
+            let input = document.getElementById("searchBox").value.toLowerCase();
+            let rows = document.querySelectorAll("#membershipTable tbody tr");
+
+            rows.forEach(row => {
+                let text = row.textContent.toLowerCase();
+                row.style.display = text.includes(input) ? "" : "none";
+            });
+        }
