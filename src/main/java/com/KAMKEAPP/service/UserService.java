@@ -15,20 +15,33 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.KAMKEAPP.DTOs.ApiResponse;
+import com.KAMKEAPP.DTOs.ExpertiseDTO;
+import com.KAMKEAPP.DTOs.ExpertiseDTO;
+import com.KAMKEAPP.DTOs.SkillsDTO;
+import com.KAMKEAPP.DTOs.SkillsDTO;
+import com.KAMKEAPP.DTOs.TypeOfProfessionDTO;
 import com.KAMKEAPP.model.Banner;
+import com.KAMKEAPP.model.Expertise;
 import com.KAMKEAPP.model.SpecificRegistrationMaster;
+import com.KAMKEAPP.model.TypeOfProfession;
 import com.KAMKEAPP.model.MembershipPlan;
 import com.KAMKEAPP.model.Role;
 import com.KAMKEAPP.model.SellerType;
 import com.KAMKEAPP.model.ServiceCategory;
+import com.KAMKEAPP.model.ServiceOrConsultantFor;
+import com.KAMKEAPP.model.Skills;
 import com.KAMKEAPP.model.User;
 import com.KAMKEAPP.repo.BannerRepo;
+import com.KAMKEAPP.repo.ExpertiseRepository;
 import com.KAMKEAPP.repo.SpecificRegistrationMasterRepository;
+import com.KAMKEAPP.repo.TypeOfProfessionRepository;
 import com.KAMKEAPP.repo.MembershipPlanRepository;
 import com.KAMKEAPP.repo.ProductInfoTemplateRepository;
 import com.KAMKEAPP.repo.QualificationRepository;
 import com.KAMKEAPP.repo.SellerTypeRepository;
 import com.KAMKEAPP.repo.ServiceCategoryRepository;
+import com.KAMKEAPP.repo.ServiceOrConsultantForRepository;
+import com.KAMKEAPP.repo.SkillsRepository;
 import com.KAMKEAPP.repo.UserRepository;
 
 import java.io.File;
@@ -40,6 +53,7 @@ import java.nio.file.Paths;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletResponse;
 import javax.transaction.Transactional;
@@ -79,6 +93,18 @@ public class UserService implements UserDetailsService {
 
     @Autowired
     private SellerTypeRepository sellerTypeRepository;
+    
+    @Autowired
+    private TypeOfProfessionRepository typeOfProfessionRepository;
+    
+    @Autowired
+    private ServiceOrConsultantForRepository serviceOrConsultantForRepository;
+    
+    @Autowired
+    private SkillsRepository skillsRepository;
+    
+    @Autowired
+    private ExpertiseRepository expertiseRepository;
     
 
     @Value("${upload.directory}")
@@ -434,6 +460,90 @@ public class UserService implements UserDetailsService {
 	
 	public void deleteByUsernameAndRole(String username, String role) {
         userRepository.deleteByUsernameAndRole(username, role);
+    }
+
+	public TypeOfProfession saveTypeOfProfession(TypeOfProfession type) {
+        return typeOfProfessionRepository.save(type);
+    }
+
+	public List<TypeOfProfessionDTO> getAllTypeOfProfession() {
+        return typeOfProfessionRepository.findAll().stream()
+            .map(profession -> new TypeOfProfessionDTO(
+                profession.getId(),
+                profession.getTypeOfProfession(),
+                profession.getServices().stream()
+                    .map(ServiceOrConsultantFor::getServiceOrConsultantFor)
+                    .distinct()
+                    .collect(Collectors.toList())
+            ))
+            .collect(Collectors.toList());
+    }
+
+	public void deleteTypeOfProfessionById(Long id) {
+        typeOfProfessionRepository.deleteById(id);
+    }
+
+    public ServiceOrConsultantFor saveServiceOrConsultantFor(ServiceOrConsultantFor service) {
+        return serviceOrConsultantForRepository.save(service);
+    }
+
+    public List<ServiceOrConsultantFor> getAllServiceOrConsultantFor() {
+        return serviceOrConsultantForRepository.findAll();
+    }
+
+    public void deleteServiceOrConsultantForById(Long id) {
+        serviceOrConsultantForRepository.deleteById(id);
+    }
+
+    public Skills saveSkill(Skills skill) {
+        return skillsRepository.save(skill);
+    }
+
+    public List<SkillsDTO> getAllSkills() {
+        return skillsRepository.findAll().stream()
+                .map(skill -> new SkillsDTO(
+                        skill.getId(),
+                        skill.getSkillName(),
+                        skill.getService().getServiceOrConsultantFor()
+                ))
+                .collect(Collectors.toList());
+    }
+
+    public void deleteSkillById(Long id) {
+        skillsRepository.deleteById(id);
+    }
+    
+	
+	
+	public Expertise saveExpertise(Expertise expertise) {
+        return expertiseRepository.save(expertise);
+    }
+
+    public List<ExpertiseDTO> getAllExpertise() {
+        return expertiseRepository.findAll().stream()
+                .map(exp -> new ExpertiseDTO(
+                        exp.getId(),
+                        exp.getExpertiseName(),
+                        exp.getService().getServiceOrConsultantFor()
+                ))
+                .collect(Collectors.toList());
+    }
+
+    public void deleteExpertiseById(Long id) {
+        expertiseRepository.deleteById(id);
+    }
+
+    public List<ServiceOrConsultantFor> findByTypeOfProfessionId(Long typeId) {
+        return serviceOrConsultantForRepository.findByTypeOfProfessionId(typeId);
+    }
+
+	public List<Skills> findByServiceOrConsultantForId(Long serviceId) {
+		// TODO Auto-generated method stub
+		return skillsRepository.findByServiceId(serviceId);
+	}
+
+	public List<Expertise> findByServiceId(Long serviceId) {
+        return expertiseRepository.findByServiceId(serviceId);
     }
 }
     
