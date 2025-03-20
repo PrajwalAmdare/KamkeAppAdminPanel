@@ -408,6 +408,9 @@ public class UserService implements UserDetailsService {
         return specificRegistrationMasterRepository.findAll();
     }
 	
+    public Optional<SpecificRegistrationMaster> getSpecificRegistrationMasterById(Long id) {
+        return specificRegistrationMasterRepository.findById(id);
+    }
 	
 	// Qualification methods
 	public Qualification saveQualification(Qualification entity) {
@@ -422,6 +425,10 @@ public class UserService implements UserDetailsService {
 	    return qualificationRepository.findAll();
 	}
 	
+	public Optional<Qualification> getQualificationById(Long id) {
+	    return qualificationRepository.findById(id);
+	}
+	
 	// SellerType methods
 	public SellerType saveSellerType(SellerType entity) {
 	    return sellerTypeRepository.save(entity);
@@ -434,6 +441,12 @@ public class UserService implements UserDetailsService {
 	public List<SellerType> getAllSellerTypes() {
 	    return sellerTypeRepository.findAll();
 	}
+	
+	public Optional<SellerType> getSellerTypeById(Long id) {
+	    return sellerTypeRepository.findById(id);
+	}
+	
+	
 
 	public void deleteByUsername(String username) {
 		Optional<User> user = userRepository.findByUsername(username);
