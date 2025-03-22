@@ -68,8 +68,6 @@ import javax.servlet.ServletOutputStream;
 public class UserService implements UserDetailsService {
 	
 
-
-
     @Autowired
     private UserRepository userRepository;
     

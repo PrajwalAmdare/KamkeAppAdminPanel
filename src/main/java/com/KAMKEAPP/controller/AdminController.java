@@ -276,12 +276,12 @@ public class AdminController {
 		}
 
 		try {
+			//String uploadDirectory = System.getProperty("user.dir") + "/src/main/webapp/uploads";
 			String filePath = userService.saveBannerImage(file, uploadDirectory);
 			response.put("status", "success");
 			response.put("message", "File uploaded successfully");
 			response.put("filePath", filePath);
 			return ResponseEntity.ok(response);
-
 		} catch (IOException e) {
 			response.put("status", "error");
 			response.put("message", "File upload failed: " + e.getMessage());
@@ -334,7 +334,8 @@ public class AdminController {
 		String[] bannerImagesArray = bannerImages.getImage().split(",");
 		for (String bannerImageName : bannerImagesArray) {
 			try {
-				Path filePath = Paths.get(uploadDirectory + bannerImageName);
+				Path filePath = Paths
+						.get(System.getProperty("user.dir") + "/src/main/webapp/uploads/" + bannerImageName);
 				Files.deleteIfExists(filePath);
 			} catch (IOException e) {
 				Map<String, Object> errorResponse = new HashMap<>();
@@ -356,6 +357,7 @@ public class AdminController {
 
 		return new ResponseEntity<>(successResponse, HttpStatus.OK);
 	}
+
 	// Approve Status
 
 	@PostMapping("/updateServiceProviderStatus")
@@ -555,23 +557,50 @@ public class AdminController {
 	}
 
 	@PostMapping("/saveServiceOrConsultantFor")
-	public ResponseEntity<ApiResponse> addService(@RequestBody ServiceOrConsultantFor service) {
+	public ResponseEntity<ApiResponse> addService(@RequestParam("serviceOrConsultantFor") String serviceOrConsultantFor,
+			@RequestParam("typeOfProfessionId") Long typeOfProfessionId, @RequestParam("image") MultipartFile file) {
 		try {
-			Optional<TypeOfProfession> typeOpt = typeOfProfessionRepository
-					.findById(service.getTypeOfProfession().getId());
+			// Validate TypeOfProfession
+			Optional<TypeOfProfession> typeOpt = typeOfProfessionRepository.findById(typeOfProfessionId);
 			if (!typeOpt.isPresent()) {
 				return ResponseEntity.badRequest().body(new ApiResponse("error", "Invalid TypeOfProfession ID", null));
 			}
 
+			// Ensure the upload directory exists
+			File directory = new File(uploadDirectory);
+			if (!directory.exists()) {
+				directory.mkdirs();
+			}
+
+			// Handle file saving and duplicates
+			String originalFilename = file.getOriginalFilename();
+			Path filePath = Paths.get(uploadDirectory, originalFilename);
+			int counter = 1;
+			while (Files.exists(filePath)) {
+				originalFilename = addCounterToFilename(originalFilename, counter++);
+				filePath = Paths.get(uploadDirectory, originalFilename);
+			}
+			Files.copy(file.getInputStream(), filePath);
+
+			// Save entity
+			ServiceOrConsultantFor service = new ServiceOrConsultantFor();
+			service.setServiceOrConsultantFor(serviceOrConsultantFor);
 			service.setTypeOfProfession(typeOpt.get());
+			service.setImage("/uploads/" + originalFilename);
+
 			ServiceOrConsultantFor savedService = userService.saveServiceOrConsultantFor(service);
+
 			return ResponseEntity
 					.ok(new ApiResponse("success", "ServiceOrConsultantFor saved successfully", savedService));
+		} catch (IOException e) {
+			return ResponseEntity.internalServerError()
+					.body(new ApiResponse("error", "File upload failed", e.getMessage()));
 		} catch (Exception e) {
 			return ResponseEntity.badRequest()
 					.body(new ApiResponse("error", "Failed to save ServiceOrConsultantFor", e.getMessage()));
 		}
 	}
+	
 
 	@GetMapping("/getAllServiceOrConsultantFor")
 	public ResponseEntity<ApiResponse> getAllServiceOrConsultantFor() {
@@ -673,7 +702,6 @@ public class AdminController {
 		}
 	}
 
-
 	@GetMapping("/getExpertiseByService/{serviceId}")
 	public ResponseEntity<ApiResponse> getExpertiseByService(@PathVariable Long serviceId) {
 		try {
@@ -696,4 +724,14 @@ public class AdminController {
 		}
 	}
 
+	// Helper method to handle duplicate filenames
+	private String addCounterToFilename(String filename, int counter) {
+		int dotIndex = filename.lastIndexOf(".");
+		if (dotIndex == -1) {
+			return filename + "_" + counter; // No file extension
+		}
+		String name = filename.substring(0, dotIndex);
+		String extension = filename.substring(dotIndex);
+		return name + "_" + counter + extension;
+	}
 }

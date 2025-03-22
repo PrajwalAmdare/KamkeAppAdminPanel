@@ -1,64 +1,59 @@
-/**
- * 
- */
-/**
- * 
- */
-$(document).ready(function(){
-	
-    $("#savebtn").click(function(event){
-        event.preventDefault();
-        ajaxPost();
-    });  
 
-    function ajaxPost() {
-        var formData = {
-            qualificationName: $("input[name='qualificationName']").val(),
-        };
+$(document).ready(function() {
 
-        console.log(formData);
-		
-	
-        $.ajax({
-            type: "POST",
-            contentType: "application/json",
-            url: "api/admin/qualification",
-            data: JSON.stringify(formData),
-            datatype: "application/text",
-            success: function(data) {
+	$("#savebtn").click(function(event) {
+		event.preventDefault();
+		ajaxPost();
+	});
 
-                if (data) {
-                    alert("!!! Registered Successfully !!!!");
-                    location.reload();
-                }
-                console.log(data);
-            },
-            error: function(error) {
-                console.log("Error:", error);
-                alert("Something went wrong! Please try again.");
-            }
-        });
-    }
-	
+	function ajaxPost() {
+		var formData = {
+			qualificationName: $("input[name='qualificationName']").val(),
+		};
+
+		console.log(formData);
+
+
+		$.ajax({
+			type: "POST",
+			contentType: "application/json",
+			url: "api/admin/qualification",
+			data: JSON.stringify(formData),
+			datatype: "application/text",
+			success: function(data) {
+
+				if (data) {
+					alert("!!! Registered Successfully !!!!");
+					location.reload();
+				}
+				console.log(data);
+			},
+			error: function(error) {
+				console.log("Error:", error);
+				alert("Something went wrong! Please try again.");
+			}
+		});
+	}
+
 	// 🔹 Fetch Qualifications (Load Data in Table)
-	   $("#viewbtn").click(function () {
-	       fetchQualifications();
-	   });
+	$("#viewbtn").click(function() {
+		fetchQualifications();
+	});
 
-	   function fetchQualifications() {
-	       $.ajax({
-	           type: "GET",
-	           url: "/api/admin/qualifications", // Ensure this matches your backend route
-	           dataType: "json",
-	           success: function (response) {
-	               if (response.status === "success") {
+	function fetchQualifications() {
+		$.ajax({
+			type: "GET",
+			url: "api/admin/qualifications", // Ensure this matches your backend route
+			dataType: "json",
+			success: function(response) {
+				if (response.status === "success") {
 					console.log(response)
 					alert(response.message)
-	                   var tableBody = $("#tableBody");
-	                   tableBody.empty(); // Clear existing table data
+					var tableBody = $("#tableBody");
+					tableBody.empty(); // Clear existing table data
 
-	                   $.each(response.data, function (index, qualification) {
-	                       var row = `<tr>
+					$.each(response.data, function(index, qualification) {
+						var row = `<tr>
 	                           <th scope="row">${qualification.id}</th>
 	                           <td>${qualification.qualificationName}</td>
 	                           <td class="action-button">
@@ -67,99 +62,99 @@ $(document).ready(function(){
 	                               </button>
 	                           </td>
 	                       </tr>`;
-	                       tableBody.append(row);
-	                   });
-	               } else {
-	                   alert("Error: " + response.message);
-	               }
-	           },
-	           error: function () {
-	               alert("Failed to load qualifications.");
-	           }
-	       });
-	   
-	   }
-
-
-
-	    // 🔹 Delete Qualification
-		$(document).on("click", ".delete-btn", function () {
-		    var qualificationId = $(this).data("id"); // Get ID from button
-
-		    if (confirm("Are you sure you want to delete this qualification?")) {
-		        $.ajax({
-		            type: "DELETE",
-		            url: "api/admin/qualification/" + qualificationId, // Match the controller mapping
-		            success: function (response) {
-		                if (response.status === "success") {
-		                    alert("Qualification deleted successfully!");
-		                    fetchQualifications(); // Refresh the table after deletion
-		                } else {
-		                    alert("Error: " + response.message);
-		                }
-		            },
-		            error: function () {
-		                alert("Failed to delete qualification.");
-		            }
-		        });
-		    }
+						tableBody.append(row);
+					});
+				} else {
+					alert("Error: " + response.message);
+				}
+			},
+			error: function() {
+				alert("Failed to load qualifications.");
+			}
 		});
-		
-		
+
+	}
+
+
+
+	// 🔹 Delete Qualification
+	$(document).on("click", ".delete-btn", function() {
+		var qualificationId = $(this).data("id"); // Get ID from button
+
+		if (confirm("Are you sure you want to delete this qualification?")) {
+			$.ajax({
+				type: "DELETE",
+				url: "api/admin/qualification/" + qualificationId, // Match the controller mapping
+				success: function(response) {
+					if (response.status === "success") {
+						alert("Qualification deleted successfully!");
+						fetchQualifications(); // Refresh the table after deletion
+					} else {
+						alert("Error: " + response.message);
+					}
+				},
+				error: function() {
+					alert("Failed to delete qualification.");
+				}
+			});
+		}
 	});
-	$(document).ready(function(){
-		$("#memberservice").click(function(event){
-							       event.preventDefault();
-							       ajaxPost();
-							   });  
 
-							   function ajaxPost() {
-							       var formData = {
-							           membershipType: $("input[name='membershipType']").val(),
-							       };
 
-							       console.log(formData);
-								
+});
+$(document).ready(function() {
+	$("#memberservice").click(function(event) {
+		event.preventDefault();
+		ajaxPost();
+	});
 
-							       $.ajax({
-							           type: "POST",
-							           contentType: "application/json",
-							           url: "api/admin/memberServiceMaster",
-							           data: JSON.stringify(formData),
-							           datatype: "application/text",
-							           success: function(data) {
+	function ajaxPost() {
+		var formData = {
+			membershipType: $("input[name='membershipType']").val(),
+		};
 
-							               if (data) {
-							                   alert("!!! Registered Successfully !!!!");
-							                   location.reload();
-							               }
-							               console.log(data);
-							           },
-							           error: function(error) {
-							               console.log("Error:", error);
-							               alert("Something went wrong! Please try again.");
-							           }
-							       });
-							   }
-							   
-							   $("#memberserviceview").click(function () {
-							          fetchMembership();
-							      });
+		console.log(formData);
 
-							      function fetchMembership() {
-							          $.ajax({
-							              type: "GET",
-							              url: "/api/admin/memberServiceMasters", // Ensure this matches backend
-							              dataType: "json",
-							              success: function (response) {
-							                  if (response.status === "success") {
-												console.log(response)
-												alert(response.message)
-							                      var tableBody1 = $("#tableBody1");
-							                      tableBody1.empty(); // Clear table before adding new data
 
-							                      $.each(response.data, function (index, qualification1) {
-							                          var row = `<tr>
+		$.ajax({
+			type: "POST",
+			contentType: "application/json",
+			url: "api/admin/memberServiceMaster",
+			data: JSON.stringify(formData),
+			datatype: "application/text",
+			success: function(data) {
+
+				if (data) {
+					alert("!!! Registered Successfully !!!!");
+					location.reload();
+				}
+				console.log(data);
+			},
+			error: function(error) {
+				console.log("Error:", error);
+				alert("Something went wrong! Please try again.");
+			}
+		});
+	}
+
+	$("#memberserviceview").click(function() {
+		fetchMembership();
+	});
+
+	function fetchMembership() {
+		$.ajax({
+			type: "GET",
+			url: "api/admin/memberServiceMasters", // Ensure this matches backend
+			dataType: "json",
+			success: function(response) {
+				if (response.status === "success") {
+					console.log(response)
+					alert(response.message)
+					var tableBody1 = $("#tableBody1");
+					tableBody1.empty(); // Clear table before adding new data
+
+					$.each(response.data, function(index, qualification1) {
+						var row = `<tr>
 							                              <th scope="row">${qualification1.id}</th> <!-- Corrected index -->
 							                              <td>${qualification1.membershipType}</td>
 							                              <td class="action-button">
@@ -168,102 +163,102 @@ $(document).ready(function(){
 							                                  </button>
 							                              </td>
 							                          </tr>`;
-							                          tableBody1.append(row);
-							                      });
-							                  } else {
-							                      alert("Error: " + response.message);
-							                  }
-							              },
-							              error: function () {
-							                  alert("Failed to load membership data.");
-							              }
-							          });
-							      }
+						tableBody1.append(row);
+					});
+				} else {
+					alert("Error: " + response.message);
+				}
+			},
+			error: function() {
+				alert("Failed to load membership data.");
+			}
+		});
+	}
 
 
 
 
 
-							    // 🔹 Delete Qualification
-								$(document).on("click", ".delete-btn1", function () {
-								    var memberID = $(this).data("id"); // Get ID from button
+	// 🔹 Delete Qualification
+	$(document).on("click", ".delete-btn1", function() {
+		var memberID = $(this).data("id"); // Get ID from button
 
-								    if (confirm("Are you sure you want to delete this qualification?")) {
-								        $.ajax({
-								            type: "DELETE",
-								            url: "api/admin/memberServiceMaster/" + memberID, // Match the controller mapping
-								            success: function (response) {
-								                if (response.status === "success") {
-								                    alert("MembershipPlan deleted successfully!");
-								                    fetchMembership(); // Refresh the table after deletion
-								                } else {
-								                    alert("Error: " + response.message);
-								                }
-								            },
-								            error: function () {
-								                alert("Failed to delete qualification.");
-								            }
-								        });
-								    }
-								});
-		
-		
+		if (confirm("Are you sure you want to delete this qualification?")) {
+			$.ajax({
+				type: "DELETE",
+				url: "api/admin/memberServiceMaster/" + memberID, // Match the controller mapping
+				success: function(response) {
+					if (response.status === "success") {
+						alert("MembershipPlan deleted successfully!");
+						fetchMembership(); // Refresh the table after deletion
+					} else {
+						alert("Error: " + response.message);
+					}
+				},
+				error: function() {
+					alert("Failed to delete qualification.");
+				}
+			});
+		}
 	});
-	$(document).ready(function(){
-		$("#sellersave").click(function(event){
-								       event.preventDefault();
-								       ajaxPost();
-								   });  
+
+
+});
+$(document).ready(function() {
+	$("#sellersave").click(function(event) {
+		event.preventDefault();
+		ajaxPost();
+	});
 
 
 
-								   function ajaxPost() {
-								       var formData = {
-								           sellerType: $("#sellerType").val(),
-								       };
+	function ajaxPost() {
+		var formData = {
+			sellerType: $("#sellerType").val(),
+		};
 
-								       console.log(formData);
-									
+		console.log(formData);
 
-								       $.ajax({
-								           type: "POST",
-								           contentType: "application/json",
-								           url: "api/admin/sellerType",
-								           data: JSON.stringify(formData),
-								           datatype: "application/text",
-								           success: function(data) {
 
-								               if (data) {
-								                   alert("!!! Saller Saved  Successfully !!!!");
-								                   location.reload();
-								               }
-								               console.log(data);
-								           },
-								           error: function(error) {
-								               console.log("Error:", error);
-								               alert("Something went wrong! Please try again.");
-								           }
-								       });
-								   }
-								   
-								   $("#sellerview").click(function () {
-								          fetchseller();
-								      });
+		$.ajax({
+			type: "POST",
+			contentType: "application/json",
+			url: "api/admin/sellerType",
+			data: JSON.stringify(formData),
+			datatype: "application/text",
+			success: function(data) {
 
-								      function fetchseller() {
-								          $.ajax({
-								              type: "GET",
-								              url: "/api/admin/sellerTypes", // Ensure this matches backend
-								              dataType: "json",
-								              success: function (response) {
-								                  if (response.status === "success") {
-													console.log(response)
-													alert(response.message)
-								                      var tableBody2 = $("#tableBody2");
-								                      tableBody2.empty(); // Clear table before adding new data
+				if (data) {
+					alert("!!! Saller Saved  Successfully !!!!");
+					location.reload();
+				}
+				console.log(data);
+			},
+			error: function(error) {
+				console.log("Error:", error);
+				alert("Something went wrong! Please try again.");
+			}
+		});
+	}
 
-								                      $.each(response.data, function (index, qualification2) {
-								                          var row = `<tr>
+	$("#sellerview").click(function() {
+		fetchseller();
+	});
+
+	function fetchseller() {
+		$.ajax({
+			type: "GET",
+			url: "api/admin/sellerTypes", // Ensure this matches backend
+			dataType: "json",
+			success: function(response) {
+				if (response.status === "success") {
+					console.log(response)
+					alert(response.message)
+					var tableBody2 = $("#tableBody2");
+					tableBody2.empty(); // Clear table before adding new data
+
+					$.each(response.data, function(index, qualification2) {
+						var row = `<tr>
 								                              <th scope="row">${qualification2.id}</th> <!-- Corrected index -->
 								                              <td>${qualification2.sellerType}</td>
 								                              <td class="action-button">
@@ -272,50 +267,50 @@ $(document).ready(function(){
 								                                  </button>
 								                              </td>
 								                          </tr>`;
-								                          tableBody2.append(row);
-								                      });
-								                  } else {
-								                      alert("Error: " + response.message);
-								                  }
-								              },
-								              error: function () {
-								                  alert("Failed to load membership data.");
-								              }
-								          });
-								      }
-
-
-
-
-
-								    // 🔹 Delete seller
-									$(document).on("click", ".delete-btn2", function () {
-									    var sellerID = $(this).data("id"); // Get ID from button
-
-									    if (confirm("Are you sure you want to delete this qualification?")) {
-									        $.ajax({
-									            type: "DELETE",
-									            url: "api/admin/sellerType/" + sellerID, // Match the controller mapping
-									            success: function (response) {
-									                if (response.status === "success") {
-									                    alert("Seller deleted successfully!");
-									                   fetchseller(); // Refresh the table after deletion
-									                } else {
-									                    alert("Error: " + response.message);
-									                }
-									            },
-									            error: function () {
-									                alert("Failed to delete qualification.");
-									            }
-									        });
-									    }
-									});
-			
-			
-			
+						tableBody2.append(row);
+					});
+				} else {
+					alert("Error: " + response.message);
+				}
+			},
+			error: function() {
+				alert("Failed to load membership data.");
+			}
 		});
-		
-	
-	
-	
+	}
+
+
+
+
+
+	// 🔹 Delete seller
+	$(document).on("click", ".delete-btn2", function() {
+		var sellerID = $(this).data("id"); // Get ID from button
+
+		if (confirm("Are you sure you want to delete this qualification?")) {
+			$.ajax({
+				type: "DELETE",
+				url: "api/admin/sellerType/" + sellerID, // Match the controller mapping
+				success: function(response) {
+					if (response.status === "success") {
+						alert("Seller deleted successfully!");
+						fetchseller(); // Refresh the table after deletion
+					} else {
+						alert("Error: " + response.message);
+					}
+				},
+				error: function() {
+					alert("Failed to delete qualification.");
+				}
+			});
+		}
+	});
+
+
+
+});
+
+
+
+
 

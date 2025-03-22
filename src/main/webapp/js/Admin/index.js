@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", function () {
-    fetch("/api/admin/getStatusCountsOnDashboard")
+    fetch("api/admin/getStatusCountsOnDashboard")
         .then(response => response.json())
         .then(data => {
             if (data.status === "success") {

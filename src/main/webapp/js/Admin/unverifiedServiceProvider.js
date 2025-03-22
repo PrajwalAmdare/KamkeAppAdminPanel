@@ -4,7 +4,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
 // 🔹 Fetch unverified service providers
 function fetchUnverifiedServiceProviders() {
-	fetch("/api/admin/getUnverifiedServiceProviders")
+	fetch("api/admin/getUnverifiedServiceProviders")
 		.then(response => response.json())
 		.then(data => {
 			if (data.status === "success" && data.data) {
@@ -98,7 +98,7 @@ function approveProvider(id) {
 	 alert("Approving provider with ID: " + id);
 	if (!confirm("Are you sure you want to approve this provider?")) return;
 
-	fetch(`/api/admin/updateServiceProviderStatus/${id}`, {
+	fetch(`api/admin/updateServiceProviderStatus/${id}`, {
 		method: "POST"
 	})
 		.then(response => response.json())
@@ -114,7 +114,7 @@ function rejectProvider(id) {
 	  alert("Rejecting provider with ID: " + id);
 	if (!confirm("Are you sure you want to reject this provider?")) return;
 
-	fetch(`/api/admin/deleteProvider/${id}`, {
+	fetch(`api/admin/deleteProvider/${id}`, {
 		method: "DELETE"
 	})
 		.then(response => response.json())

@@ -24,13 +24,11 @@ public class SecurityConfiguration {
 	@Bean
 	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 		http.csrf().disable()
-				.authorizeHttpRequests(auth -> auth.antMatchers("/api/auth/**", "/api/**").permitAll()
+				.authorizeHttpRequests(auth -> auth.antMatchers("/api/auth/**").permitAll()
 						.antMatchers("/api/admin/**").hasAuthority("ADMIN") // Only ADMIN can access /admin
 						.antMatchers("/api/customer/**").hasAuthority("CUSTOMER") // Only CUSTOMER can access /customer
 						.antMatchers("/api/seller/**").hasAuthority("SELLER") // Only SELLER can access /seller
-						.antMatchers("/api/service-provider/**").hasAuthority("SERVICE_PROVIDER") // Only SELLER can
-																									// access
-																									// /service-provider
+						.antMatchers("/api/service-provider/**").hasAuthority("SERVICE_PROVIDER") // Only SELLER can																		// /service-provider
 						.antMatchers("/api/manufacturer/**").hasAuthority("MANUFACTURER") // Only SELLER can access
 																							// /manufacturer
 						// Uncomment the line below to disable security (for development or Postman

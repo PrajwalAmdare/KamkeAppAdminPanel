@@ -31,6 +31,8 @@
 	src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.min.js"
 	integrity="sha384-w1Q4orYjBQndcko6MimVbzY0tgp4pWB4lZ7lr30WKz0vr/aWKhXdBNmNb5D92v7s"
 	crossorigin="anonymous"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
 <style type="text/css">
 </style>
 </head>
@@ -69,219 +71,103 @@
 				</ol>
 			</nav>
 
-			<h6 style="font-weight: 700">Type of Profession</h6>
-			<div class="row plan-header mb-4 mb-sm-0">
-				<div class="col-lg-3 ">
+ <!-- Profession Form -->
+        <h6 style="font-weight: 700">Type of Profession</h6>
+        <div class="row mb-4">
+            <div class="col-lg-3">
+                <input type="text" id="typeOfProfession" class="form-control" placeholder="Enter profession type">
+            </div>
+            <div class="col-lg-2">
+                <button class="btn btn-primary" onclick="saveProfession()">Save</button>
+            </div>
+            <div class="col-lg-2">
+                <button class="btn btn-success view-profession-btn" type="button" data-toggle="modal" data-target="#professionModal">View</button>
+            </div>
+        </div>
 
-					<div class="d-flex flex-column formFields">
-						<input type="text" id="typeOfProfession" name="typeOfProfession"
-							placeholder="Enter profession type">
-					</div>
-				</div>
+        <!-- Services Form -->
+        <h6 style="font-weight: 700">Service / Consultant For</h6>
+        <div class="row mb-4">
+            <div class="col-lg-3">
+                <select id="planFor" class="form-control">
+                    <option value="">Select type of profession</option>
+                </select>
+            </div>
+            <div class="col-lg-3">
+                <input type="text" id="serviceType" class="form-control" placeholder="Service Provider Type">
+            </div>
+        </div>
 
+        <div class="row mb-4">
+            <div class="col-lg-3">
+                <label for="bannerImages">
+                    <input type="file" accept="image/*" id="bannerImages" hidden onchange="previewBannerImage();">
+                    <div id="img-view">
+                        <img src="uploads/upload.jpg" id="bannerImagesPreview" style="width: 60px; height: 60px;">
+                    </div>
+                </label>
+            </div>
+        </div>
 
-				<div class="col-lg-2 col-6 text-center mt-sm-0 mt-4 ">
-					<button class="day-btn" onclick="saveProfession()"
-						style="width: 150px; margin-top: -5px; height: 45px">Save</button>
-				</div>
+        <div class="row">
+            <div class="col-lg-2">
+                <button class="btn btn-primary" onclick="saveServiceConsultantFor()">Save</button>
+            </div>
+            <div class="col-lg-2">
+                <button class="btn btn-success view-service-btn" type="button" data-toggle="modal" data-target="#serviceModal">View</button>
+            </div>
+        </div>
+    </div>
 
-				<div class="col-lg-2 col-6 text-center mt-sm-0 mt-4 ">
-					<button class="day-btn" onclick=""
-						style="width: 150px; margin-top: -5px; height: 45px; background-color: green;"
-						type="button" data-toggle="modal"
-						data-target=".bd-example-modal-sm">View</button>
-				</div>
+    <!-- Modal for Viewing Professions -->
+    <div class="modal fade" id="professionModal" tabindex="-1" role="dialog" aria-labelledby="professionModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-md">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4>Profession List</h4>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Sr.No</th>
+                                <th>Type</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
 
-				<div class="modal fade bd-example-modal-sm" tabindex="-1"
-					role="dialog" aria-labelledby="mySmallModalLabel"
-					aria-hidden="true">
-					<div class="modal-dialog modal-md">
-						<div class="modal-content">
-							<h4 style="margin: auto; margin-top: 10px; font-size: 25px;">Service
-								Provider</h4>
-
-							<div class="dashboard mt-5" style="padding: 0px 30px;">
-								<div class="row">
-									<div class="col-lg-12">
-										<div class="card recent-sales overflow-auto">
-
-											<div class="card-body p-0"
-												style="height: 200px; width: 100%; overflow: auto">
-												<table class="table table-borderless datatable"
-													id="professionTable">
-													<thead class="table-light"
-														style="position: sticky; top: 0; left: 0">
-														<tr style="font-family: 'Poppins', sans-serif">
-															<th>Sr.no</th>
-															<th>Type</th>
-															<th>Actions</th>
-														</tr>
-													</thead>
-													<tbody id="tableBody">
-														<tr>
-															<th scope="row">1</th>
-															<td>Mark</td>
-
-
-															<td class="action-button">
-																<button type="button" data-toggle="modal"
-																	class="action-btns" data-target=".bd-example-modal-lg"
-																	style="margin-left: 5px;">
-																	<i class="fa-solid fa-trash" style="color: red;"></i>
-																</button>
-
-															</td>
-														</tr>
-														<!-- Data will be loaded dynamically -->
-													</tbody>
-												</table>
-											</div>
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-
-			</div>
-
-
-			<h6 style="font-weight: 700">Mode Of Service</h6>
-			<div class="row plan-header mb-4 mb-sm-0">
-				<div class="col-lg-3">
-					<div class="d-flex flex-column formFields">
-						<input type="text" id="modeOfService" name="modeOfService" placeholder="Enter Mode of Service" required />
-					</div>
-				</div>
-
-
-				<div class="col-lg-2 col-6 text-center mt-sm-0 mt-4">
-					<button class="day-btn" onclick=""
-						style="width: 150px; margin-top: -5px; height: 45px">Save</button>
-				</div>
-
-				<div class="col-lg-2 col-6 text-center mt-sm-0 mt-4">
-					<button class="day-btn" onclick=""
-						style="width: 150px; margin-top: -5px; height: 45px; background-color: green;"
-						type="button" data-toggle="modal"
-						data-target=".bd-example-modal-sm">View</button>
-				</div>
-
-				<div class="modal fade bd-example-modal-sm" tabindex="-1"
-					role="dialog" aria-labelledby="mySmallModalLabel"
-					aria-hidden="true">
-					<div class="modal-dialog modal-md">
-						<div class="modal-content">
-							<h4 style="margin: auto; margin-top: 10px; font-size: 25px;">Service
-								Provider</h4>
-
-							<div class="dashboard mt-5" style="padding: 0px 30px;">
-								<div class="row">
-									<div class="col-lg-12">
-										<div class="card recent-sales overflow-auto">
-
-											<div class="card-body p-0"
-												style="height: 200px; width: 100%; overflow: auto">
-												<table class="table table-borderless datatable"
-													id="modeOfServiceTable">
-													<thead class="table-light"
-														style="position: sticky; top: 0; left: 0">
-														<tr style="font-family: 'Poppins', sans-serif">
-															<th>Sr.no</th>
-															<th>Type</th>
-															<th>Actions</th>
-														</tr>
-													</thead>
-													<tbody id="tableBody">
-														<tr>
-															<th scope="row">1</th>
-															<td>Mark</td>
-															<td class="action-button">
-																<button type="button" data-toggle="modal"
-																	class="action-btns" data-target=".bd-example-modal-lg"
-																	style="margin-left: 5px;">
-																	<i class="fa-solid fa-trash" style="color: red;"></i>
-																</button>
-
-															</td>
-														</tr>
-														<!-- Data will be loaded dynamically -->
-													</tbody>
-												</table>
-											</div>
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-			
-			<h6 style="font-weight: 700">Service / Consultant For</h6>
-			<div class="row plan-header mb-4 mb-sm-0" style="gap: 20px;">
-
-				<div class="col-lg-3">
-					<select id="planFor" required class="form-control selectField">
-						<option value="">Select type of profession</option>
-						<option value="Seller">Seller</option>
-						<option value="BO/Mfg">BO/Mfg</option>
-						<option value="Service Provider - Individual">Service
-							Provider - Individual</option>
-						<option value="Service Provider - Institute/Agency">Service
-							Provider - Institute/Agency</option>
-						<option value="Consultant - Individual">Consultant -
-							Individual</option>
-						<option value="Consultant - Institute/Agency">Consultant
-							- Institute/Agency</option>
-					</select>
-				</div>
-				<div class="col-lg-3">
-					<div class="d-flex flex-column formFields">
-						<input type="text" id="" placeholder="Service Provider Type"
-							required />
-					</div>
-				</div>
-
-
-			</div>
-
-			<div class="row plan-header mb-4 mb-sm-4">
-				<div class="col-lg-3">
-					<div id="formid">
-						<div style="">
-							<div class="mb-5;">
-								<label for="bannerImages" id="drop-area"
-									style="width: 120px; padding: 12px"> <input type="file"
-									accept="image/*" name="bannerImages" id="bannerImages"
-									hidden="hidden" onchange="bannerImagesPreviews();"
-									style="background-size: cover; background-repeat: no-repeat" />
-									<div id="img-view" style="height: 100px; width: 100px;">
-										<img src="uploads/upload.jpg" alt="upload_icon"
-											id="bannerImagesPreview"
-											style="width: 60px; height: 60px; margin-bottom: 30px;" />
-									</div>
-								</label>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-
-			<div class="row plan-header mb-4 mb-sm-4">
-				<div class="col-lg-2 col-6 text-center mt-sm-0 mt-4">
-					<button class="day-btn" onclick=""
-						style="width: 150px; margin-top: -5px; height: 45px">Save</button>
-				</div>
-
-				<div class="col-lg-2 col-6 text-center mt-sm-0 mt-4">
-					<button class="day-btn" onclick=""
-						style="width: 150px; margin-top: -5px; height: 45px; background-color: green;"
-						type="button" data-toggle="modal"
-						data-target=".bd-example-modal-sm">View</button>
-				</div>
-			</div>
+    <!-- Modal for Viewing Services -->
+    <div class="modal fade" id="serviceModal" tabindex="-1" role="dialog" aria-labelledby="serviceModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4>Service / Consultant List</h4>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Sr. No</th>
+                                <th>Type of Profession</th>
+                                <th>Service Name</th>
+                                <th>Image</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="serviceTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
 
 			<p>Skills</p>
 
@@ -289,32 +175,13 @@
 				<div class="col-lg-3">
 					<select id="planFor" required class="form-control selectField">
 						<option value="">Select</option>
-						<option value="Seller">Seller</option>
-						<option value="BO/Mfg">BO/Mfg</option>
-						<option value="Service Provider - Individual">Service
-							Provider - Individual</option>
-						<option value="Service Provider - Institute/Agency">Service
-							Provider - Institute/Agency</option>
-						<option value="Consultant - Individual">Consultant -
-							Individual</option>
-						<option value="Consultant - Institute/Agency">Consultant
-							- Institute/Agency</option>
 					</select>
 				</div>
 
 				<div class="col-lg-3">
 					<select id="planFor" required class="form-control selectField">
 						<option value="">Select</option>
-						<option value="Seller">Seller</option>
-						<option value="BO/Mfg">BO/Mfg</option>
-						<option value="Service Provider - Individual">Service
-							Provider - Individual</option>
-						<option value="Service Provider - Institute/Agency">Service
-							Provider - Institute/Agency</option>
-						<option value="Consultant - Individual">Consultant -
-							Individual</option>
-						<option value="Consultant - Institute/Agency">Consultant
-							- Institute/Agency</option>
+
 					</select>
 				</div>
 
@@ -326,7 +193,7 @@
 			</div>
 			<div class="row plan-header mb-4 mb-sm-4">
 				<div class="col-lg-2 col-6 text-center mt-sm-0 mt-4">
-					<button class="day-btn" onclick=""
+					<button class="day-btn" onclick="saveSkills()"
 						style="width: 150px; margin-top: -5px; height: 45px">Save</button>
 				</div>
 
@@ -344,32 +211,14 @@
 				<div class="col-lg-3">
 					<select id="planFor" required class="form-control selectField">
 						<option value="">Select</option>
-						<option value="Seller">Seller</option>
-						<option value="BO/Mfg">BO/Mfg</option>
-						<option value="Service Provider - Individual">Service
-							Provider - Individual</option>
-						<option value="Service Provider - Institute/Agency">Service
-							Provider - Institute/Agency</option>
-						<option value="Consultant - Individual">Consultant -
-							Individual</option>
-						<option value="Consultant - Institute/Agency">Consultant
-							- Institute/Agency</option>
+
 					</select>
 				</div>
 
 				<div class="col-lg-3">
 					<select id="planFor" required class="form-control selectField">
 						<option value="">Select</option>
-						<option value="Seller">Seller</option>
-						<option value="BO/Mfg">BO/Mfg</option>
-						<option value="Service Provider - Individual">Service
-							Provider - Individual</option>
-						<option value="Service Provider - Institute/Agency">Service
-							Provider - Institute/Agency</option>
-						<option value="Consultant - Individual">Consultant -
-							Individual</option>
-						<option value="Consultant - Institute/Agency">Consultant
-							- Institute/Agency</option>
+
 					</select>
 				</div>
 
@@ -381,7 +230,7 @@
 			</div>
 			<div class="row plan-header mb-4 mb-sm-4">
 				<div class="col-lg-2 col-6 text-center mt-sm-0 mt-4">
-					<button class="day-btn" onclick=""
+					<button class="day-btn" onclick="saveExpertise()"
 						style="width: 150px; margin-top: -5px; height: 45px">Save</button>
 				</div>
 
@@ -394,6 +243,6 @@
 			</div>
 		</div>
 	</main>
-	<script src="/js/Admin/membership.js"></script>
+	<script src="/js/Admin/serviceProviderSettings.js"></script>
 </body>
 </html>

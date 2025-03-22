@@ -12,7 +12,7 @@
         });
 
         function loadMembershipPlans() {
-            $.get("/api/admin/getAllMembershipPlans", function (response) {
+            $.get("api/admin/getAllMembershipPlans", function (response) {
                 let tableContent = "";
 
                 // Check if response is valid and contains data
@@ -64,7 +64,7 @@
 
     $.ajax({
         type: "POST",
-        url: "/api/admin/saveOrUpdateMembershipPlan",
+        url: "api/admin/saveOrUpdateMembershipPlan",
         contentType: "application/json",
         data: JSON.stringify(plan),
         success: function (response) {
@@ -82,7 +82,7 @@
         
      // Populate form for editing
        function editPlan(id) {
-    $.get(`/api/admin/getMembershipPlanById/${id}`, function (response) {
+    $.get(`api/admin/getMembershipPlanById/${id}`, function (response) {
         if (response.status === "success" && response.data) {
             let plan = response.data;
             $("#planId").val(plan.id);
@@ -104,7 +104,7 @@
             if (confirm("Are you sure you want to delete this plan?")) {
                 $.ajax({
                     type: "DELETE",
-                    url: `/api/admin/deleteMembershipPlanById/${id}`,
+                    url: `api/admin/deleteMembershipPlanById/${id}`,
                     success: function () {
                         alert("Plan deleted successfully!");
                         loadMembershipPlans();

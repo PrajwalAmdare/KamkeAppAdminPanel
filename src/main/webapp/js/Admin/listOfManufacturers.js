@@ -3,7 +3,7 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 function fetchManufacturerData() {
-    fetch("/api/admin/getAllManufacturers") // Replace with your actual API URL
+    fetch("api/admin/getAllManufacturers") // Replace with your actual API URL
         .then(response => response.json())
         .then(data => {
             if (data.status === "success") {
@@ -42,7 +42,7 @@ function populateTable(manufacturers) {
 // Function to handle manufacturer deletion
 function deleteManufacturer(id) {
     if (confirm("Are you sure you want to delete this manufacturer?")) {
-        fetch(`/api/admin/deleteManufacturer/${id}`, {
+        fetch(`api/admin/deleteManufacturer/${id}`, {
             method: "DELETE"
         })
         .then(response => response.json())

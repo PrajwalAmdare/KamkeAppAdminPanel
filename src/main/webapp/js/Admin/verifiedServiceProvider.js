@@ -5,7 +5,7 @@ $(document).ready(function() {
 // Fetch verified service providers from API
 function fetchVerifiedProviders() {
 	$.ajax({
-		url: "/api/admin/getVerifiedServiceProviders",
+		url: "api/admin/getVerifiedServiceProviders",
 		type: "GET",
 		success: function(response) {
 			if (response.status === "success" && response.data) {
@@ -104,7 +104,7 @@ function deleteProvider(id) {
 	alert("Delete provider with ID: " + id);
 	if (!confirm("Are you sure you want to delete this provider?")) return;
 
-	fetch(`/api/admin/deleteProvider/${id}`, {
+	fetch(`api/admin/deleteProvider/${id}`, {
 		method: "DELETE"
 	})
 		.then(response => response.json())

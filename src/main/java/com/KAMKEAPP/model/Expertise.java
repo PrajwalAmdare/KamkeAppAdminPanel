@@ -3,6 +3,7 @@ package com.KAMKEAPP.model;
 import javax.persistence.*;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 @Entity
 public class Expertise {
@@ -12,9 +13,10 @@ public class Expertise {
 
     private String expertiseName;
 
-    @ManyToOne
-    @JoinColumn(name = "service_id", nullable = false)
-    @JsonBackReference
+    
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "service_id", referencedColumnName = "id",nullable = false)
+    @JsonIgnoreProperties("skills") 
     private ServiceOrConsultantFor service;
 
     public Long getId() { return id; }
