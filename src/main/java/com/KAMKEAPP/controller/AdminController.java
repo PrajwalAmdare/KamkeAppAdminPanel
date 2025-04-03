@@ -668,37 +668,49 @@ public class AdminController {
 
 			// Save entity
 			ServiceOrConsultantFor service = new ServiceOrConsultantFor();
-			service.setServiceOrConsultantFor(serviceOrConsultantFor);
+			service.setProviderFor(serviceOrConsultantFor);
 			service.setTypeOfProfession(typeOpt.get());
 			service.setImage("/uploads/" + originalFilename);
 
 			ServiceOrConsultantFor savedService = userService.saveServiceOrConsultantFor(service);
 
 			return ResponseEntity
-					.ok(new ApiResponse("success", "ServiceOrConsultantFor saved successfully", savedService));
+					.ok(new ApiResponse("success", "Provider For saved successfully", savedService));
 		} catch (IOException e) {
 			return ResponseEntity.internalServerError()
 					.body(new ApiResponse("error", "File upload failed", e.getMessage()));
 		} catch (Exception e) {
 			return ResponseEntity.badRequest()
-					.body(new ApiResponse("error", "Failed to save ServiceOrConsultantFor", e.getMessage()));
+					.body(new ApiResponse("error", "Failed to save Provider For", e.getMessage()));
 		}
 	}
 	
 
 	@GetMapping("/getAllServiceOrConsultantFor")
 	public ResponseEntity<ApiResponse> getAllServiceOrConsultantFor() {
-		try {
-			List<ServiceOrConsultantFor> services = userService.getAllServiceOrConsultantFor();
-			return ResponseEntity
-					.ok(new ApiResponse("success", "ServiceOrConsultantFor retrieved successfully", services));
-		} catch (Exception e) {
-			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-					.body(new ApiResponse("error", "Failed to retrieve ServiceOrConsultantFor", null));
-		}
+	    List<ServiceOrConsultantFor> services = userService.getAllServiceOrConsultantFor();
+
+	    List<Map<String, Object>> responseList = services.stream().map(service -> {
+	        Map<String, Object> serviceData = new HashMap<>();
+	        serviceData.put("id", service.getId());
+	        serviceData.put("providerFor", service.getProviderFor());
+	        serviceData.put("image", service.getImage());
+
+	        // Include TypeOfProfession details
+	        if (service.getTypeOfProfession() != null) {
+	            serviceData.put("typeOfProfession", service.getTypeOfProfession().getTypeOfProfession());
+	        } else {
+	            serviceData.put("typeOfProfession", null);
+	        }
+
+	        return serviceData;
+	    }).collect(Collectors.toList());
+
+	    return ResponseEntity.ok(new ApiResponse("success", "ServiceOrConsultantFor retrieved successfully", responseList));
 	}
 
-	@GetMapping("/getByProfession/{typeOfProfessionId}")
+
+	@GetMapping("/getAllServiceOrConsultantForByProfession/{typeOfProfessionId}")
 	public ResponseEntity<ApiResponse> getServicesByProfession(@PathVariable Long typeOfProfessionId) {
 		try {
 			List<ServiceOrConsultantFor> services = userService.findByTypeOfProfessionId(typeOfProfessionId);
@@ -730,6 +742,7 @@ public class AdminController {
 					.body(new ApiResponse("error", "Failed to save skill", null));
 		}
 	}
+	 
 
 	@GetMapping("/getAllSkills")
 	public ResponseEntity<ApiResponse> getAllSkills() {
@@ -744,14 +757,19 @@ public class AdminController {
 
 	@GetMapping("/getSkillsByService/{serviceId}")
 	public ResponseEntity<ApiResponse> getSkillsByService(@PathVariable Long serviceId) {
-		try {
-			List<Skills> skills = userService.findByServiceOrConsultantForId(serviceId);
-			return ResponseEntity.ok(new ApiResponse("success", "Skills retrieved successfully", skills));
-		} catch (Exception e) {
-			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-					.body(new ApiResponse("error", "Failed to retrieve skills", null));
-		}
+	    try {
+	        List<Skills> skills = userService.findByServiceOrConsultantForId(serviceId);
+	        
+	        // Convert to DTO
+	        List<SkillsDTO> skillsDTOList = skills.stream().map(SkillsDTO::new).collect(Collectors.toList());
+
+	        return ResponseEntity.ok(new ApiResponse("success", "Skills retrieved successfully", skillsDTOList));
+	    } catch (Exception e) {
+	        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+	                .body(new ApiResponse("error", "Failed to retrieve skills", null));
+	    }
 	}
+
 
 	@DeleteMapping("/deleteSkillById/{id}")
 	public ResponseEntity<ApiResponse> deleteSkillById(@PathVariable Long id) {
@@ -785,12 +803,15 @@ public class AdminController {
 					.body(new ApiResponse("error", "Failed to retrieve Expertise", null));
 		}
 	}
+	
 
 	@GetMapping("/getExpertiseByService/{serviceId}")
 	public ResponseEntity<ApiResponse> getExpertiseByService(@PathVariable Long serviceId) {
 		try {
-			List<Expertise> Expertise = userService.findByServiceId(serviceId);
-			return ResponseEntity.ok(new ApiResponse("success", "Expertise retrieved successfully", Expertise));
+			List<Expertise> expertise = userService.findByServiceId(serviceId);
+			
+			 List<ExpertiseDTO> expertiseDTOList = expertise.stream().map(ExpertiseDTO::new).collect(Collectors.toList());
+			return ResponseEntity.ok(new ApiResponse("success", "Expertise retrieved successfully", expertiseDTOList));
 		} catch (Exception e) {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
 					.body(new ApiResponse("error", "Failed to retrieve Expertise", null));

@@ -58,6 +58,6 @@
 
 	<h1>unverified Sellers</h1>
 	</main>
-	<script src="/js/Admin/membership.js"></script>
+	<script src="js/Admin/membership.js"></script>
 </body>
 </html>

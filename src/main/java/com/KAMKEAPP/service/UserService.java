@@ -470,7 +470,7 @@ public class UserService implements UserDetailsService {
                 profession.getId(),
                 profession.getTypeOfProfession(),
                 profession.getServices().stream()
-                    .map(ServiceOrConsultantFor::getServiceOrConsultantFor)
+                    .map(ServiceOrConsultantFor::getProviderFor)
                     .distinct()
                     .collect(Collectors.toList())
             ))
@@ -498,13 +498,8 @@ public class UserService implements UserDetailsService {
     }
 
     public List<SkillsDTO> getAllSkills() {
-        return skillsRepository.findAll().stream()
-                .map(skill -> new SkillsDTO(
-                        skill.getId(),
-                        skill.getSkillName(),
-                        skill.getService().getServiceOrConsultantFor()
-                ))
-                .collect(Collectors.toList());
+        List<Skills> skills = skillsRepository.findAll();
+        return skills.stream().map(SkillsDTO::new).collect(Collectors.toList());
     }
 
     public void deleteSkillById(Long id) {
@@ -517,15 +512,10 @@ public class UserService implements UserDetailsService {
         return expertiseRepository.save(expertise);
     }
 
-    public List<ExpertiseDTO> getAllExpertise() {
-        return expertiseRepository.findAll().stream()
-                .map(exp -> new ExpertiseDTO(
-                        exp.getId(),
-                        exp.getExpertiseName(),
-                        exp.getService().getServiceOrConsultantFor()
-                ))
-                .collect(Collectors.toList());
-    }
+	public List<ExpertiseDTO> getAllExpertise() {
+	    List<Expertise> expertiseList = expertiseRepository.findAll();
+	    return expertiseList.stream().map(ExpertiseDTO::new).collect(Collectors.toList());
+	}
 
     public void deleteExpertiseById(Long id) {
         expertiseRepository.deleteById(id);
