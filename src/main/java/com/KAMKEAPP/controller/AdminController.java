@@ -462,7 +462,7 @@ public class AdminController {
 	}
 
 	// MemberServiceMaster endpoints
-	@PostMapping("/specificRegistrationMaster")
+	@PostMapping("/saveSpecificRegistrationMaster")
 	public ResponseEntity<ApiResponse> saveSpecificRegistrationMaster(@RequestBody SpecificRegistrationMaster entity) {
 	    try {
 	        // Validate input
@@ -480,7 +480,7 @@ public class AdminController {
 	    }
 	}
 
-	@DeleteMapping("/specificRegistrationMaster/{id}")
+	@DeleteMapping("/deleteSpecificRegistrationMaster/{id}")
 	public ResponseEntity<ApiResponse> deleteSpecificRegistrationMaster(@PathVariable Long id) {
 	    try {
 	        // Delete entity
@@ -494,7 +494,7 @@ public class AdminController {
 	    }
 	}
 
-	@GetMapping("/specificRegistrationMasters")
+	@GetMapping("/getSpecificRegistrationMaster")
 	public ResponseEntity<ApiResponse> getAllSpecificRegistrationMaster() {
 	    try {
 	        // Retrieve all entities
@@ -511,7 +511,7 @@ public class AdminController {
 	}
 
 	// Qualification endpoints
-	@PostMapping("/qualification")
+	@PostMapping("/saveQualification")
 	public ResponseEntity<ApiResponse> saveQualification(@RequestBody Qualification entity) {
 	    try {
 	        // Validate input
@@ -529,7 +529,7 @@ public class AdminController {
 	    }
 	}
 
-	@DeleteMapping("/qualification/{id}")
+	@DeleteMapping("/deleteQualification/{id}")
 	public ResponseEntity<ApiResponse> deleteQualification(@PathVariable Long id) {
 	    try {
 	        // Delete entity
@@ -543,7 +543,7 @@ public class AdminController {
 	    }
 	}
 
-	@GetMapping("/qualifications")
+	@GetMapping("/getQualification")
 	public ResponseEntity<ApiResponse> getAllQualifications() {
 	    try {
 	        // Retrieve all entities
@@ -560,7 +560,7 @@ public class AdminController {
 	}
 
 	// SellerType endpoints
-	@PostMapping("/sellerType")
+	@PostMapping("/saveSellerType")
 	public ResponseEntity<ApiResponse> saveSellerType(@RequestBody SellerType entity) {
 	    try {
 	        // Validate input
@@ -578,7 +578,7 @@ public class AdminController {
 	    }
 	}
 
-	@DeleteMapping("/sellerType/{id}")
+	@DeleteMapping("/deleteSellerType/{id}")
 	public ResponseEntity<ApiResponse> deleteSellerType(@PathVariable Long id) {
 	    try {
 	        // Delete entity
@@ -592,7 +592,7 @@ public class AdminController {
 	    }
 	}
 
-	@GetMapping("/sellerTypes")
+	@GetMapping("/getSellerType")
 	public ResponseEntity<ApiResponse> getAllSellerTypes() {
 	    try {
 	        // Retrieve all entities
