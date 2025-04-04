@@ -389,6 +389,6 @@
 
 		</div>
 	</main>
-	<script src="/js/Admin/membership.js"></script>
+	<script src="js/Admin/membership.js"></script>
 </body>
 </html>

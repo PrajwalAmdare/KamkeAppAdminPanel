@@ -214,7 +214,7 @@
 			event.preventDefault(); // Stop immediate navigation
 
 			if (confirm("Are you sure you want to logout?")) {
-				window.location.href = "/logout"; // Redirect if confirmed
+				window.location.href = "/KAMKEAPP/logout"; // Redirect if confirmed
 			}
 		}
 	</script>
