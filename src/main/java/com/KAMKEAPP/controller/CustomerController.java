@@ -36,4 +36,13 @@ public class CustomerController {
     public ResponseEntity<List<ServiceProvider>> getApprovedServiceProviders() {
         return ResponseEntity.ok(serviceProviderService.getServiceProvidersByFlag(true));
     }
+	
+	
+	//ServiceProvider
+	
+	 @GetMapping("/getServiceProviderByProviderFor")
+	    public ResponseEntity<List<ServiceProvider>> getServiceProvidersByProviderFor(String providerFor) {
+	        List<ServiceProvider> serviceProviders = customerService.getServiceProvidersByProviderFor(providerFor);
+	        return ResponseEntity.ok(serviceProviders);
+	    }
 }

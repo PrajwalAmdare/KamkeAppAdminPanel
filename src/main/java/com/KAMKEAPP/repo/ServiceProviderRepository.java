@@ -16,5 +16,8 @@ public interface ServiceProviderRepository extends JpaRepository<ServiceProvider
 	List<ServiceProvider> findByFlag(boolean flag);
 
 	 long countByFlag(boolean flag);
+	 
+	// New method to filter by typeOfProfession
+	    List<ServiceProvider> findByProviderFor(String providerFor);
 	
 }
