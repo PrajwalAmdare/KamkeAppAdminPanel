@@ -161,6 +161,8 @@
 				<div class="modal-content">
 					<div class="modal-header">
 						<h4>Provider For List</h4>
+						<input type="text" id="searchProviderFor" class="form-control ml-3" style = "width:350px; margin-left: 100px;"
+							placeholder="Search Provider For..." onkeyup="searchProviderFor()">
 						<button type="button" class="close" data-dismiss="modal">&times;</button>
 					</div>
 					<div class="modal-body">
@@ -227,6 +229,8 @@
 				<div class="modal-content">
 					<div class="modal-header">
 						<h4>Skills List</h4>
+						<input type="text" id="searchSkill" class="form-control ml-3"
+							placeholder="Search Skills..." onkeyup="searchSkills()">
 						<button type="button" class="close" data-dismiss="modal">&times;</button>
 					</div>
 					<div class="modal-body">
@@ -267,7 +271,7 @@
 
 			<div class="col-lg-3">
 				<div class="d-flex flex-column formFields">
-					<input type="text" id="expertise" placeholder="Skills" required />
+					<input type="text" id="expertise" placeholder="Expertise" required />
 				</div>
 			</div>
 		</div>
@@ -290,6 +294,8 @@
 				<div class="modal-content">
 					<div class="modal-header">
 						<h4>Expertise List</h4>
+						<input type="text" id="searchExpertise" class="form-control ml-3"
+							placeholder="Search Expertise..." onkeyup="searchExpertise()">
 						<button type="button" class="close" data-dismiss="modal">&times;</button>
 					</div>
 					<div class="modal-body">

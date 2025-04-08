@@ -11,16 +11,18 @@ public class Skills {
     private Long id;
 
     private String skillName;
-    private String providerFor;
+
+    private String providerFor; // Saving providerFor
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "typeOfProfession_id", referencedColumnName = "id", nullable = false)
-    private TypeOfProfession typeOfProfession;
+    @JsonBackReference("profession-skills")
+    private TypeOfProfession typeOfProfession; // Saving TypeOfProfession in Skills
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "service_id", referencedColumnName = "id", nullable = false)
     @JsonBackReference("service-skills")
-    private ServiceOrConsultantFor service;
+    private ServiceOrConsultantFor service; // Linking Skills to Service
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -36,5 +38,4 @@ public class Skills {
 
     public ServiceOrConsultantFor getService() { return service; }
     public void setService(ServiceOrConsultantFor service) { this.service = service; }
-    
 }

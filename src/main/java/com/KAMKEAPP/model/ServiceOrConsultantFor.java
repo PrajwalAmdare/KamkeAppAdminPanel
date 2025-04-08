@@ -4,7 +4,6 @@ import javax.persistence.*;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 @Entity
@@ -13,12 +12,13 @@ public class ServiceOrConsultantFor {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String providerFor;
+    private String providerFor; // This stays
+
     private String image;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "typeOfProfession_id", referencedColumnName = "id", nullable = false)
-    @JsonBackReference("profession-services")
+    @JsonBackReference("profession-services") // Fixed reference
     private TypeOfProfession typeOfProfession;
 
     @OneToMany(mappedBy = "service", cascade = CascadeType.ALL, orphanRemoval = true)

@@ -11,16 +11,18 @@ public class Expertise {
     private Long id;
 
     private String expertiseName;
-    private String providerFor;
+
+    private String providerFor; // Saving providerFor
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "typeOfProfession_id", referencedColumnName = "id", nullable = false)
-    private TypeOfProfession typeOfProfession;
+    @JsonBackReference("profession-expertise")
+    private TypeOfProfession typeOfProfession; // Saving TypeOfProfession in Expertise
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "service_id", referencedColumnName = "id", nullable = false)
     @JsonBackReference("service-expertise")
-    private ServiceOrConsultantFor service;
+    private ServiceOrConsultantFor service; // Linking Expertise to Service
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -36,9 +38,4 @@ public class Expertise {
 
     public ServiceOrConsultantFor getService() { return service; }
     public void setService(ServiceOrConsultantFor service) { this.service = service; }
-    
-	public Expertise getServiceOrConsultantFor() {
-		// TODO Auto-generated method stub
-		return null;
-	}
 }

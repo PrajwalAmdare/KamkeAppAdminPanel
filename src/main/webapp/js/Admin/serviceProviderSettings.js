@@ -116,47 +116,69 @@ $(document).on("click", ".view-profession-btn", function() {
 
 // Function to save the service/consultant details
 function saveServiceConsultantFor() {
-	let serviceOrConsultantFor = $("#providerFor").val()?.trim(); // Use correct ID and optional chaining
-	let typeOfProfessionId = $("#providerProfession").val();
-	let fileInput = $("#bannerImages")[0].files[0];
+    let serviceOrConsultantFor = $("#providerFor").val()?.trim();
+    let typeOfProfessionId = $("#providerProfession").val();
+    let fileInput = $("#bannerImages")[0].files[0];
 
-	if (!typeOfProfessionId) {
-		alert("Please select a profession type.");
-		return;
-	}
-	if (!serviceOrConsultantFor) {
-		alert("Please enter service or consultant details.");
-		return;
-	}
-	if (!fileInput) {
-		alert("Please upload an image.");
-		return;
-	}
+    // Basic validations
+    if (!typeOfProfessionId) {
+        alert("⚠️ Please select a profession type.");
+        return;
+    }
+    if (!serviceOrConsultantFor) {
+        alert("⚠️ Please enter service or consultant details.");
+        return;
+    }
+    if (!fileInput) {
+        alert("⚠️ Please upload an image.");
+        return;
+    }
 
-	let formData = new FormData();
-	formData.append("serviceOrConsultantFor", serviceOrConsultantFor);
-	formData.append("typeOfProfessionId", typeOfProfessionId);
-	formData.append("image", fileInput);
+    // Validate image type and size
+    let allowedTypes = ["image/jpeg", "image/png", "image/gif", "image/webp"];
+    if (!allowedTypes.includes(fileInput.type)) {
+        alert("❌ Invalid file type! Please select a JPG, PNG, GIF, or WebP image.");
+        $("#bannerImages").val(""); // Reset input
+        return;
+    }
 
-	$.ajax({
-		url: "api/admin/saveServiceOrConsultantFor",
-		type: "POST",
-		processData: false,
-		contentType: false,
-		data: formData,
-		success: function(response) {
-			alert(response.message);
-			$("#providerFor").val(""); // Reset input
-			$("#bannerImages").val("");
-			$("#bannerImagesPreview").attr("src", "uploads/upload.jpg"); // Reset image preview
-			populateProfessionsDropdown();
-		},
-		error: function() {
-			alert("Failed to save service or consultant details.");
-		}
-	});
+    let maxSizeMB = 5;
+    if (fileInput.size > maxSizeMB * 1024 * 1024) {
+        alert(`❌ File size exceeds ${maxSizeMB}MB. Please choose a smaller image.`);
+        $("#bannerImages").val("");
+        return;
+    }
+
+    let formData = new FormData();
+    formData.append("serviceOrConsultantFor", serviceOrConsultantFor);
+    formData.append("typeOfProfessionId", typeOfProfessionId);
+    formData.append("image", fileInput);
+
+    $.ajax({
+        url: "api/admin/saveServiceOrConsultantFor",
+        type: "POST",
+        processData: false,
+        contentType: false,
+        data: formData,
+        beforeSend: function() {
+            $("#saveButton").prop("disabled", true).text("Saving..."); // Disable button during request
+        },
+        success: function(response) {
+            alert("✅ " + response.message);
+            $("#providerFor").val(""); 
+            $("#bannerImages").val(""); 
+            $("#bannerImagesPreview").attr("src", "uploads/upload.jpg").hide(); // Reset preview and hide
+            populateProfessionsDropdown();
+        },
+        error: function(xhr) {
+            alert("❌ Failed to save service or consultant details. Try again.");
+            console.error("Error:", xhr.responseText);
+        },
+        complete: function() {
+            $("#saveButton").prop("disabled", false).text("Save"); // Re-enable button
+        }
+    });
 }
-
 
 
 function fetchServices() {
@@ -198,6 +220,17 @@ function fetchServices() {
 	});
 }
 
+// Search function
+function searchProviderFor() {
+	let input = document.getElementById("searchProviderFor").value.toLowerCase();
+	let rows = document.querySelectorAll("#serviceTableBody tr");
+
+	rows.forEach(row => {
+		let text = row.innerText.toLowerCase();
+		row.style.display = text.includes(input) ? "" : "none";
+	});
+}
+
 
 // Ensure services are loaded when the "View" button is clicked
 $(document).on("click", ".view-service-btn", function() {
@@ -223,48 +256,48 @@ function deleteService(id) {
 
 
 function populateServiceDropdown(selectedProfessionId) {
-    $.ajax({
-        url: `api/admin/getAllServiceOrConsultantForByProfession/${selectedProfessionId}`, // Ensure this API is correct
-        method: "GET",
-        success: function(response) {
-            let serviceList = response.data;
+	$.ajax({
+		url: `api/admin/getAllServiceOrConsultantForByProfession/${selectedProfessionId}`, // Ensure this API is correct
+		method: "GET",
+		success: function(response) {
+			let serviceList = response.data;
 
-            if (!Array.isArray(serviceList)) {
-                console.error("Expected an array but got:", serviceList);
-                return;
-            }
+			if (!Array.isArray(serviceList)) {
+				console.error("Expected an array but got:", serviceList);
+				return;
+			}
 
-            let dropdowns = [
-                { selector: "#skillsProviderFor", hiddenId: "#skillsProviderForId", hiddenName: "#skillsProviderForName" },
-                { selector: "#expertiseProviderFor", hiddenId: "#expertiseProviderForId", hiddenName: "#expertiseProviderForName" }
-            ];
+			let dropdowns = [
+				{ selector: "#skillsProviderFor", hiddenId: "#skillsProviderForId", hiddenName: "#skillsProviderForName" },
+				{ selector: "#expertiseProviderFor", hiddenId: "#expertiseProviderForId", hiddenName: "#expertiseProviderForName" }
+			];
 
-            dropdowns.forEach(({ selector, hiddenId, hiddenName }) => {
-                let dropdown = $(selector);
-                dropdown.empty();
-                dropdown.append('<option value="">Select Provider For</option>');
+			dropdowns.forEach(({ selector, hiddenId, hiddenName }) => {
+				let dropdown = $(selector);
+				dropdown.empty();
+				dropdown.append('<option value="">Select Provider For</option>');
 
-                serviceList.forEach(service => {
-                    dropdown.append(
-                        `<option value="${service.id}" data-name="${service.providerFor}">${service.providerFor}</option>`
-                    );
-                });
+				serviceList.forEach(service => {
+					dropdown.append(
+						`<option value="${service.id}" data-name="${service.providerFor}">${service.providerFor}</option>`
+					);
+				});
 
-                // Capture selection change
-                dropdown.off("change").on("change", function() {
-                    let selectedOption = $(this).find("option:selected");
-                    let selectedId = selectedOption.val();
-                    let selectedName = selectedOption.data("name");
+				// Capture selection change
+				dropdown.off("change").on("change", function() {
+					let selectedOption = $(this).find("option:selected");
+					let selectedId = selectedOption.val();
+					let selectedName = selectedOption.data("name");
 
-                    $(hiddenId).val(selectedId);
-                    $(hiddenName).val(selectedName);
-                });
-            });
-        },
-        error: function() {
-            alert("Failed to load services");
-        }
-    });
+					$(hiddenId).val(selectedId);
+					$(hiddenName).val(selectedName);
+				});
+			});
+		},
+		error: function() {
+			alert("Failed to load services");
+		}
+	});
 }
 
 
@@ -277,44 +310,43 @@ function clearServiceDropdowns() {
 
 function saveSkills() {
 	let typeOfProfessionId = $("#skillsProfession").val();
-    let providerFor = $("#skillsProviderForName").val();
-    let skillName = $("#skills").val();
-    let serviceId = $("#skillsProviderForId").val(); // Assuming same dropdown
+	let providerFor = $("#skillsProviderForName").val();
+	let skillName = $("#skills").val();
+	let serviceId = $("#skillsProviderForId").val(); // Assuming same dropdown
 
-    // Validation Checks
-    if (!typeOfProfessionId) {
-        alert("Please select a profession type.");
-        return;
-    }
-    if (!providerFor) {
-        alert("Please enter service or consultant details.");
-        return;
-    }
-    if (!skillName) {
-        alert("Please enter a Skill.");
-        return;
-    }
+	// Validation Checks
+	if (!typeOfProfessionId) {
+		alert("Please select a profession type.");
+		return;
+	}
+	if (!providerFor) {
+		alert("Please enter service or consultant details.");
+		return;
+	}
+	if (!skillName) {
+		alert("Please enter a Skill.");
+		return;
+	}
 
-    // Prepare JSON object in the required format
-    let requestData = {
-        skillName: skillName,
-        providerFor: providerFor,
-        typeOfProfession: { id: parseInt(typeOfProfessionId) },
-        service: { id: parseInt(serviceId) }
-    };
+	// Prepare JSON object in the required format
+	let requestData = {
+		skillName: skillName,
+		providerFor: providerFor,
+		typeOfProfession: { id: parseInt(typeOfProfessionId) },
+		service: { id: parseInt(serviceId) }
+	};
 
-    console.log("Sending JSON:", JSON.stringify(requestData)); // Debugging log
+	console.log("Sending JSON:", JSON.stringify(requestData)); // Debugging log
 
 
 	$.ajax({
 		url: "api/admin/saveSkills",
 		type: "POST",
 		contentType: "application/json",
-		data: JSON.stringify({ typeOfProfession }),
+		data: JSON.stringify(requestData),
 		success: function(response) {
 			alert(response.message);
-			$("#typeOfProfession").val("");
-			loadProfessions();
+
 		},
 		error: function() {
 			alert("Failed to save profession");
@@ -362,7 +394,16 @@ function fetchSkills() {
 	});
 }
 
+// Search function
+function searchSkills() {
+	let input = document.getElementById("searchSkill").value.toLowerCase();
+	let rows = document.querySelectorAll("#skillsTableBody tr");
 
+	rows.forEach(row => {
+		let text = row.innerText.toLowerCase();
+		row.style.display = text.includes(input) ? "" : "none";
+	});
+}
 
 // Ensure services are loaded when the "View" button is clicked
 $(document).on("click", ".view-skills-btn", function() {
@@ -378,7 +419,7 @@ function deleteSkills(id) {
 		type: "DELETE",
 		success: function() {
 			alert("Skill deleted successfully!");
-			loadProfessions();
+			fetchSkills();
 		},
 		error: function() {
 			alert("Failed to delete skill. Please try again.");
@@ -388,34 +429,40 @@ function deleteSkills(id) {
 
 
 function saveExpertise() {
-	let typeOfProfession = $("#expertiseProfession").val().trim();
-	let expertiseProviderFor = $("#expertiseProviderFor").val().trim();
-	let expertise = $("#expertise").val();
+	let typeOfProfessionId = $("#expertiseProfession").val().trim();
+	let providerFor = $("#expertiseProviderForName").val().trim();
+	let expertiseName = $("#expertise").val();
+	let serviceId = $("#expertiseProviderForId").val();
 	if (!typeOfProfession) {
 		alert("Please select a profession type.");
 		return;
 	}
-	if (!expertiseProviderFor) {
+	if (!providerFor) {
 		alert("Please enter service or consultant details.");
 		return;
 	}
-	if (!expertise) {
+	if (!expertiseName) {
 		alert("Please entre Expertise.");
 		return;
 	}
 
+	let requestData = {
+		expertiseName: expertiseName,
+		providerFor: providerFor,
+		typeOfProfession: { id: parseInt(typeOfProfessionId) },
+		service: { id: parseInt(serviceId) }
+	};
+
 	$.ajax({
-		url: "api/admin/saveTypeOfProfession",
+		url: "api/admin/saveExpertise",
 		type: "POST",
 		contentType: "application/json",
-		data: JSON.stringify({ typeOfProfession }),
+		data: JSON.stringify(requestData),
 		success: function(response) {
 			alert(response.message);
-			$("#typeOfProfession").val("");
-			loadProfessions();
 		},
 		error: function() {
-			alert("Failed to save profession");
+			alert("Failed to save Expertise");
 		}
 	});
 }
@@ -436,7 +483,7 @@ function fetchExpertise() {
 			response.data.forEach((expertises, index) => {
 				let typeOfProfession = expertises.typeOfProfession ? expertises.typeOfProfession : "N/A";
 				let providerFor = expertises.providerFor ? expertises.providerFor : "Unknown";
-				let expertise = expertises.expertiseName ? expertises.skillName : "Unknown";
+				let expertise = expertises.expertiseName ? expertises.expertiseName : "Unknown";
 
 				tableBody.append(`
                     <tr>
@@ -460,6 +507,17 @@ function fetchExpertise() {
 	});
 }
 
+// Search function
+function searchExpertise() {
+	let input = document.getElementById("searchExpertise").value.toLowerCase();
+	let rows = document.querySelectorAll("#expertiseTableBody tr");
+
+	rows.forEach(row => {
+		let text = row.innerText.toLowerCase();
+		row.style.display = text.includes(input) ? "" : "none";
+	});
+}
+
 // Ensure services are loaded when the "View" button is clicked
 $(document).on("click", ".view-expertise-btn", function() {
 	fetchExpertise();
@@ -474,21 +532,45 @@ function deleteExpertise(id) {
 		type: "DELETE",
 		success: function() {
 			alert("Expertise deleted successfully!");
-			loadProfessions();
+			fetchExpertise();
 		},
 		error: function() {
 			alert("Failed to delete expertise. Please try again.");
 		}
 	});
 }
-
 function previewBannerImage() {
-	let file = document.getElementById("bannerImages").files[0];
-	if (file) {
-		let reader = new FileReader();
-		reader.onload = function(e) {
-			$("#bannerImagesPreview").attr("src", e.target.result);
-		};
-		reader.readAsDataURL(file);
-	}
+    let fileInput = document.getElementById("bannerImages");
+    let file = fileInput.files[0];
+    let preview = $("#bannerImagesPreview");
+
+    if (!file) {
+        preview.attr("src", "").hide(); // Hide preview when no file is selected
+        return;
+    }
+
+    // Allowed image types
+    let allowedTypes = ["image/jpeg", "image/png", "image/gif", "image/webp"];
+    if (!allowedTypes.includes(file.type)) {
+        alert("Invalid file type! Please select a JPG, PNG, GIF, or WebP image.");
+        fileInput.value = "";
+        preview.attr("src", "").hide();
+        return;
+    }
+
+    // Max file size (5MB)
+    let maxSizeMB = 5;
+    if (file.size > maxSizeMB * 1024 * 1024) {
+        alert(`File size exceeds ${maxSizeMB}MB. Please choose a smaller image.`);
+        fileInput.value = "";
+        preview.attr("src", "").hide();
+        return;
+    }
+
+    // Read and preview image
+    let reader = new FileReader();
+    reader.onload = function(e) {
+        preview.attr("src", e.target.result).show(); // Show preview
+    };
+    reader.readAsDataURL(file);
 }
