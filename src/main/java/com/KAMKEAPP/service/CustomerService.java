@@ -7,12 +7,17 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.KAMKEAPP.model.Customer;
+import com.KAMKEAPP.model.ServiceProvider;
 import com.KAMKEAPP.repo.CustomerRepository;
+import com.KAMKEAPP.repo.ServiceProviderRepository;
 
 @Service
 public class CustomerService {
 	@Autowired
     private CustomerRepository customerRepository;
+	
+	@Autowired
+	private ServiceProviderRepository serviceProviderRepository;
 
 	public void save(Customer customer) {
 		customerRepository.save(customer);
@@ -44,6 +49,11 @@ public class CustomerService {
         customerRepository.deleteById(id);
 		
 	}
+	
+	//Service Provider
+	 public List<ServiceProvider> getServiceProvidersByProviderFor(String providerFor) {
+	        return serviceProviderRepository.findByProviderFor(providerFor);
+	    }
 	
 
 }
