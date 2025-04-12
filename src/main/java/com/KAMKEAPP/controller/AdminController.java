@@ -714,7 +714,7 @@ public class AdminController {
 	public ResponseEntity<ApiResponse> getServicesByProfession(@PathVariable Long typeOfProfessionId) {
 		try {
 			List<ServiceOrConsultantFor> services = userService.findByTypeOfProfessionId(typeOfProfessionId);
-			return ResponseEntity.ok(new ApiResponse("success", "Services retrieved successfully", services));
+			return ResponseEntity.ok(new ApiResponse("success", "Provider For retrieved successfully", services));
 		} catch (Exception e) {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
 					.body(new ApiResponse("error", "Failed to retrieve services", null));

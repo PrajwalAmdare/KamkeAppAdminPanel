@@ -2,6 +2,7 @@ package com.KAMKEAPP.repo;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import com.KAMKEAPP.model.Service;
 import com.KAMKEAPP.model.ServiceProvider;
 import com.KAMKEAPP.model.User;
 
@@ -16,8 +17,5 @@ public interface ServiceProviderRepository extends JpaRepository<ServiceProvider
 	List<ServiceProvider> findByFlag(boolean flag);
 
 	 long countByFlag(boolean flag);
-	 
-	// New method to filter by typeOfProfession
-	    List<ServiceProvider> findByProviderFor(String providerFor);
 	
 }

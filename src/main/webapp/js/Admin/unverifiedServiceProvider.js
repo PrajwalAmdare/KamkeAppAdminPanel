@@ -98,7 +98,7 @@ function approveProvider(id) {
 	 alert("Approving provider with ID: " + id);
 	if (!confirm("Are you sure you want to approve this provider?")) return;
 
-	fetch(`api/admin/updateServiceProviderStatus/${id}`, {
+	fetch(`api/admin/updateServiceProviderStatus?id=${id}`, {
 		method: "POST"
 	})
 		.then(response => response.json())
@@ -120,6 +120,7 @@ function rejectProvider(id) {
 		.then(response => response.json())
 		.then(data => {
 			alert(data.message);
+			closeModal();
 			fetchUnverifiedServiceProviders(); // Refresh table
 		})
 		.catch(error => console.error("Error rejecting provider:", error));

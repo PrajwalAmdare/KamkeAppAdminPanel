@@ -1,19 +1,27 @@
 package com.KAMKEAPP.service;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.KAMKEAPP.DTOs.ServiceProviderDetailsDTO;
 import com.KAMKEAPP.model.ServiceProvider;
 import com.KAMKEAPP.repo.ServiceProviderRepository;
+import com.KAMKEAPP.repo.ServiceRepository;
 
 @Service
 public class ServiceProviderService {
 
 	@Autowired
 	private ServiceProviderRepository serviceProviderRepository;
+	
+	@Autowired
+	private ServiceRepository serviceRepository;
+	
 
 	public void save(ServiceProvider serviceProvider) {
 		// TODO Auto-generated method stub
@@ -54,6 +62,5 @@ public class ServiceProviderService {
         }
         serviceProviderRepository.deleteById(id);
 	}
-	
 	
 }

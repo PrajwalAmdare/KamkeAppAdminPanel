@@ -42,25 +42,7 @@ public class ServiceProvider {
     private String modeOfService;
     
     @Column(nullable = true)
-    private String teamOf;
-    
-    @Column(nullable = true)
-    private String providerFor;
-    
-    @Column(nullable = true)
-    private String skills;
-    
-    @Column(nullable = true)
-    private String expertise;
-    
-    @Column(nullable = true)
-    private String experiance;
-    
-    @Column(nullable = true)
-    private String spRegMembership;
-    
-    @Column(nullable = true)
-    private String qualification;
+    private String teamOf;  
     
     @Column(nullable = true)
     private String rateList;
@@ -160,54 +142,6 @@ public class ServiceProvider {
 		this.teamOf = teamOf;
 	}
 
-	public String getProviderFor() {
-		return providerFor;
-	}
-
-	public void setProviderFor(String providerFor) {
-		this.providerFor = providerFor;
-	}
-
-	public String getSkills() {
-		return skills;
-	}
-
-	public void setSkills(String skills) {
-		this.skills = skills;
-	}
-
-	public String getExpertise() {
-		return expertise;
-	}
-
-	public void setExpertise(String expertise) {
-		this.expertise = expertise;
-	}
-
-	public String getExperiance() {
-		return experiance;
-	}
-
-	public void setExperiance(String experiance) {
-		this.experiance = experiance;
-	}
-
-	public String getSpRegMembership() {
-		return spRegMembership;
-	}
-
-	public void setSpRegMembership(String spRegMembership) {
-		this.spRegMembership = spRegMembership;
-	}
-
-	public String getQualification() {
-		return qualification;
-	}
-
-	public void setQualification(String qualification) {
-		this.qualification = qualification;
-	}
-
 	public String getRateList() {
 		return rateList;
 	}
@@ -216,7 +150,6 @@ public class ServiceProvider {
 		this.rateList = rateList;
 	}
 
-	
 	public String getProviderRange() {
 		return providerRange;
 	}
@@ -256,6 +189,6 @@ public class ServiceProvider {
 	public void setAvailibility(String availibility) {
 		this.availibility = availibility;
 	}
-    
-       
+
+  
 }

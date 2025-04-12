@@ -1,5 +1,11 @@
 package com.KAMKEAPP.controller;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -7,8 +13,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.yaml.snakeyaml.util.EnumUtils;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
 
 import com.KAMKEAPP.DTOs.ApiResponse;
 import com.KAMKEAPP.DTOs.AuthRequest;
@@ -61,64 +69,106 @@ public class AuthController {
 	private ServiceProviderService serviceProviderService;
 
 	@PostMapping("/registerOrUpdate")
-	public ResponseEntity<ApiResponse> registerOrUpdateUser(@RequestBody RegistrationRequest request) {
-		try {
+	public ResponseEntity<ApiResponse> registerOrUpdateUser(@RequestPart("request") RegistrationRequest request,
+	        @RequestPart(value = "rateListImage", required = false) MultipartFile rateListImage) {
+	    try {
+	        User user;
 
-			
+	        // 1️⃣ Update user if ID is present
+	        if (request.getId() > 0) {
+	            Optional<User> existingUser = userDetailsService.findById(request.getId());
 
-			User user;
+	            if (existingUser.isPresent()) {
+	                user = existingUser.get();
+	                if (request.getPassword() != null && !request.getPassword().isEmpty()) {
+	                    user.setPassword(passwordEncoder.encode(request.getPassword()));
+	                }
 
-			// ✅ 1️⃣ Check if ID is present → Update user & role-specific table
-			if (request.getId() > 0) {
-				Optional<User> existingUser = userDetailsService.findById(request.getId());
+	                // ✅ Upload rate list image if provided
+	                if (rateListImage != null && !rateListImage.isEmpty()) {
+	                    String uploadDirectory = "uploads/ratelists/";
+	                    File directory = new File(uploadDirectory);
+	                    if (!directory.exists()) {
+	                        directory.mkdirs();
+	                    }
 
-				if (existingUser.isPresent()) {
-					user = existingUser.get();
-					if (request.getPassword() != null && !request.getPassword().isEmpty()) {
-						user.setPassword(passwordEncoder.encode(request.getPassword()));
-					}
-					user.setUsername(request.getUsername());
-					user.setMobileNo(request.getMobileNo());
-					user.setRole(request.getRole());
-					userDetailsService.save(user);
+	                    String originalFilename = rateListImage.getOriginalFilename();
+	                    Path filePath = Paths.get(uploadDirectory, originalFilename);
 
-					// ✅ Update role-specific table
-					updateRoleSpecificTable(request);
-					String token = jwtUtil.generateToken(user.getUsername());
-					UserResponse userResponse = new UserResponse(user.getId(), user.getUsername(), user.getMobileNo(),
-							user.getRole(), token);
+	                    int counter = 1;
+	                    while (Files.exists(filePath)) {
+	                        originalFilename = addCounterToFilename(originalFilename, counter++);
+	                        filePath = Paths.get(uploadDirectory, originalFilename);
+	                    }
 
-					return ResponseEntity.ok(new ApiResponse("success", "User updated successfully!", userResponse));
-				}
-			}
+	                    Files.copy(rateListImage.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
+	                    request.setRateList("/" + uploadDirectory + originalFilename);
+	                }
 
-			// ✅ 2️⃣ If no ID, check if username + role already exists
-			if (userDetailsService.findByUsernameAndRole(request.getUsername(), request.getRole()).isPresent()) {
-				return ResponseEntity.status(HttpStatus.CONFLICT)
-						.body(new ApiResponse("error", "Username already taken. Try a different username.", null));
-			}
+	                user.setUsername(request.getUsername());
+	                user.setMobileNo(request.getMobileNo());
+	                user.setRole(request.getRole());
+	                userDetailsService.save(user);
 
-			// ✅ 3️⃣ If ID is not present and username + role is unique → Register new user
-			user = new User();
-			user.setUsername(request.getUsername());
-			user.setPassword(passwordEncoder.encode(request.getPassword()));
-			user.setMobileNo(request.getMobileNo());
-			user.setRole(request.getRole());
-			userDetailsService.save(user);
+	                // ✅ Update role-specific data
+	                updateRoleSpecificTable(request);
 
-			// ✅ Save role-specific data
-			updateRoleSpecificTable(request);
+	                String token = jwtUtil.generateToken(user.getUsername());
+	                UserResponse userResponse = new UserResponse(user.getId(), user.getUsername(), user.getMobileNo(),
+	                        user.getRole(), token);
 
-			String token = jwtUtil.generateToken(user.getUsername());
-			UserResponse userResponse = new UserResponse(user.getId(), user.getUsername(), user.getMobileNo(),
-					user.getRole(), token);
+	                return ResponseEntity.ok(new ApiResponse("success", "User updated successfully!", userResponse));
+	            }
+	        }
 
-			return ResponseEntity.ok(new ApiResponse("success", "User registered successfully!", userResponse));
+	        // 2️⃣ Check for duplicate username + role
+	        if (userDetailsService.findByUsernameAndRole(request.getUsername(), request.getRole()).isPresent()) {
+	            return ResponseEntity.status(HttpStatus.CONFLICT)
+	                    .body(new ApiResponse("error", "Username already taken. Try a different username.", null));
+	        }
 
-		} catch (Exception e) {
-			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-					.body(new ApiResponse("error", "Something went wrong: " + e.getMessage(), null));
-		}
+	        // 3️⃣ Register new user
+	        user = new User();
+	        user.setUsername(request.getUsername());
+	        user.setPassword(passwordEncoder.encode(request.getPassword()));
+	        user.setMobileNo(request.getMobileNo());
+	        user.setRole(request.getRole());
+	        userDetailsService.save(user);
+
+	        // ✅ Upload rate list image if provided
+	        if (rateListImage != null && !rateListImage.isEmpty()) {
+	            String uploadDirectory = "uploads/ratelists/";
+	            File directory = new File(uploadDirectory);
+	            if (!directory.exists()) {
+	                directory.mkdirs();
+	            }
+
+	            String originalFilename = rateListImage.getOriginalFilename();
+	            Path filePath = Paths.get(uploadDirectory, originalFilename);
+
+	            int counter = 1;
+	            while (Files.exists(filePath)) {
+	                originalFilename = addCounterToFilename(originalFilename, counter++);
+	                filePath = Paths.get(uploadDirectory, originalFilename);
+	            }
+
+	            Files.copy(rateListImage.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
+	            request.setRateList("/" + uploadDirectory + originalFilename);
+	        }
+
+	        // ✅ Save role-specific data
+	        updateRoleSpecificTable(request);
+
+	        String token = jwtUtil.generateToken(user.getUsername());
+	        UserResponse userResponse = new UserResponse(user.getId(), user.getUsername(), user.getMobileNo(),
+	                user.getRole(), token);
+
+	        return ResponseEntity.ok(new ApiResponse("success", "User registered successfully!", userResponse));
+
+	    } catch (Exception e) {
+	        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+	                .body(new ApiResponse("error", "Something went wrong: " + e.getMessage(), null));
+	    }
 	}
 
 	private void updateRoleSpecificTable(RegistrationRequest request) {
@@ -151,12 +201,6 @@ public class AuthController {
 			serviceProvider.setTypeOfProfession(request.getTypeOfProfession());
 			serviceProvider.setModeOfService(request.getModeOfService());
 			serviceProvider.setTeamOf(request.getTeamOf());
-			serviceProvider.setProviderFor(request.getProviderFor());
-			serviceProvider.setSkills(request.getSkills());
-			serviceProvider.setExpertise(request.getExpertise());
-			serviceProvider.setExperiance(request.getExperiance());
-			serviceProvider.setSpRegMembership(request.getSpRegMembership());
-			serviceProvider.setQualification(request.getQualification());
 			serviceProvider.setRateList(request.getRateList());
 			serviceProvider.setProviderRange(request.getProviderRange());
 			serviceProvider.setVisitCharge(request.getVisitCharge());
@@ -206,6 +250,16 @@ public class AuthController {
 		default:
 			throw new IllegalArgumentException("Invalid role: " + request.getRole());
 		}
+	}
+	
+	private String addCounterToFilename(String filename, int counter) {
+	    int dotIndex = filename.lastIndexOf(".");
+	    if (dotIndex == -1) {
+	        return filename + "_" + counter;
+	    }
+	    String name = filename.substring(0, dotIndex);
+	    String extension = filename.substring(dotIndex);
+	    return name + "_" + counter + extension;
 	}
 
 

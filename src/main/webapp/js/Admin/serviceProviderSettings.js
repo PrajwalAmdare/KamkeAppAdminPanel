@@ -116,68 +116,54 @@ $(document).on("click", ".view-profession-btn", function() {
 
 // Function to save the service/consultant details
 function saveServiceConsultantFor() {
-    let serviceOrConsultantFor = $("#providerFor").val()?.trim();
-    let typeOfProfessionId = $("#providerProfession").val();
-    let fileInput = $("#bannerImages")[0].files[0];
+	let serviceOrConsultantFor = $("#providerFor").val()?.trim();
+	let typeOfProfessionId = $("#providerProfession").val();
+	let fileInput = $("#bannerImages")[0].files[0];
 
-    // Basic validations
-    if (!typeOfProfessionId) {
-        alert("⚠️ Please select a profession type.");
-        return;
-    }
-    if (!serviceOrConsultantFor) {
-        alert("⚠️ Please enter service or consultant details.");
-        return;
-    }
-    if (!fileInput) {
-        alert("⚠️ Please upload an image.");
-        return;
-    }
+	// Basic validations
+	if (!typeOfProfessionId) {
+		alert("⚠️ Please select a profession type.");
+		return;
+	}
+	if (!serviceOrConsultantFor) {
+		alert("⚠️ Please enter service or consultant details.");
+		return;
+	}
+	if (!fileInput) {
+		alert("⚠️ Please upload an image.");
+		return;
+	}
 
-    // Validate image type and size
-    let allowedTypes = ["image/jpeg", "image/png", "image/gif", "image/webp"];
-    if (!allowedTypes.includes(fileInput.type)) {
-        alert("❌ Invalid file type! Please select a JPG, PNG, GIF, or WebP image.");
-        $("#bannerImages").val(""); // Reset input
-        return;
-    }
 
-    let maxSizeMB = 5;
-    if (fileInput.size > maxSizeMB * 1024 * 1024) {
-        alert(`❌ File size exceeds ${maxSizeMB}MB. Please choose a smaller image.`);
-        $("#bannerImages").val("");
-        return;
-    }
+	let formData = new FormData();
+	formData.append("serviceOrConsultantFor", serviceOrConsultantFor);
+	formData.append("typeOfProfessionId", typeOfProfessionId);
+	formData.append("image", fileInput);
 
-    let formData = new FormData();
-    formData.append("serviceOrConsultantFor", serviceOrConsultantFor);
-    formData.append("typeOfProfessionId", typeOfProfessionId);
-    formData.append("image", fileInput);
-
-    $.ajax({
-        url: "api/admin/saveServiceOrConsultantFor",
-        type: "POST",
-        processData: false,
-        contentType: false,
-        data: formData,
-        beforeSend: function() {
-            $("#saveButton").prop("disabled", true).text("Saving..."); // Disable button during request
-        },
-        success: function(response) {
-            alert("✅ " + response.message);
-            $("#providerFor").val(""); 
-            $("#bannerImages").val(""); 
-            $("#bannerImagesPreview").attr("src", "uploads/upload.jpg").hide(); // Reset preview and hide
-            populateProfessionsDropdown();
-        },
-        error: function(xhr) {
-            alert("❌ Failed to save service or consultant details. Try again.");
-            console.error("Error:", xhr.responseText);
-        },
-        complete: function() {
-            $("#saveButton").prop("disabled", false).text("Save"); // Re-enable button
-        }
-    });
+	$.ajax({
+		url: "api/admin/saveServiceOrConsultantFor",
+		type: "POST",
+		processData: false,
+		contentType: false,
+		data: formData,
+		beforeSend: function() {
+			$("#saveButton").prop("disabled", true).text("Saving..."); // Disable button during request
+		},
+		success: function(response) {
+			alert("✅ " + response.message);
+			$("#providerFor").val("");
+			$("#bannerImages").val("");
+			$("#bannerImagesPreview").attr("src", "uploads/upload.jpg").hide(); // Reset preview and hide
+			populateProfessionsDropdown();
+		},
+		error: function(xhr) {
+			alert("❌ Failed to save service or consultant details. Try again.");
+			console.error("Error:", xhr.responseText);
+		},
+		complete: function() {
+			$("#saveButton").prop("disabled", false).text("Save"); // Re-enable button
+		}
+	});
 }
 
 
@@ -196,7 +182,11 @@ function fetchServices() {
 			response.data.forEach((service, index) => {
 				let typeOfProfession = service.typeOfProfession ? service.typeOfProfession : "N/A";
 				let providerFor = service.providerFor ? service.providerFor : "Unknown";
-				let imageUrl = service.image ? `<img src="${service.image}" style="width:50px; height:50px;">` : "No Image";
+				let imageUrl = service.image
+					? `<img src="/KAMKEAPP${encodeURI(service.image)}" style="width:50px; height:50px;" onerror="this.onerror=null; this.src='/KAMKEAPP/uploads/default.jpg';">`
+					: "No Image";
+
+
 
 				tableBody.append(`
                     <tr>
@@ -540,37 +530,37 @@ function deleteExpertise(id) {
 	});
 }
 function previewBannerImage() {
-    let fileInput = document.getElementById("bannerImages");
-    let file = fileInput.files[0];
-    let preview = $("#bannerImagesPreview");
+	let fileInput = document.getElementById("bannerImages");
+	let file = fileInput.files[0];
+	let preview = $("#bannerImagesPreview");
 
-    if (!file) {
-        preview.attr("src", "").hide(); // Hide preview when no file is selected
-        return;
-    }
+	if (!file) {
+		preview.attr("src", "").hide(); // Hide preview when no file is selected
+		return;
+	}
 
-    // Allowed image types
-    let allowedTypes = ["image/jpeg", "image/png", "image/gif", "image/webp"];
-    if (!allowedTypes.includes(file.type)) {
-        alert("Invalid file type! Please select a JPG, PNG, GIF, or WebP image.");
-        fileInput.value = "";
-        preview.attr("src", "").hide();
-        return;
-    }
+	// Allowed image types
+	let allowedTypes = ["image/jpeg", "image/png", "image/gif", "image/webp"];
+	if (!allowedTypes.includes(file.type)) {
+		alert("Invalid file type! Please select a JPG, PNG, GIF, or WebP image.");
+		fileInput.value = "";
+		preview.attr("src", "").hide();
+		return;
+	}
 
-    // Max file size (5MB)
-    let maxSizeMB = 5;
-    if (file.size > maxSizeMB * 1024 * 1024) {
-        alert(`File size exceeds ${maxSizeMB}MB. Please choose a smaller image.`);
-        fileInput.value = "";
-        preview.attr("src", "").hide();
-        return;
-    }
+	// Max file size (5MB)
+	let maxSizeMB = 5;
+	if (file.size > maxSizeMB * 1024 * 1024) {
+		alert(`File size exceeds ${maxSizeMB}MB. Please choose a smaller image.`);
+		fileInput.value = "";
+		preview.attr("src", "").hide();
+		return;
+	}
 
-    // Read and preview image
-    let reader = new FileReader();
-    reader.onload = function(e) {
-        preview.attr("src", e.target.result).show(); // Show preview
-    };
-    reader.readAsDataURL(file);
+	// Read and preview image
+	let reader = new FileReader();
+	reader.onload = function(e) {
+		preview.attr("src", e.target.result).show(); // Show preview
+	};
+	reader.readAsDataURL(file);
 }

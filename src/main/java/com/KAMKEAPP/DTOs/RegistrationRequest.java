@@ -1,5 +1,7 @@
 package com.KAMKEAPP.DTOs;
 
+import org.springframework.web.multipart.MultipartFile;
+
 import com.KAMKEAPP.model.Role;
 
 public class RegistrationRequest {
@@ -30,13 +32,8 @@ public class RegistrationRequest {
 	private String typeOfProfession;
 	private String modeOfService;
 	private String teamOf;
-	private String providerFor;
-	private String skills;
-	private String expertise;
-	private String experiance;
-	private String spRegMembership;
-	private String qualification;
-	private String rateList;
+	private String rateList; // path saved to DB
+	private transient MultipartFile rateListImage; // actual image file
 	private String providerRange;
 	private String visitCharge;
 	private String gender;
@@ -96,7 +93,6 @@ public class RegistrationRequest {
 	public void setFlag(boolean flag) {
 		this.flag = flag;
 	}
-	
 	public String getShopName() {
 		return shopName;
 	}
@@ -139,49 +135,18 @@ public class RegistrationRequest {
 	public void setTeamOf(String teamOf) {
 		this.teamOf = teamOf;
 	}
-	public String getProviderFor() {
-		return providerFor;
-	}
-	public void setProviderFor(String providerFor) {
-		this.providerFor = providerFor;
-	}
-	public String getSkills() {
-		return skills;
-	}
-	public void setSkills(String skills) {
-		this.skills = skills;
-	}
-	public String getExpertise() {
-		return expertise;
-	}
-	public void setExpertise(String expertise) {
-		this.expertise = expertise;
-	}
-	public String getExperiance() {
-		return experiance;
-	}
-	public void setExperiance(String experiance) {
-		this.experiance = experiance;
-	}
-	public String getSpRegMembership() {
-		return spRegMembership;
-	}
-	public void setSpRegMembership(String spRegMembership) {
-		this.spRegMembership = spRegMembership;
-	}
-	public String getQualification() {
-		return qualification;
-	}
-	public void setQualification(String qualification) {
-		this.qualification = qualification;
-	}
 	public String getRateList() {
 		return rateList;
 	}
 	public void setRateList(String rateList) {
 		this.rateList = rateList;
 	}
-	
+	public MultipartFile getRateListImage() {
+		return rateListImage;
+	}
+	public void setRateListImage(MultipartFile rateListImage) {
+		this.rateListImage = rateListImage;
+	}
 	public String getProviderRange() {
 		return providerRange;
 	}
@@ -200,7 +165,6 @@ public class RegistrationRequest {
 	public void setGender(String gender) {
 		this.gender = gender;
 	}
-	
 	public String getProviderName() {
 		return providerName;
 	}
@@ -215,6 +179,6 @@ public class RegistrationRequest {
 	}
 
 	
-
+		
 	
 }
