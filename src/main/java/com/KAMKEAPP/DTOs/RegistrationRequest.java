@@ -32,10 +32,6 @@ public class RegistrationRequest {
 	private String typeOfProfession;
 	private String modeOfService;
 	private String teamOf;
-	private String rateList; // path saved to DB
-	private transient MultipartFile rateListImage; // actual image file
-	private String providerRange;
-	private String visitCharge;
 	private String gender;
 	private String providerName;
 	private String availibility;
@@ -134,30 +130,6 @@ public class RegistrationRequest {
 	}
 	public void setTeamOf(String teamOf) {
 		this.teamOf = teamOf;
-	}
-	public String getRateList() {
-		return rateList;
-	}
-	public void setRateList(String rateList) {
-		this.rateList = rateList;
-	}
-	public MultipartFile getRateListImage() {
-		return rateListImage;
-	}
-	public void setRateListImage(MultipartFile rateListImage) {
-		this.rateListImage = rateListImage;
-	}
-	public String getProviderRange() {
-		return providerRange;
-	}
-	public void setProviderRange(String providerRange) {
-		this.providerRange = providerRange;
-	}
-	public String getVisitCharge() {
-		return visitCharge;
-	}
-	public void setVisitCharge(String visitCharge) {
-		this.visitCharge = visitCharge;
 	}
 	public String getGender() {
 		return gender;

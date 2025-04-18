@@ -1,10 +1,9 @@
 package com.KAMKEAPP.controller;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -12,12 +11,14 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
-import com.KAMKEAPP.DTOs.ApiResponse;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import com.KAMKEAPP.DTOs.ApiResponse;
 import com.KAMKEAPP.DTOs.ServiceProviderDetailsDTO;
 import com.KAMKEAPP.model.Service;
@@ -33,6 +34,9 @@ import com.KAMKEAPP.service.ServiceProviderService;
 @RequestMapping("/api/customer")
 @PreAuthorize("hasAuthority('CUSTOMER')")
 public class CustomerController {
+
+	@Value("${upload.directory}")
+	private String uploadDirectory;
 
 	@Autowired
 	private CustomerService customerService;
@@ -57,56 +61,90 @@ public class CustomerController {
 		return ResponseEntity.ok(serviceProviderService.getServiceProvidersByFlag(true));
 	}
 
-	 // ✅ Save Service by Provider Username
-    @PostMapping("/saveServiceByProviderUsername")
-    public ResponseEntity<ApiResponse> saveService(@RequestBody Service service, @RequestParam("username") String username) {
+	
+	@PostMapping("/saveService")
+	public ResponseEntity<ApiResponse> saveService(
+	        @RequestParam("providerFor") String providerFor,
+	        @RequestParam("experiance") String experiance,
+	        @RequestParam("qualification") String qualification,
+	        @RequestParam("spRegMembership") String spRegMembership,
+	        @RequestParam("providerRange") String providerRange,
+	        @RequestParam("visitCharge") String visitCharge,
+	        @RequestParam("skills") List<String> skills,
+	        @RequestParam("expertise") List<String> expertise,
+	        @RequestParam(value = "rateList", required = false) MultipartFile rateListImage,
+	        @RequestParam("serviceProviderId") Long serviceProviderId) {
 
-        Optional<ServiceProvider> optionalProvider = serviceProviderRepository.findByUsername(username);
+	    try {
+	        // Check if service already exists for this provider
+	        Optional<Service> existingService = serviceRepository.findByServiceProviderIdAndProviderFor(serviceProviderId, providerFor);
+	        if (existingService.isPresent()) {
+	            return ResponseEntity
+	                .status(HttpStatus.BAD_REQUEST)
+	                .body(new ApiResponse("error", "Service already exists for this provider.", null));
+	        }
 
-        if (optionalProvider.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ApiResponse("error", "Service Provider not found with username: " + username, null));
-        }
+	        // Continue saving logic
+	        Service service = new Service();
+	        service.setProviderFor(providerFor);
+	        service.setExperiance(experiance);
+	        service.setQualification(qualification);
+	        service.setSpRegMembership(spRegMembership);
+	        service.setProviderRange(providerRange);
+	        service.setVisitCharge(visitCharge);
+	        service.setSkills(skills);
+	        service.setExpertise(expertise);
 
-        ServiceProvider provider = optionalProvider.get();
+	        // Handle file saving
+	        if (rateListImage != null && !rateListImage.isEmpty()) {
+	            String uploadDir = uploadDirectory;
+	            String fileName = System.currentTimeMillis() + "_" + rateListImage.getOriginalFilename();
+	            Path filePath = Paths.get(uploadDir + fileName);
+	            Files.createDirectories(filePath.getParent());
+	            Files.write(filePath, rateListImage.getBytes());
 
-        Optional<Service> existingService = serviceRepository.findByServiceProvider(provider);
+	            service.setRateList(fileName);
+	        }
 
-        if (existingService.isPresent()) {
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(new ApiResponse("error", "A service is already registered for this provider.", null));
-        }
+	        ServiceProvider sp = serviceProviderRepository.findById(serviceProviderId)
+	                .orElseThrow(() -> new RuntimeException("Service Provider not found"));
+	        service.setServiceProvider(sp);
 
-        service.setServiceProvider(provider);
-        Service saved = serviceRepository.save(service);
+	        serviceRepository.save(service);
 
-        return ResponseEntity.ok(new ApiResponse("success", "Service saved successfully", saved));
-    }
+	        return ResponseEntity.ok(new ApiResponse("success", "Service saved successfully", service));
+	    } catch (Exception e) {
+	        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+	                .body(new ApiResponse("error", "Failed to save service: " + e.getMessage(), null));
+	    }
+	}
 
-    // ❌ Delete Service by ID
-    @DeleteMapping("/deleteServiceById/{id}")
-    public ResponseEntity<ApiResponse> deleteService(@PathVariable Long id) {
-        Optional<Service> optionalService = serviceRepository.findById(id);
-        if (!optionalService.isPresent()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ApiResponse("error", "Service not found with ID: " + id, null));
-        }
 
-        serviceRepository.deleteById(id);
-        return ResponseEntity.ok(new ApiResponse("success", "Service deleted successfully.", null));
-    }
 
-    @GetMapping("/getServiceProvidersByProviderFor")
-    public ResponseEntity<ApiResponse> getServiceProviders(@RequestParam String providerFor) {
-        try {
-            List<ServiceProviderDetailsDTO> dtos = customerService.getServiceProvidersByProviderFor(providerFor);
-            return ResponseEntity.ok(new ApiResponse("success", "Data fetched successfully", dtos));
-        } catch (Exception e) {
-            e.printStackTrace();
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new ApiResponse("error", "An error occurred while fetching data", null));
-        }
-    }
 
+	// ❌ Delete Service by ID
+	@DeleteMapping("/deleteServiceById/{id}")
+	public ResponseEntity<ApiResponse> deleteService(@PathVariable Long id) {
+		Optional<Service> optionalService = serviceRepository.findById(id);
+		if (!optionalService.isPresent()) {
+			return ResponseEntity.status(HttpStatus.NOT_FOUND)
+					.body(new ApiResponse("error", "Service not found with ID: " + id, null));
+		}
+
+		serviceRepository.deleteById(id);
+		return ResponseEntity.ok(new ApiResponse("success", "Service deleted successfully.", null));
+	}
+
+	@GetMapping("/getServiceProvidersByProviderFor")
+	public ResponseEntity<ApiResponse> getServiceProviders(@RequestParam String providerFor) {
+		try {
+			List<ServiceProviderDetailsDTO> dtos = customerService.getServiceProvidersByProviderFor(providerFor);
+			return ResponseEntity.ok(new ApiResponse("success", "Data fetched successfully", dtos));
+		} catch (Exception e) {
+			e.printStackTrace();
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "An error occurred while fetching data", null));
+		}
+	}
 
 }

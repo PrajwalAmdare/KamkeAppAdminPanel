@@ -533,6 +533,16 @@ public class UserService implements UserDetailsService {
 	public List<Expertise> findByServiceId(Long serviceId) {
         return expertiseRepository.findByServiceId(serviceId);
     }
+	
+	public boolean verifyOtp(String mobileNo, String otp) {
+        // In real-world, check OTP from DB or cache
+        return "123456".equals(otp); // temporary dummy OTP
+    }
+
+	public Optional<User> findByMobileNo(String mobileNo) {
+		// TODO Auto-generated method stub
+		return userRepository.findByMobileNo(mobileNo);
+	}
 }
     
 	

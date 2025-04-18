@@ -45,15 +45,6 @@ public class ServiceProvider {
     private String teamOf;  
     
     @Column(nullable = true)
-    private String rateList;
-    
-    @Column(nullable = true)
-    private String providerRange;
-    
-    @Column(nullable = true)
-    private String visitCharge;
-    
-    @Column(nullable = true)
     private String gender;
     
     @Column(nullable = true)
@@ -140,30 +131,6 @@ public class ServiceProvider {
 
 	public void setTeamOf(String teamOf) {
 		this.teamOf = teamOf;
-	}
-
-	public String getRateList() {
-		return rateList;
-	}
-
-	public void setRateList(String rateList) {
-		this.rateList = rateList;
-	}
-
-	public String getProviderRange() {
-		return providerRange;
-	}
-
-	public void setProviderRange(String providerRange) {
-		this.providerRange = providerRange;
-	}
-
-	public String getVisitCharge() {
-		return visitCharge;
-	}
-
-	public void setVisitCharge(String visitCharge) {
-		this.visitCharge = visitCharge;
 	}
 
 	public String getGender() {

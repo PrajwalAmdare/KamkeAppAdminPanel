@@ -22,6 +22,7 @@ public class ServiceProviderDetailsDTO {
     private String experiance;
     private String qualification;
     private String spRegMembership;
+
     private List<String> skills;
     private List<String> expertise;
     
@@ -147,6 +148,5 @@ public class ServiceProviderDetailsDTO {
 		this.expertise = expertise;
 	}
 
-   
 }
 

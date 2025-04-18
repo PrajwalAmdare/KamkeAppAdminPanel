@@ -1,6 +1,10 @@
 package com.KAMKEAPP.DTOs;
 
+import com.KAMKEAPP.model.Customer;
+import com.KAMKEAPP.model.Manufacturer;
 import com.KAMKEAPP.model.Role;
+import com.KAMKEAPP.model.Seller;
+import com.KAMKEAPP.model.ServiceProvider;
 
 public class UserResponse {
     private Long id;
@@ -9,12 +13,34 @@ public class UserResponse {
     private Role role;
     private String token;
 
+    private Customer customer;
+    private ServiceProvider serviceProvider;
+    private Seller seller;
+    private Manufacturer manufacturer;
+
     public UserResponse(Long id, String username, String mobileNo, Role role, String token) {
         this.id = id;
         this.username = username;
         this.mobileNo = mobileNo;
         this.role = role;
         this.token = token;
+    }
+
+    // Setters for role-specific objects
+    public void setCustomer(Customer customer) {
+        this.customer = customer;
+    }
+
+    public void setServiceProvider(ServiceProvider serviceProvider) {
+        this.serviceProvider = serviceProvider;
+    }
+
+    public void setSeller(Seller seller) {
+        this.seller = seller;
+    }
+
+    public void setManufacturer(Manufacturer manufacturer) {
+        this.manufacturer = manufacturer;
     }
 
 	public Long getId() {
@@ -57,9 +83,21 @@ public class UserResponse {
 		this.token = token;
 	}
 
-    // Getters and Setters
-    
-    
-    
-}
+	public Customer getCustomer() {
+		return customer;
+	}
 
+	public ServiceProvider getServiceProvider() {
+		return serviceProvider;
+	}
+
+	public Seller getSeller() {
+		return seller;
+	}
+
+	public Manufacturer getManufacturer() {
+		return manufacturer;
+	}
+
+   
+}

@@ -1,11 +1,5 @@
 package com.KAMKEAPP.controller;
 
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,18 +7,13 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
-import org.yaml.snakeyaml.util.EnumUtils;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
 
 import com.KAMKEAPP.DTOs.ApiResponse;
 import com.KAMKEAPP.DTOs.AuthRequest;
-import com.KAMKEAPP.DTOs.AuthResponse;
 import com.KAMKEAPP.DTOs.RegistrationRequest;
 import com.KAMKEAPP.DTOs.UserResponse;
 import com.KAMKEAPP.model.Manufacturer;
-import com.KAMKEAPP.model.Role;
 import com.KAMKEAPP.model.Customer;
 import com.KAMKEAPP.model.Seller;
 import com.KAMKEAPP.model.ServiceProvider;
@@ -69,101 +58,95 @@ public class AuthController {
 	private ServiceProviderService serviceProviderService;
 
 	@PostMapping("/registerOrUpdate")
-	public ResponseEntity<ApiResponse> registerOrUpdateUser(@RequestPart("request") RegistrationRequest request,
-	        @RequestPart(value = "rateListImage", required = false) MultipartFile rateListImage) {
+	public ResponseEntity<ApiResponse> registerOrUpdateUser(@RequestBody RegistrationRequest request) {
 	    try {
 	        User user;
 
-	        // 1️⃣ Update user if ID is present
 	        if (request.getId() > 0) {
 	            Optional<User> existingUser = userDetailsService.findById(request.getId());
-
 	            if (existingUser.isPresent()) {
 	                user = existingUser.get();
+
+	                // Check if username + role is already taken by another user
+	                Optional<User> userWithSameUsernameAndRole = userDetailsService.findByUsernameAndRole(request.getUsername(), request.getRole());
+	                if (userWithSameUsernameAndRole.isPresent() && !userWithSameUsernameAndRole.get().getId().equals(request.getId())) {
+	                    return ResponseEntity.status(HttpStatus.CONFLICT)
+	                            .body(new ApiResponse("error", "Username already taken. Try a different username.", null));
+	                }
+
+	                // Check if mobile number is already taken by another user
+	                Optional<User> userWithSameMobile = userDetailsService.findByMobileNo(request.getMobileNo());
+	                if (userWithSameMobile.isPresent() && !userWithSameMobile.get().getId().equals(request.getId())) {
+	                    return ResponseEntity.status(HttpStatus.CONFLICT)
+	                            .body(new ApiResponse("error", "Mobile number already registered with another user.", null));
+	                }
+
+	                // Update fields
+	                user.setUsername(request.getUsername());
+	                user.setMobileNo(request.getMobileNo());
+	                user.setRole(request.getRole());
+
 	                if (request.getPassword() != null && !request.getPassword().isEmpty()) {
 	                    user.setPassword(passwordEncoder.encode(request.getPassword()));
 	                }
 
-	                // ✅ Upload rate list image if provided
-	                if (rateListImage != null && !rateListImage.isEmpty()) {
-	                    String uploadDirectory = "uploads/ratelists/";
-	                    File directory = new File(uploadDirectory);
-	                    if (!directory.exists()) {
-	                        directory.mkdirs();
-	                    }
-
-	                    String originalFilename = rateListImage.getOriginalFilename();
-	                    Path filePath = Paths.get(uploadDirectory, originalFilename);
-
-	                    int counter = 1;
-	                    while (Files.exists(filePath)) {
-	                        originalFilename = addCounterToFilename(originalFilename, counter++);
-	                        filePath = Paths.get(uploadDirectory, originalFilename);
-	                    }
-
-	                    Files.copy(rateListImage.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
-	                    request.setRateList("/" + uploadDirectory + originalFilename);
-	                }
-
-	                user.setUsername(request.getUsername());
-	                user.setMobileNo(request.getMobileNo());
-	                user.setRole(request.getRole());
 	                userDetailsService.save(user);
-
-	                // ✅ Update role-specific data
 	                updateRoleSpecificTable(request);
 
-	                String token = jwtUtil.generateToken(user.getUsername());
-	                UserResponse userResponse = new UserResponse(user.getId(), user.getUsername(), user.getMobileNo(),
-	                        user.getRole(), token);
-
-	                return ResponseEntity.ok(new ApiResponse("success", "User updated successfully!", userResponse));
+	            } else {
+	                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+	                        .body(new ApiResponse("error", "User not found for the provided ID.", null));
 	            }
+	        } else {
+	            // New registration
+                Optional<User> userWithSameUsernameAndRole = userDetailsService.findByUsernameAndRole(request.getUsername(), request.getRole());
+                if (userWithSameUsernameAndRole.isPresent() && !userWithSameUsernameAndRole.get().getId().equals(request.getId())) {
+                    return ResponseEntity.status(HttpStatus.CONFLICT)
+                            .body(new ApiResponse("error", "Username already taken.", null));
+                }
+
+                // Check if mobile number is already taken by another user
+                Optional<User> userWithSameMobile = userDetailsService.findByMobileNo(request.getMobileNo());
+                if (userWithSameMobile.isPresent() && !userWithSameMobile.get().getId().equals(request.getId())) {
+                    return ResponseEntity.status(HttpStatus.CONFLICT)
+                            .body(new ApiResponse("error", "Mobile number already registered with user.", null));
+                }
+	            user = new User();
+	            user.setUsername(request.getUsername());
+	            user.setPassword(passwordEncoder.encode(request.getPassword()));
+	            user.setMobileNo(request.getMobileNo());
+	            user.setRole(request.getRole());
+
+	            userDetailsService.save(user);
+	            updateRoleSpecificTable(request);
 	        }
 
-	        // 2️⃣ Check for duplicate username + role
-	        if (userDetailsService.findByUsernameAndRole(request.getUsername(), request.getRole()).isPresent()) {
-	            return ResponseEntity.status(HttpStatus.CONFLICT)
-	                    .body(new ApiResponse("error", "Username already taken. Try a different username.", null));
-	        }
-
-	        // 3️⃣ Register new user
-	        user = new User();
-	        user.setUsername(request.getUsername());
-	        user.setPassword(passwordEncoder.encode(request.getPassword()));
-	        user.setMobileNo(request.getMobileNo());
-	        user.setRole(request.getRole());
-	        userDetailsService.save(user);
-
-	        // ✅ Upload rate list image if provided
-	        if (rateListImage != null && !rateListImage.isEmpty()) {
-	            String uploadDirectory = "uploads/ratelists/";
-	            File directory = new File(uploadDirectory);
-	            if (!directory.exists()) {
-	                directory.mkdirs();
-	            }
-
-	            String originalFilename = rateListImage.getOriginalFilename();
-	            Path filePath = Paths.get(uploadDirectory, originalFilename);
-
-	            int counter = 1;
-	            while (Files.exists(filePath)) {
-	                originalFilename = addCounterToFilename(originalFilename, counter++);
-	                filePath = Paths.get(uploadDirectory, originalFilename);
-	            }
-
-	            Files.copy(rateListImage.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
-	            request.setRateList("/" + uploadDirectory + originalFilename);
-	        }
-
-	        // ✅ Save role-specific data
-	        updateRoleSpecificTable(request);
-
+	        // Generate token
 	        String token = jwtUtil.generateToken(user.getUsername());
-	        UserResponse userResponse = new UserResponse(user.getId(), user.getUsername(), user.getMobileNo(),
-	                user.getRole(), token);
 
-	        return ResponseEntity.ok(new ApiResponse("success", "User registered successfully!", userResponse));
+	        // Prepare response
+	        UserResponse userResponse = new UserResponse(
+	                user.getId(), user.getUsername(), user.getMobileNo(), user.getRole(), token
+	        );
+
+	        switch (user.getRole()) {
+	            case CUSTOMER:
+	                customerService.findByUsername(user.getUsername()).ifPresent(userResponse::setCustomer);
+	                break;
+	            case SERVICE_PROVIDER:
+	                serviceProviderService.findByUsername(user.getUsername()).ifPresent(userResponse::setServiceProvider);
+	                break;
+	            case SELLER:
+	                sellerService.findByUsername(user.getUsername()).ifPresent(userResponse::setSeller);
+	                break;
+	            case MANUFACTURER:
+	                manufacturerService.findByUsername(user.getUsername()).ifPresent(userResponse::setManufacturer);
+	                break;
+	            default:
+	                break;
+	        }
+
+	        return ResponseEntity.ok(new ApiResponse("success", "User registered/updated successfully!", userResponse));
 
 	    } catch (Exception e) {
 	        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -176,21 +159,18 @@ public class AuthController {
 		case CUSTOMER:
 			Optional<Customer> existingCustomer = customerService.findByUsername(request.getUsername());
 			Customer customer = existingCustomer.orElse(new Customer());
-
 			customer.setUsername(request.getUsername());
 			customer.setName(request.getName());
 			customer.setMobileNo(request.getMobileNo());
 			customer.setAddress(request.getAddress());
 			customer.setEmail(request.getEmail());
 			customer.setFlag(true);
-
 			customerService.save(customer);
 			break;
 
 		case SERVICE_PROVIDER:
 			Optional<ServiceProvider> existingProvider = serviceProviderService.findByUsername(request.getUsername());
 			ServiceProvider serviceProvider = existingProvider.orElse(new ServiceProvider());
-
 			serviceProvider.setUsername(request.getUsername());
 			serviceProvider.setName(request.getName());
 			serviceProvider.setMobileNo(request.getMobileNo());
@@ -198,12 +178,10 @@ public class AuthController {
 			serviceProvider.setEmail(request.getEmail());
 			serviceProvider.setFlag(false);
 
+			// Add service provider specific fields
 			serviceProvider.setTypeOfProfession(request.getTypeOfProfession());
 			serviceProvider.setModeOfService(request.getModeOfService());
 			serviceProvider.setTeamOf(request.getTeamOf());
-			serviceProvider.setRateList(request.getRateList());
-			serviceProvider.setProviderRange(request.getProviderRange());
-			serviceProvider.setVisitCharge(request.getVisitCharge());
 			serviceProvider.setGender(request.getGender());
 			serviceProvider.setProviderName(request.getProviderName());
 			serviceProvider.setAvailibility(request.getAvailibility());
@@ -214,7 +192,6 @@ public class AuthController {
 		case SELLER:
 			Optional<Seller> existingSeller = sellerService.findByUsername(request.getUsername());
 			Seller seller = existingSeller.orElse(new Seller());
-
 			seller.setUsername(request.getUsername());
 			seller.setName(request.getName());
 			seller.setMobileNo(request.getMobileNo());
@@ -233,7 +210,6 @@ public class AuthController {
 		case MANUFACTURER:
 			Optional<Manufacturer> existingManufacturer = manufacturerService.findByUsername(request.getUsername());
 			Manufacturer manufacturer = existingManufacturer.orElse(new Manufacturer());
-
 			manufacturer.setUsername(request.getUsername());
 			manufacturer.setName(request.getName());
 			manufacturer.setMobileNo(request.getMobileNo());
@@ -245,57 +221,66 @@ public class AuthController {
 			break;
 
 		case ADMIN:
+			// For admin, no role-specific table updates are needed.
 			break;
 
 		default:
 			throw new IllegalArgumentException("Invalid role: " + request.getRole());
 		}
 	}
-	
-	private String addCounterToFilename(String filename, int counter) {
-	    int dotIndex = filename.lastIndexOf(".");
-	    if (dotIndex == -1) {
-	        return filename + "_" + counter;
-	    }
-	    String name = filename.substring(0, dotIndex);
-	    String extension = filename.substring(dotIndex);
-	    return name + "_" + counter + extension;
-	}
-
 
 	@PostMapping("/login")
 	public ResponseEntity<?> login(@RequestBody AuthRequest authRequest) {
-		try {
-			// Fetch user by username and role
-			Optional<User> optionalUser = userRepository.findByUsernameAndRole(authRequest.getUsername(),
-					authRequest.getRole());
+	    try {
+	        User user;
 
-			if (!optionalUser.isPresent()) {
-				return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-						.body(new ApiResponse("error", "Invalid username or role", null));
-			}
+	        if (authRequest.getUsername() != null && authRequest.getPassword() != null) {
+	            Optional<User> optionalUser = userRepository.findByUsernameAndRole(authRequest.getUsername(), authRequest.getRole());
+	            if (!optionalUser.isPresent() || !passwordEncoder.matches(authRequest.getPassword(), optionalUser.get().getPassword())) {
+	                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+	                        .body(new ApiResponse("error", "Invalid username or password", null));
+	            }
+	            user = optionalUser.get();
+	        } else if (authRequest.getMobileNo() != null && authRequest.getOtp() != null) {
+	            Optional<User> optionalUser = userRepository.findByMobileNoAndRole(authRequest.getMobileNo(), authRequest.getRole());
+	            if (!optionalUser.isPresent() || !userDetailsService.verifyOtp(authRequest.getMobileNo(), authRequest.getOtp())) {
+	                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+	                        .body(new ApiResponse("error", "Invalid mobile number or OTP", null));
+	            }
+	            user = optionalUser.get();
+	        } else {
+	            return ResponseEntity.badRequest()
+	                    .body(new ApiResponse("error", "Provide either (username+password) or (mobileNo+otp)", null));
+	        }
 
-			User user = optionalUser.get();
+	        String token = jwtUtil.generateToken(user.getUsername());
 
-			// Authenticate password
-			if (!passwordEncoder.matches(authRequest.getPassword(), user.getPassword())) {
-				return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-						.body(new ApiResponse("error", "Invalid password", null));
-			}
+	        UserResponse userResponse = new UserResponse(
+	                user.getId(), user.getUsername(), user.getMobileNo(), user.getRole(), token
+	        );
 
-			// Generate JWT token
-			String token = jwtUtil.generateToken(user.getUsername());
+	        switch (user.getRole()) {
+	            case CUSTOMER:
+	                customerService.findByUsername(user.getUsername()).ifPresent(userResponse::setCustomer);
+	                break;
+	            case SERVICE_PROVIDER:
+	                serviceProviderService.findByUsername(user.getUsername()).ifPresent(userResponse::setServiceProvider);
+	                break;
+	            case SELLER:
+	                sellerService.findByUsername(user.getUsername()).ifPresent(userResponse::setSeller);
+	                break;
+	            case MANUFACTURER:
+	                manufacturerService.findByUsername(user.getUsername()).ifPresent(userResponse::setManufacturer);
+	                break;
+	            default:
+	                break;
+	        }
 
-			// Return only the matching user record along with the token
-			UserResponse userResponse = new UserResponse(user.getId(), user.getUsername(), user.getMobileNo(),
-					user.getRole(), token);
-
-			return ResponseEntity.ok(new ApiResponse("Success", "Login successful!", userResponse));
-
-		} catch (Exception e) {
-			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-					.body(new ApiResponse("error", "Something went wrong: " + e.getMessage(), null));
-		}
+	        return ResponseEntity.ok(new ApiResponse("success", "Login successful!", userResponse));
+	    } catch (Exception e) {
+	        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+	                .body(new ApiResponse("error", "Something went wrong: " + e.getMessage(), null));
+	    }
 	}
 
 }
