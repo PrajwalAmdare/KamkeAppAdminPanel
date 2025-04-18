@@ -68,19 +68,19 @@ public class AuthController {
 	                user = existingUser.get();
 
 	                // Check if username + role is already taken by another user
-	                Optional<User> userWithSameUsernameAndRole = userDetailsService.findByUsernameAndRole(request.getUsername(), request.getRole());
-	                if (userWithSameUsernameAndRole.isPresent() && !userWithSameUsernameAndRole.get().getId().equals(request.getId())) {
+	                Optional<User> userWithSameUsername = userDetailsService.findByUsername(request.getUsername());
+	                if (userWithSameUsername.isPresent() && !userWithSameUsername.get().getId().equals(request.getId())) {
 	                    return ResponseEntity.status(HttpStatus.CONFLICT)
-	                            .body(new ApiResponse("error", "Username already taken. Try a different username.", null));
+	                            .body(new ApiResponse("error", "Username already exist.Try diffrent combination", null));
 	                }
 
 	                // Check if mobile number is already taken by another user
-	                Optional<User> userWithSameMobile = userDetailsService.findByMobileNo(request.getMobileNo());
-	                if (userWithSameMobile.isPresent() && !userWithSameMobile.get().getId().equals(request.getId())) {
+	                Optional<User> userWithSameMobileAndRole = userDetailsService.findByMobileNoAndRole(request.getMobileNo(),request.getRole());
+	                if (userWithSameMobileAndRole.isPresent() && !userWithSameMobileAndRole.get().getId().equals(request.getId())) {
 	                    return ResponseEntity.status(HttpStatus.CONFLICT)
-	                            .body(new ApiResponse("error", "Mobile number already registered with another user.", null));
+	                            .body(new ApiResponse("error", "Mobile number already registered with user.", null));
 	                }
-
+	                
 	                // Update fields
 	                user.setUsername(request.getUsername());
 	                user.setMobileNo(request.getMobileNo());
@@ -99,17 +99,17 @@ public class AuthController {
 	            }
 	        } else {
 	            // New registration
-                Optional<User> userWithSameUsernameAndRole = userDetailsService.findByUsernameAndRole(request.getUsername(), request.getRole());
-                if (userWithSameUsernameAndRole.isPresent() && !userWithSameUsernameAndRole.get().getId().equals(request.getId())) {
+                Optional<User> userWithSameUsername = userDetailsService.findByUsername(request.getUsername());
+                if (userWithSameUsername.isPresent() && !userWithSameUsername.get().getId().equals(request.getId())) {
                     return ResponseEntity.status(HttpStatus.CONFLICT)
-                            .body(new ApiResponse("error", "Username already taken.", null));
+                            .body(new ApiResponse("error", "Username already exist.Try diffrent combination", null));
                 }
 
                 // Check if mobile number is already taken by another user
-                Optional<User> userWithSameMobile = userDetailsService.findByMobileNo(request.getMobileNo());
-                if (userWithSameMobile.isPresent() && !userWithSameMobile.get().getId().equals(request.getId())) {
+                Optional<User> userWithSameMobileAndRole = userDetailsService.findByMobileNoAndRole(request.getMobileNo(),request.getRole());
+                if (userWithSameMobileAndRole.isPresent() && !userWithSameMobileAndRole.get().getId().equals(request.getId())) {
                     return ResponseEntity.status(HttpStatus.CONFLICT)
-                            .body(new ApiResponse("error", "Mobile number already registered with user.", null));
+                            .body(new ApiResponse("error", "Mobile number already registered.", null));
                 }
 	            user = new User();
 	            user.setUsername(request.getUsername());
