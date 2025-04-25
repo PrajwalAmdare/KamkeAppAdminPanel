@@ -1,8 +1,11 @@
 package com.KAMKEAPP.controller;
 
+import java.util.List;
+
 import javax.servlet.http.HttpServletResponse;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,6 +16,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.KAMKEAPP.DTOs.ApiResponse;
+import com.KAMKEAPP.model.ProductInfoTemplate;
+import com.KAMKEAPP.repo.ProductInfoTemplateRepository;
 import com.KAMKEAPP.service.CustomerService;
 import com.KAMKEAPP.service.ManufacturerService;
 import com.KAMKEAPP.service.SellerService;
@@ -38,7 +44,11 @@ public class ManufacturerController {
 
 	@Autowired
 	private UserService userService;
-    
+	
+	@Autowired
+	private ProductInfoTemplateRepository productInfoTemplateRepository;
+	
+	
     @PostMapping("/uploadProductInfoTemplate")
 	public ResponseEntity<String> uploadFile(@RequestParam("file") MultipartFile file,
 			@RequestParam("username") String username) {
@@ -49,6 +59,32 @@ public class ManufacturerController {
 			return ResponseEntity.status(500).body("Error: " + e.getMessage());
 		}
 	}
+    
+    @GetMapping("/getAllProductInfo")
+    public ResponseEntity<ApiResponse> getAllProductInfoTemplates() {
+        try {
+            List<ProductInfoTemplate> products = productInfoTemplateRepository.findAll();
+
+            if (products.isEmpty()) {
+                return new ResponseEntity<>(
+                    new ApiResponse("error", "No product templates found", null),
+                    HttpStatus.NOT_FOUND
+                );
+            }
+
+            return new ResponseEntity<>(
+                new ApiResponse("success", "Product templates fetched successfully", products),
+                HttpStatus.OK
+            );
+
+        } catch (Exception e) {
+            return new ResponseEntity<>(
+                new ApiResponse("error", "An error occurred while fetching product templates", e.getMessage()),
+                HttpStatus.INTERNAL_SERVER_ERROR
+            );
+        }
+    }
+    
 
 	@GetMapping("/downloadProductInfoTemplateByUsername/{username}")
 	public void downloadFile(@PathVariable String username, HttpServletResponse response) throws Exception {

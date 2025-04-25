@@ -232,21 +232,23 @@ public class UserService implements UserDetailsService {
 				continue; // Skip header rows
 
 			ProductInfoTemplate product = new ProductInfoTemplate();
-			product.setUsername(username);// Track brand owner
+			product.setUsername(username); // Track brand owner
 			product.setBrandName(getCellValue(row.getCell(1)));
-			product.setProductName(getCellValue(row.getCell(2)));
-			product.setModelNumber(getCellValue(row.getCell(3)));
-			product.setProductUOM(getCellValue(row.getCell(4)));
-			product.setServiceCategory(getCellValue(row.getCell(5)));
-			product.setCategory(getCellValue(row.getCell(6)));
-			product.setSubCategory(getCellValue(row.getCell(7)));
-			product.setProductType(getCellValue(row.getCell(8)));
-			product.setProductUse(getCellValue(row.getCell(9)));
-			product.setProductDescription(getCellValue(row.getCell(10)));
-			product.setFeatures(getCellValue(row.getCell(11)));
-			product.setSpecifications(getCellValue(row.getCell(12)));
-			product.setWarranty(getCellValue(row.getCell(13)));
-			product.setImageUrl(getCellValue(row.getCell(14)));
+			product.setAboutBrand(getCellValue(row.getCell(2)));
+			product.setBrandLogoUrl(getCellValue(row.getCell(3)));
+			product.setProductName(getCellValue(row.getCell(4)));
+			product.setModelNumber(getCellValue(row.getCell(5)));
+			product.setProductUOM(getCellValue(row.getCell(6)));
+			product.setServiceCategory(getCellValue(row.getCell(7)));
+			product.setCategory(getCellValue(row.getCell(8)));
+			product.setSubCategory(getCellValue(row.getCell(9)));
+			product.setProductType(getCellValue(row.getCell(10)));
+			product.setProductUse(getCellValue(row.getCell(11)));
+			product.setProductDescription(getCellValue(row.getCell(12)));
+			product.setFeatures(getCellValue(row.getCell(13)));
+			product.setSpecifications(getCellValue(row.getCell(14)));
+			product.setWarranty(getCellValue(row.getCell(15)));
+			product.setImageUrl(getCellValue(row.getCell(16)));
 
 			productList.add(product);
 		}
@@ -273,58 +275,108 @@ public class UserService implements UserDetailsService {
 	public void generateExcelForBrandOwner(String username, HttpServletResponse response) throws Exception {
 		List<ProductInfoTemplate> products = productInfoTemplateRepository.findByUsername(username);
 
-		Workbook workbook = new XSSFWorkbook();
-		Sheet sheet = workbook.createSheet("Products");
+		try (Workbook workbook = new XSSFWorkbook()) {
+			Sheet sheet = workbook.createSheet("Products");
 
-		// Create Header Rows
-		Row titleRow = sheet.createRow(0);
-		titleRow.createCell(0).setCellValue("KAMKE");
-		sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, 14));
+			// --- Create Styles ---
+			// Title Style: Bold, Calibri, 14pt, Center
+			CellStyle titleStyle = workbook.createCellStyle();
+			Font titleFont = workbook.createFont();
+			titleFont.setFontName("Calibri");
+			titleFont.setFontHeightInPoints((short) 14);
+			titleFont.setBold(true);
+			titleStyle.setFont(titleFont);
+			titleStyle.setAlignment(HorizontalAlignment.CENTER);
+			titleStyle.setVerticalAlignment(VerticalAlignment.CENTER);
 
-		Row subTitleRow = sheet.createRow(1);
-		subTitleRow.createCell(0).setCellValue("Product Information Template");
-		sheet.addMergedRegion(new CellRangeAddress(1, 1, 0, 14));
+			// Subtitle Style: Italic, Calibri, 12pt, Center
+			CellStyle subTitleStyle = workbook.createCellStyle();
+			Font subTitleFont = workbook.createFont();
+			subTitleFont.setFontName("Calibri");
+			subTitleFont.setFontHeightInPoints((short) 12);
+			subTitleFont.setItalic(true);
+			subTitleStyle.setFont(subTitleFont);
+			subTitleStyle.setAlignment(HorizontalAlignment.CENTER);
+			subTitleStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+			
+			// Header Style: Bold, Calibri, 11pt
+			CellStyle headerStyle = workbook.createCellStyle();
+			Font headerFont = workbook.createFont();
+			headerFont.setFontName("Calibri");
+			headerFont.setFontHeightInPoints((short) 11);
+			headerFont.setBold(true);
+			headerStyle.setFont(headerFont);
+			headerStyle.setAlignment(HorizontalAlignment.CENTER);
+			headerStyle.setVerticalAlignment(VerticalAlignment.CENTER);
 
-		Row headerRow = sheet.createRow(2);
-		String[] headers = { "Sr no.", "Brand Name", "Product Name", "Model Number", "Product UOM", "Service Category",
-				"Category", "Subcategory", "Product Type", "Product Use", "Product Description", "Features",
-				"Specifications", "Warranty", "Images" };
+			// --- Create and Style Title Row ---
+			sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, 16));
+			Row titleRow = sheet.createRow(0);
+			Cell titleCell = titleRow.createCell(0);
+			titleCell.setCellValue("KAMKE");
+			titleCell.setCellStyle(titleStyle);
 
-		for (int i = 0; i < headers.length; i++) {
-			headerRow.createCell(i).setCellValue(headers[i]);
+			// --- Create and Style Subtitle Row ---
+			sheet.addMergedRegion(new CellRangeAddress(1, 1, 0, 16));
+			Row subTitleRow = sheet.createRow(1);
+			Cell subTitleCell = subTitleRow.createCell(0);
+			subTitleCell.setCellValue("Product Information Template");
+			subTitleCell.setCellStyle(subTitleStyle);
+
+			// --- Header Row ---
+			Row headerRow = sheet.createRow(2);
+			String[] headers = {
+				"Sr No.", "Brand Name", "About Brand", "Brand Logo URL", "Product Name",
+				"Model Number", "Product UOM", "Service Category", "Category", "Subcategory",
+				"Product Type", "Product Use", "Product Description", "Features",
+				"Specifications", "Warranty", "Product Image URL"
+			};
+			for (int i = 0; i < headers.length; i++) {
+				Cell cell = headerRow.createCell(i);
+				cell.setCellValue(headers[i]);
+				cell.setCellStyle(headerStyle);
+			}
+
+			// Data rows
+			int rowIdx = 3;
+			int serial = 1;
+			for (ProductInfoTemplate product : products) {
+				Row row = sheet.createRow(rowIdx++);
+				int col = 0;
+				row.createCell(col++).setCellValue(serial++);
+				row.createCell(col++).setCellValue(product.getBrandName());
+				row.createCell(col++).setCellValue(product.getAboutBrand());
+				row.createCell(col++).setCellValue(product.getBrandLogoUrl());
+				row.createCell(col++).setCellValue(product.getProductName());
+				row.createCell(col++).setCellValue(product.getModelNumber());
+				row.createCell(col++).setCellValue(product.getProductUOM());
+				row.createCell(col++).setCellValue(product.getServiceCategory());
+				row.createCell(col++).setCellValue(product.getCategory());
+				row.createCell(col++).setCellValue(product.getSubCategory());
+				row.createCell(col++).setCellValue(product.getProductType());
+				row.createCell(col++).setCellValue(product.getProductUse());
+				row.createCell(col++).setCellValue(product.getProductDescription());
+				row.createCell(col++).setCellValue(product.getFeatures());
+				row.createCell(col++).setCellValue(product.getSpecifications());
+				row.createCell(col++).setCellValue(product.getWarranty());
+				row.createCell(col++).setCellValue(product.getImageUrl());
+			}
+
+			// Autosize all columns
+			for (int i = 0; i < headers.length; i++) {
+				sheet.autoSizeColumn(i);
+			}
+
+			// Set response headers
+			response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+			response.setHeader("Content-Disposition", "attachment; filename=BrandOwner_" + username + "_Products.xlsx");
+
+			try (ServletOutputStream out = response.getOutputStream()) {
+				workbook.write(out);
+			}
 		}
-
-		// Populate Data
-		int rowIdx = 3;
-		int serialNumber = 1;
-		for (ProductInfoTemplate product : products) {
-			Row row = sheet.createRow(rowIdx++);
-			row.createCell(0).setCellValue(serialNumber++);
-			row.createCell(1).setCellValue(product.getBrandName());
-			row.createCell(2).setCellValue(product.getProductName());
-			row.createCell(3).setCellValue(product.getModelNumber());
-			row.createCell(4).setCellValue(product.getProductUOM());
-			row.createCell(5).setCellValue(product.getServiceCategory());
-			row.createCell(6).setCellValue(product.getCategory());
-			row.createCell(7).setCellValue(product.getSubCategory());
-			row.createCell(8).setCellValue(product.getProductType());
-			row.createCell(9).setCellValue(product.getProductUse());
-			row.createCell(10).setCellValue(product.getProductDescription());
-			row.createCell(11).setCellValue(product.getFeatures());
-			row.createCell(12).setCellValue(product.getSpecifications());
-			row.createCell(13).setCellValue(product.getWarranty());
-			row.createCell(14).setCellValue(product.getImageUrl());
-		}
-
-		// Set response headers
-		response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-		response.setHeader("Content-Disposition", "attachment; filename=BrandOwner_" + username + "_Products.xlsx");
-
-		ServletOutputStream outputStream = response.getOutputStream();
-		workbook.write(outputStream);
-		workbook.close();
-		outputStream.close();
 	}
+
 
 	public String saveBannerImage(MultipartFile file, String uploadDirectory) throws IOException {
 		// Ensure upload directory exists

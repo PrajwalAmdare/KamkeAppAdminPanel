@@ -16,9 +16,10 @@ public class ProductInfoTemplate {
     private Long id;
 
     @Column(nullable = false)
-    private String username; // Unique ID to track products added by each Brand Owner
+    private String username; 
 
     private String brandName;
+    private String aboutBrand;
     private String productName;
     private String modelNumber;
     private String productUOM;
@@ -40,6 +41,8 @@ public class ProductInfoTemplate {
     private String warranty;
     
     private String imageUrl;
+    
+    private String BrandLogoUrl;
     
     
 
@@ -171,6 +174,22 @@ public class ProductInfoTemplate {
 	public void setWarranty(String warranty) {
 		this.warranty = warranty;
 	}
-    
+
+	public String getAboutBrand() {
+		return aboutBrand;
+	}
+
+	public void setAboutBrand(String aboutBrand) {
+		this.aboutBrand = aboutBrand;
+	}
+
+	public String getBrandLogoUrl() {
+		return BrandLogoUrl;
+	}
+
+	public void setBrandLogoUrl(String brandLogoUrl) {
+		BrandLogoUrl = brandLogoUrl;
+	}
+	   
     
 }

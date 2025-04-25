@@ -1,17 +1,23 @@
 package com.KAMKEAPP.model;
 
-import javax.persistence.*;
+import java.util.List;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.OneToMany;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity
 public class Seller {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(nullable = true)
     private String username;
-    
+
     @Column(nullable = true)
     private String name;
 
@@ -20,117 +26,124 @@ public class Seller {
 
     @Column(nullable = true)
     private String email;
-    
+
     @Column(nullable = true)
     private String address;
-    
+
     @Column(nullable = true)
     private boolean flag;
-    
-    //
-    
+
     @Column(nullable = true)
     private String sellerType;
 
-	@Column(nullable = true)
+    @Column(nullable = true)
     private String shopOpenTime;
 
     @Column(nullable = true)
-    private String shopCloseTime; 
-    
+    private String shopCloseTime;
+
     @Column(nullable = true)
-    private String shopName; 
+    private String shopName;
 
-   
+    @OneToMany(mappedBy = "seller")
+    @JsonIgnore  // Prevent infinite recursion during serialization
+    private List<SellerProduct> products;
 
-	public Long getId() {
-		return id;
-	}
+    // Getters and setters...
 
-	public void setId(Long id) {
-		this.id = id;
-	}
+    public List<SellerProduct> getProducts() {
+        return products;
+    }
 
-	public String getUsername() {
-		return username;
-	}
+    public void setProducts(List<SellerProduct> products) {
+        this.products = products;
+    }
 
-	public void setUsername(String username) {
-		this.username = username;
-	}
+    public Long getId() {
+        return this.id;
+    }
 
-	public String getMobileNo() {
-		return mobileNo;
-	}
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-	public void setMobileNo(String mobileNo) {
-		this.mobileNo = mobileNo;
-	}
+    public String getUsername() {
+        return this.username;
+    }
 
-	public String getEmail() {
-		return email;
-	}
+    public void setUsername(String username) {
+        this.username = username;
+    }
 
-	public void setEmail(String email) {
-		this.email = email;
-	}
+    public String getMobileNo() {
+        return this.mobileNo;
+    }
 
-	public String getAddress() {
-		return address;
-	}
+    public void setMobileNo(String mobileNo) {
+        this.mobileNo = mobileNo;
+    }
 
-	public void setAddress(String address) {
-		this.address = address;
-	}
+    public String getEmail() {
+        return this.email;
+    }
 
-	public String getName() {
-		return name;
-	}
+    public void setEmail(String email) {
+        this.email = email;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public String getAddress() {
+        return this.address;
+    }
 
-	public String getSellerType() {
-		return sellerType;
-	}
+    public void setAddress(String address) {
+        this.address = address;
+    }
 
-	public void setSellerType(String sellerType) {
-		this.sellerType = sellerType;
-	}
+    public String getName() {
+        return this.name;
+    }
 
-	public String getShopOpenTime() {
-		return shopOpenTime;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public void setShopOpenTime(String shopOpenTime) {
-		this.shopOpenTime = shopOpenTime;
-	}
+    public String getSellerType() {
+        return this.sellerType;
+    }
 
-	public String getShopCloseTime() {
-		return shopCloseTime;
-	}
+    public void setSellerType(String sellerType) {
+        this.sellerType = sellerType;
+    }
 
-	public void setShopCloseTime(String shopCloseTime) {
-		this.shopCloseTime = shopCloseTime;
-	}
+    public String getShopOpenTime() {
+        return this.shopOpenTime;
+    }
 
-	public String getShopName() {
-		return shopName;
-	}
+    public void setShopOpenTime(String shopOpenTime) {
+        this.shopOpenTime = shopOpenTime;
+    }
 
-	public void setShopName(String shopName) {
-		this.shopName = shopName;
-	}
+    public String getShopCloseTime() {
+        return this.shopCloseTime;
+    }
 
-	public boolean isFlag() {
-		return flag;
-	}
+    public void setShopCloseTime(String shopCloseTime) {
+        this.shopCloseTime = shopCloseTime;
+    }
 
-	public void setFlag(boolean flag) {
-		this.flag = flag;
-	}
-    
-    
-    
+    public String getShopName() {
+        return this.shopName;
+    }
+
+    public void setShopName(String shopName) {
+        this.shopName = shopName;
+    }
+
+    public boolean isFlag() {
+        return this.flag;
+    }
+
+    public void setFlag(boolean flag) {
+        this.flag = flag;
+    }
 }
