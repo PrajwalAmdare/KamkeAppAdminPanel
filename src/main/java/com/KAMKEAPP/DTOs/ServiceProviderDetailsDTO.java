@@ -4,6 +4,7 @@ import java.util.List;
 
 public class ServiceProviderDetailsDTO {
 
+	private long id;
     private String username;
     private String name;
     private String mobileNo;
@@ -27,6 +28,12 @@ public class ServiceProviderDetailsDTO {
     private List<String> expertise;
     
     
+	public long getId() {
+		return id;
+	}
+	public void setId(long id) {
+		this.id = id;
+	}
 	public String getUsername() {
 		return username;
 	}

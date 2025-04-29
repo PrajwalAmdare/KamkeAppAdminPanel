@@ -267,26 +267,29 @@ public class AdminController {
 	// Banner Image
 	@PostMapping("/saveBannerImage")
 	public ResponseEntity<Map<String, Object>> uploadFile(@RequestParam("image") MultipartFile file) {
-		Map<String, Object> response = new HashMap<>();
+	    Map<String, Object> response = new HashMap<>();
 
-		if (file.isEmpty()) {
-			response.put("status", "error");
-			response.put("message", "File is empty");
-			return ResponseEntity.badRequest().body(response);
-		}
+	    if (file.isEmpty()) {
+	        response.put("status", "error");
+	        response.put("message", "File is empty");
+	        return ResponseEntity.badRequest().body(response);
+	    }
 
-		try {
-			//String uploadDirectory = System.getProperty("user.dir") + "/src/main/webapp/uploads";
-			String filePath = userService.saveBannerImage(file, uploadDirectory);
-			response.put("status", "success");
-			response.put("message", "File uploaded successfully");
-			response.put("filePath", filePath);
-			return ResponseEntity.ok(response);
-		} catch (IOException e) {
-			response.put("status", "error");
-			response.put("message", "File upload failed: " + e.getMessage());
-			return ResponseEntity.internalServerError().body(response);
-		}
+	    try {
+	        String storedFileName = userService.saveBannerImage(file, uploadDirectory);  // Injected via @Value
+	        String fileUrl = "/uploads/" + storedFileName;  // Relative URL for front-end access
+
+	        response.put("status", "success");
+	        response.put("message", "File uploaded successfully");
+	        response.put("fileUrl", fileUrl);  // Optional: return full URL if needed
+
+	        return ResponseEntity.ok(response);
+
+	    } catch (IOException e) {
+	        response.put("status", "error");
+	        response.put("message", "File upload failed: " + e.getMessage());
+	        return ResponseEntity.internalServerError().body(response);
+	    }
 	}
 
 	@GetMapping("/getAllBannerImages")

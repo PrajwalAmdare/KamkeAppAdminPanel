@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -29,6 +30,7 @@ import com.KAMKEAPP.service.CustomerService;
 import com.KAMKEAPP.service.ManufacturerService;
 import com.KAMKEAPP.service.SellerService;
 import com.KAMKEAPP.service.ServiceProviderService;
+import com.KAMKEAPP.util.FileNameUtils;
 
 @RestController
 @RequestMapping("/api/customer")
@@ -61,66 +63,64 @@ public class CustomerController {
 		return ResponseEntity.ok(serviceProviderService.getServiceProvidersByFlag(true));
 	}
 
-	
 	@PostMapping("/saveService")
-	public ResponseEntity<ApiResponse> saveService(
-	        @RequestParam("providerFor") String providerFor,
-	        @RequestParam("experiance") String experiance,
-	        @RequestParam("qualification") String qualification,
-	        @RequestParam("spRegMembership") String spRegMembership,
-	        @RequestParam("providerRange") String providerRange,
-	        @RequestParam("visitCharge") String visitCharge,
-	        @RequestParam("skills") List<String> skills,
-	        @RequestParam("expertise") List<String> expertise,
-	        @RequestParam(value = "rateList", required = false) MultipartFile rateListImage,
-	        @RequestParam("serviceProviderId") Long serviceProviderId) {
+	public ResponseEntity<ApiResponse> saveService(@RequestParam("providerFor") String providerFor,
+			@RequestParam("experiance") String experiance, @RequestParam("qualification") String qualification,
+			@RequestParam("spRegMembership") String spRegMembership,
+			@RequestParam("providerRange") String providerRange, @RequestParam("visitCharge") String visitCharge,
+			@RequestParam("skills") List<String> skills, @RequestParam("expertise") List<String> expertise,
+			@RequestParam(value = "rateList", required = false) MultipartFile rateListImage,
+			@RequestParam("serviceProviderId") Long serviceProviderId) {
 
-	    try {
-	        // Check if service already exists for this provider
-	        Optional<Service> existingService = serviceRepository.findByServiceProviderIdAndProviderFor(serviceProviderId, providerFor);
-	        if (existingService.isPresent()) {
-	            return ResponseEntity
-	                .status(HttpStatus.BAD_REQUEST)
-	                .body(new ApiResponse("error", "Service already exists for this provider.", null));
-	        }
+		try {
+			// Check if service already exists for this provider
+			Optional<Service> existingService = serviceRepository
+					.findByServiceProviderIdAndProviderFor(serviceProviderId, providerFor);
+			if (existingService.isPresent()) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new ApiResponse("error", "Service already exists for this provider.", null));
+			}
 
-	        // Continue saving logic
-	        Service service = new Service();
-	        service.setProviderFor(providerFor);
-	        service.setExperiance(experiance);
-	        service.setQualification(qualification);
-	        service.setSpRegMembership(spRegMembership);
-	        service.setProviderRange(providerRange);
-	        service.setVisitCharge(visitCharge);
-	        service.setSkills(skills);
-	        service.setExpertise(expertise);
+			// Continue saving logic
+			Service service = new Service();
+			service.setProviderFor(providerFor);
+			service.setExperiance(experiance);
+			service.setQualification(qualification);
+			service.setSpRegMembership(spRegMembership);
+			service.setProviderRange(providerRange);
+			service.setVisitCharge(visitCharge);
+			service.setSkills(skills);
+			service.setExpertise(expertise);
 
-	        // Handle file saving
-	        if (rateListImage != null && !rateListImage.isEmpty()) {
-	            String uploadDir = uploadDirectory;
-	            String fileName = System.currentTimeMillis() + "_" + rateListImage.getOriginalFilename();
-	            Path filePath = Paths.get(uploadDir + fileName);
-	            Files.createDirectories(filePath.getParent());
-	            Files.write(filePath, rateListImage.getBytes());
+			// Handle file saving
+			if (rateListImage != null && !rateListImage.isEmpty()) {
+			    String originalFileName = rateListImage.getOriginalFilename();
+			    String sanitizedFileName = FileNameUtils.getUniqueFileName(originalFileName, uploadDirectory);
+			    Path filePath = Paths.get(uploadDirectory, sanitizedFileName);
 
-	            service.setRateList(fileName);
-	        }
+			    try {
+			        Files.createDirectories(filePath.getParent());
+			        Files.write(filePath, rateListImage.getBytes());
+			        service.setRateList(sanitizedFileName);
 
-	        ServiceProvider sp = serviceProviderRepository.findById(serviceProviderId)
-	                .orElseThrow(() -> new RuntimeException("Service Provider not found"));
-	        service.setServiceProvider(sp);
+			    } catch (IOException e) {
+			        e.printStackTrace();
+			    }
+			}
 
-	        serviceRepository.save(service);
 
-	        return ResponseEntity.ok(new ApiResponse("success", "Service saved successfully", service));
-	    } catch (Exception e) {
-	        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-	                .body(new ApiResponse("error", "Failed to save service: " + e.getMessage(), null));
-	    }
+			ServiceProvider sp = serviceProviderRepository.findById(serviceProviderId)
+					.orElseThrow(() -> new RuntimeException("Service Provider not found"));
+			service.setServiceProvider(sp);
+
+			serviceRepository.save(service);
+
+			return ResponseEntity.ok(new ApiResponse("success", "Service saved successfully", service));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Failed to save service: " + e.getMessage(), null));
+		}
 	}
-
-
-
 
 	// ❌ Delete Service by ID
 	@DeleteMapping("/deleteServiceById/{id}")

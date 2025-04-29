@@ -73,7 +73,7 @@
 
 			<form id="membershipForm">
 
-				<p>Qualification</p>
+				<p>Enter Type Of Qualification</p>
 				<div class="row plan-header mb-4 mb-sm-0">
 					<div class="col-lg-3">
 
@@ -151,11 +151,11 @@
 				</div>
 
 
-				<p>Membership</p>
+				<p>Enter Type Of Specific Registration and Membership</p>
 				<div class="row plan-header mb-4 mb-sm-0">
 					<div class="col-lg-3">
 						<div class="d-flex flex-column formFields">
-							<input type="text" id="membershipType" name="membershipType" placeholder="Membership" required />
+							<input type="text" id="membershipType" name="membershipType" placeholder="Enter Registration" required />
 						</div>
 					</div>
 
@@ -225,11 +225,11 @@
 					</div>
 				</div>
 
-				<p>Seller Type</p>
+				<p>Enter Type Of Seller</p>
 				<div class="row plan-header mb-4 mb-sm-0">
 					<div class="col-lg-3">
 						<div class="d-flex flex-column formFields">
-						<input type="text" id="sellerType" name="sellerType" placeholder="Membership" required />
+						<input type="text" id="sellerType" name="sellerType" placeholder="Enter Type Of Seller" required />
 
 						</div>
 					</div>

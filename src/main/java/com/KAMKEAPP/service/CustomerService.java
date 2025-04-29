@@ -73,6 +73,7 @@ public class CustomerService {
 	        ServiceProviderDetailsDTO dto = new ServiceProviderDetailsDTO();
 
 	        if (provider != null) {
+	        	dto.setId(provider.getId());
 	            dto.setUsername(provider.getUsername());
 	            dto.setName(provider.getName());
 	            dto.setMobileNo(provider.getMobileNo());

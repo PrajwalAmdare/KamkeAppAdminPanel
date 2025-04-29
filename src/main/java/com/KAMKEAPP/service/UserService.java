@@ -42,6 +42,7 @@ import com.KAMKEAPP.repo.ServiceCategoryRepository;
 import com.KAMKEAPP.repo.ServiceOrConsultantForRepository;
 import com.KAMKEAPP.repo.SkillsRepository;
 import com.KAMKEAPP.repo.UserRepository;
+import com.KAMKEAPP.util.FileNameUtils;
 
 import java.io.File;
 import java.io.IOException;
@@ -379,41 +380,28 @@ public class UserService implements UserDetailsService {
 
 
 	public String saveBannerImage(MultipartFile file, String uploadDirectory) throws IOException {
-		// Ensure upload directory exists
-		File directory = new File(uploadDirectory);
-		if (!directory.exists()) {
-			directory.mkdirs();
-		}
+	    // Ensure upload directory exists
+	    File directory = new File(uploadDirectory);
+	    if (!directory.exists()) {
+	        directory.mkdirs();
+	    }
 
-		// Get original filename and resolve duplicate names
-		String originalFilename = file.getOriginalFilename();
-		Path filePath = Paths.get(uploadDirectory, originalFilename);
-		int counter = 1;
-		while (Files.exists(filePath)) {
-			originalFilename = addCounterToFilename(originalFilename, counter++);
-			filePath = Paths.get(uploadDirectory, originalFilename);
-		}
+	    // Ensure unique and sanitized filename
+	    String originalFilename = file.getOriginalFilename();
+	    String uniqueFileName = FileNameUtils.getUniqueFileName(originalFilename, uploadDirectory);
+	    Path filePath = Paths.get(uploadDirectory, uniqueFileName);
 
-		// Save the file
-		Files.copy(file.getInputStream(), filePath);
+	    // Save the file to the target location
+	    Files.copy(file.getInputStream(), filePath);
 
-		// Save file info to DB
-		Banner banner = new Banner();
-		banner.setImage(originalFilename);
-		bannerRepo.save(banner);
+	    // Save banner info to DB (Assumed model is Banner)
+	    Banner banner = new Banner();
+	    banner.setImage(uniqueFileName);
+	    bannerRepo.save(banner);
 
-		return filePath.toString();
+	    return uniqueFileName;  // Return the unique file name (to store or return to client)
 	}
 
-	private String addCounterToFilename(String filename, int counter) {
-		int dotIndex = filename.lastIndexOf(".");
-		if (dotIndex == -1) {
-			return filename + "_" + counter; // No extension
-		}
-		String name = filename.substring(0, dotIndex);
-		String extension = filename.substring(dotIndex);
-		return name + "_" + counter + extension;
-	}
 
 //feacth code
 	public List<Banner> findAll() {
