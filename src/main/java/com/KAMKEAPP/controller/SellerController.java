@@ -65,17 +65,33 @@ public class SellerController {
 		}
 	}
 
-	@PostMapping({ "/saveSellerProduct" })
-	 public ResponseEntity<ApiResponse> saveMultipleProducts(@RequestBody List<SellerProduct> products) {
-       try {
-    	   // Save multiple products
-    	   List<SellerProduct> savedProducts = sellerService.saveSellerProducts(products);
-    	   return ResponseEntity.ok(new ApiResponse("success", "Products saved successfully", savedProducts));
-       }catch (Exception e) {
-    	   return ResponseEntity.status(500)
-					.body(new ApiResponse("error", "Failed to fetch products", e.getMessage()));
-       }
-    }
+	/*
+	 * @PostMapping({ "/saveSellerProducts" }) public ResponseEntity<ApiResponse>
+	 * saveMultipleProducts(@RequestBody List<SellerProduct> products) { try { //
+	 * Save multiple products List<SellerProduct> savedProducts =
+	 * sellerService.saveSellerProducts(products); return ResponseEntity.ok(new
+	 * ApiResponse("success", "Products saved successfully", savedProducts)); }catch
+	 * (Exception e) { return ResponseEntity.status(500) .body(new
+	 * ApiResponse("error", "Failed to fetch products", e.getMessage())); } }
+	 */
+
+	@PostMapping("/saveSellerProducts")
+	public ResponseEntity<ApiResponse> saveMultipleProducts(@RequestBody List<SellerProduct> products) {
+	    try {
+	        List<SellerProduct> savedProducts = sellerService.saveSellerProducts(products);
+
+	        return ResponseEntity.ok(new ApiResponse("success", "Products saved successfully", savedProducts));
+
+	    } catch (IllegalArgumentException ex) {
+	        return ResponseEntity.badRequest()
+	                .body(new ApiResponse("warning", "Validation failed", ex.getMessage()));
+
+	    } catch (Exception e) {
+	        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+	                .body(new ApiResponse("error", "Server error while saving products", e.getMessage()));
+	    }
+	}
+
 
 
 	@GetMapping({ "/getAllSellerProducts" })

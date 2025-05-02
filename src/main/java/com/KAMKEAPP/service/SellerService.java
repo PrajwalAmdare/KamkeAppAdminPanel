@@ -8,6 +8,9 @@ import com.KAMKEAPP.model.Seller;
 import com.KAMKEAPP.model.SellerProduct;
 import com.KAMKEAPP.repo.SellerProductRepository;
 import com.KAMKEAPP.repo.SellerRepository;
+
+import java.util.ArrayList;
+import java.util.*;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -131,18 +134,51 @@ public class SellerService {
           return productDTO;
       }).collect(Collectors.toList());
   }
+
+	/*
+	 * @Transactional public List<SellerProduct>
+	 * saveSellerProducts(List<SellerProduct> products) { for (SellerProduct product
+	 * : products) { Optional<Seller> optionalSeller =
+	 * sellerRepository.findByUsername(product.getUsername());
+	 * 
+	 * Seller seller = optionalSeller.orElseThrow(() -> new
+	 * IllegalArgumentException("Seller with username " + product.getUsername() +
+	 * " not found.") );
+	 * 
+	 * product.setSeller(seller); } return
+	 * sellerProductRepository.saveAll(products); }
+	 */
   
   @Transactional
   public List<SellerProduct> saveSellerProducts(List<SellerProduct> products) {
-      for (SellerProduct product : products) {
-          Optional<Seller> optionalSeller = sellerRepository.findByUsername(product.getUsername());
+      Map<String, String> seenModelNumbers = new HashMap<>();
 
-          Seller seller = optionalSeller.orElseThrow(() -> 
-              new IllegalArgumentException("Seller with username " + product.getUsername() + " not found.")
-          );
+      // Step 1: Check for duplicates in request
+      for (SellerProduct product : products) {
+          String key = product.getUsername() + "_" + product.getModelNumber();
+          if (seenModelNumbers.containsKey(key)) {
+              throw new IllegalArgumentException("Duplicate modelNumber '" + product.getModelNumber() +
+                  "' found in request for seller '" + product.getUsername() + "'.");
+          }
+          seenModelNumbers.put(key, "exists");
+      }
+
+      // Step 2: Check for duplicates in DB
+      for (SellerProduct product : products) {
+          Seller seller = sellerRepository.findByUsername(product.getUsername())
+              .orElseThrow(() -> new IllegalArgumentException("Seller with username " + product.getUsername() + " not found."));
+
+          Optional<SellerProduct> existing =
+              sellerProductRepository.findBySellerAndModelNumber(seller, product.getModelNumber());
+
+          if (existing.isPresent()) {
+              throw new IllegalArgumentException("Product with modelNumber '" + product.getModelNumber() +
+                  "' already exists for seller '" + product.getUsername() + "'.");
+          }
 
           product.setSeller(seller);
       }
+
       return sellerProductRepository.saveAll(products);
   }
 
