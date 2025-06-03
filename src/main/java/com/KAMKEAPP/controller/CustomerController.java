@@ -146,5 +146,17 @@ public class CustomerController {
 					.body(new ApiResponse("error", "An error occurred while fetching data", null));
 		}
 	}
+	
+	 @GetMapping("/getServiceByProviderUsername/{username}")
+	    public ResponseEntity<ApiResponse> getServicesByProvider(@PathVariable String username) {
+	        List<Service> services = customerService.getServicesByProviderUsername(username);
+	        if (services.isEmpty()) {
+	            return ResponseEntity
+	                    .status(404)
+	                    .body(new ApiResponse("FAILURE", "No services found for provider: " + username, null));
+	        }
 
+	        return ResponseEntity
+	                .ok(new ApiResponse("SUCCESS", "Services fetched successfully", services));
+	    }
 }

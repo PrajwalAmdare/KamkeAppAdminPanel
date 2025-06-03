@@ -18,5 +18,7 @@ public interface ServiceRepository extends JpaRepository<Service, Long> {
 	
 	Optional<Service> findByServiceProviderIdAndProviderFor(Long providerId, String providerFor);
 
+	List<Service> findByServiceProvider_Username(String username);
+
 
 }

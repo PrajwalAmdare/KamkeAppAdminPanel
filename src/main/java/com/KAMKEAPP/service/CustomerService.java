@@ -103,6 +103,10 @@ public class CustomerService {
 	        return dto;
 	    }).collect(Collectors.toList());
 	}
+	
+	public List<com.KAMKEAPP.model.Service> getServicesByProviderUsername(String username) {
+        return serviceRepository.findByServiceProvider_Username(username);
+    }
 
 
 }
