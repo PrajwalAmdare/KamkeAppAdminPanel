@@ -1,10 +1,16 @@
 package com.KAMKEAPP.controller;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 
 import javax.servlet.http.HttpServletResponse;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -45,6 +51,9 @@ public class ManufacturerController {
 
 	@Autowired
 	private UserService userService;
+	
+	@Value("${upload.directory}")
+	private String uploadDirectory;
 	
 	@Autowired
 	private ProductInfoTemplateRepository productInfoTemplateRepository;
@@ -100,26 +109,54 @@ public class ManufacturerController {
 	        @RequestParam("brandLogo") MultipartFile brandLogo,
 	        @RequestParam String brandDescription,
 	        @RequestParam String typeOfBrand) {
-
 	    try {
+	        // Ensure the upload directory exists
+	        File directory = new File(uploadDirectory); // Set uploadDirectory as a global or configurable path
+	        if (!directory.exists()) {
+	            directory.mkdirs();
+	        }
+
+	        // Handle file saving with duplicate check
+	        String originalFilename = brandLogo.getOriginalFilename();
+	        Path filePath = Paths.get(uploadDirectory, originalFilename);
+	        int counter = 1;
+	        while (Files.exists(filePath)) {
+	            originalFilename = addCounterToFilename(originalFilename, counter++);
+	            filePath = Paths.get(uploadDirectory, originalFilename);
+	        }
+	        Files.copy(brandLogo.getInputStream(), filePath);
+
+	        // Save brand entity
 	        Brand brand = new Brand(
 	            brandName,
-	            brandLogo.getOriginalFilename(),
+	            originalFilename, 
 	            brandDescription,
 	            typeOfBrand
 	        );
 
 	        manufacturerService.saveBrand(brand);
 
-	        return new ResponseEntity<>(
-	            new ApiResponse("success", "Brand saved successfully", brand),
-	            HttpStatus.CREATED
-	        );
+	        return ResponseEntity
+	                .status(HttpStatus.CREATED)
+	                .body(new ApiResponse("success", "Brand saved successfully", brand));
+
+	    } catch (IOException e) {
+	        return ResponseEntity.internalServerError()
+	                .body(new ApiResponse("error", "File upload failed", e.getMessage()));
 	    } catch (Exception e) {
-	        return new ResponseEntity<>(
-	            new ApiResponse("error", "Error saving brand", e.getMessage()),
-	            HttpStatus.INTERNAL_SERVER_ERROR
-	        );
+	        return ResponseEntity.badRequest()
+	                .body(new ApiResponse("error", "Error saving brand", e.getMessage()));
+	    }
+	}
+
+	private String addCounterToFilename(String filename, int counter) {
+	    int dotIndex = filename.lastIndexOf(".");
+	    if (dotIndex > 0) {
+	        String name = filename.substring(0, dotIndex);
+	        String extension = filename.substring(dotIndex);
+	        return name + "_" + counter + extension;
+	    } else {
+	        return filename + "_" + counter;
 	    }
 	}
 

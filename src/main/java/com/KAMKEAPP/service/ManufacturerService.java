@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -22,6 +23,9 @@ public class ManufacturerService {
 	
 	@Autowired
 	BrandRepository brandRepository;
+	
+	@Value("${upload.directory}")
+	private String uploadDirectory;
 
 	public void save(Manufacturer manufacturer) {
 		// TODO Auto-generated method stub
@@ -72,16 +76,6 @@ public class ManufacturerService {
         return brandRepository.findByBrandName(brandName);
     }
     
-    public String saveLogoFile(MultipartFile file) throws IOException {
-        String uploadDir = "/Users/arpit/downloads"; 
-        File dir = new File(uploadDir);
-        if (!dir.exists()) dir.mkdirs();
-
-        String fileName = System.currentTimeMillis() + "_" + file.getOriginalFilename();
-        File dest = new File(dir, fileName);
-        file.transferTo(dest);
-
-        return "/brand-logos/" + fileName;
-    }
+  
 
 }
