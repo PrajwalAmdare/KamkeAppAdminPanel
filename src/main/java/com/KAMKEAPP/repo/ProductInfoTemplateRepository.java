@@ -9,4 +9,7 @@ public interface ProductInfoTemplateRepository extends JpaRepository<ProductInfo
 
 
 	List<ProductInfoTemplate> findByUsername(String username);
+
+	List<ProductInfoTemplate> findByBrandName(String brandName);  //--Brand--
+	
 }

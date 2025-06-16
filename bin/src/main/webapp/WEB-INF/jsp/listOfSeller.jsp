@@ -11,8 +11,8 @@
 	<jsp:include page="sidenav.jsp"></jsp:include>
 	<jsp:include page="header.jsp"></jsp:include>
 	<main id="main" class="main">
-		
-		
+
+
 		<div class="pagetitle">
 
 			<h1>List Of Sellers</h1>
@@ -25,7 +25,15 @@
 				</ol>
 			</nav>
 
-
+			<div class="row">
+				<div class="col-lg-3">
+					<div class="d-flex flex-column formFields">
+						<input type="text" id="searchBox"
+							placeholder="Search in Seller"
+							onkeyup="searchTable()" />
+					</div>
+				</div>
+			</div>
 			<div class="dashboard mt-5">
 				<div class="row">
 					<div class="col-lg-12">
@@ -34,29 +42,25 @@
 							<div class="card-body p-0"
 								style="height: 500px; width: 100%; overflow: auto">
 								<table class="table table-borderless datatable"
-									id="membershipTable">
+									id="seller">
 									<thead class="table-light"
 										style="position: sticky; top: 0; left: 0">
 										<tr style="font-family: 'Poppins', sans-serif">
 											<th>Sr.no</th>
+											<th>User Name</th>
 											<th>Name</th>
-											<th>Proprietor name</th>
-											<th>Email
-											<th>Phone no</th>
-											<th>Shop open</th>
-											<th>Shop close</th>
+											<th>Mobile No</th>
+											<th>Email</th>
+											<th>Address</th>
+											<th>Seller Type</th>
+											<th>Shop Name</th>
+											<th>Shop Open Time</th>
+											<th>Shop Close Time</th>
+											<th>Action</th>
 										</tr>
 									</thead>
 									<tbody id="tableBody">
-										<tr>
-											<th scope="row">1</th>
-											<td>Mark Devid</td>
-											<td>Shubham ghadai</td>
-											<td>Shubhamghadai@gmail.com</td>
-											<td>9607735051</td>
-											<td>10:00 Am</td>
-											<td>10:00 Pm</td>
-										</tr>
+
 										<!-- Data will be loaded dynamically -->
 									</tbody>
 								</table>
@@ -68,5 +72,6 @@
 
 		</div>
 	</main>
+	<script src="js/Admin/listOfSeller.js"></script>
 </body>
 </html>

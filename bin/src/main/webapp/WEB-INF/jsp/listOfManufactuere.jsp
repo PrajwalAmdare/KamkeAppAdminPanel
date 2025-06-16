@@ -54,10 +54,11 @@ body {
 	outline: none;
 	background-color: transparent;
 }
+
 button:focus {
-            outline: none;
-            border:none;
-        }
+	outline: none;
+	border: none;
+}
 </style>
 <link rel="stylesheet"
 	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
@@ -79,9 +80,15 @@ button:focus {
 				</ol>
 			</nav>
 
-
-
-
+			<div class="row">
+				<div class="col-lg-3">
+					<div class="d-flex flex-column formFields">
+						<input type="text" id="searchBox"
+							placeholder="Search in BO/Mfg"
+							onkeyup="searchTable()" />
+					</div>
+				</div>
+			</div>
 			<div class="dashboard mt-5">
 				<div class="row">
 					<div class="col-lg-12">
@@ -90,38 +97,21 @@ button:focus {
 							<div class="card-body p-0"
 								style="height: 500px; width: 100%; overflow: auto">
 								<table class="table table-borderless datatable"
-									id="membershipTable">
+									id="Bo/Mfg">
 									<thead class="table-light"
 										style="position: sticky; top: 0; left: 0">
 										<tr style="font-family: 'Poppins', sans-serif">
 											<th>Sr.no</th>
-											<th>Provider name</th>
-											<th>Business type</th>
-											<th>Location</th>
+											<th>User Name</th>
+											<th>Name</th>
+											<th>Mobile No</th>
 											<th>Email</th>
-											<th>Services Offered</th>
-											<th>Experience</th>
+											<th>Address</th>
 											<th>Actions</th>
 										</tr>
 									</thead>
 									<tbody id="tableBody">
-										<tr>
-											<th scope="row">1</th>
-											<td>Mark</td>
-											<td>Otto</td>
-											<td>@mdo</td>
-											<td>Mark</td>
-											<td>Otto</td>
-											<td>@mdo</td>
 
-											<td class="action-button" style="padding-left:30px;">
-												<button type="button" data-toggle="modal"
-													class="action-btns" data-target=".bd-example-modal-lg" style="focus:none">
-													<i class="fa-solid fa-eye" style="color: green;"></i>
-												</button>
-											</td>
-
-										</tr>
 										<!-- Data will be loaded dynamically -->
 									</tbody>
 								</table>
@@ -135,7 +125,7 @@ button:focus {
 
 			<!-- Button trigger modal -->
 
-			<div class="modal fade bd-example-modal-lg" tabindex="-1"
+			<!-- <div class="modal fade bd-example-modal-lg" tabindex="-1"
 				role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
 				<div class="modal-dialog modal-lg">
 					<div class="modal-content">
@@ -285,8 +275,9 @@ button:focus {
 
 					</div>
 				</div>
-			</div>
+			</div> -->
 		</div>
 	</main>
+	<script src="js/Admin/listOfManufacturers.js"></script>
 </body>
 </html>

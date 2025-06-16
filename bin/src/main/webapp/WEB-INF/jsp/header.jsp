@@ -25,7 +25,7 @@ pageEncoding="ISO-8859-1"%>
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
     />
-    <title>Admin Dashboard</title>
+    <title>Header</title>
     <link rel="stylesheet" href="css/admin.css" />
   </head>
   <body>
@@ -33,7 +33,7 @@ pageEncoding="ISO-8859-1"%>
       <!-- Logo Section -->
       <div class="d-flex align-items-center justify-content-between">
         <a href="/index" class="logo d-flex align-items-center">
-          <img src="uploads/bikelogo.png"/>
+          <img src="uploads/kamkelogo.jpg"/>
         </a>
         <i class="bi bi-list toggle-sidebar-btn"></i>
       </div>
