@@ -5,7 +5,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>Membership Plans</title>
+<title>Customer Settings</title>
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <link rel="stylesheet" type="text/css" href="/css/admin.css">
 <link rel="stylesheet"
@@ -389,6 +389,6 @@
 
 		</div>
 	</main>
-	<script src="/js/Admin/membership.js"></script>
+	<script src="js/Admin/membership.js"></script>
 </body>
 </html>

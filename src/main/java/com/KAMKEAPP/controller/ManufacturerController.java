@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.KAMKEAPP.DTOs.ApiResponse;
+import com.KAMKEAPP.model.Brand;
 import com.KAMKEAPP.model.ProductInfoTemplate;
 import com.KAMKEAPP.repo.ProductInfoTemplateRepository;
 import com.KAMKEAPP.service.CustomerService;
@@ -90,5 +91,67 @@ public class ManufacturerController {
 	public void downloadFile(@PathVariable String username, HttpServletResponse response) throws Exception {
 		userService.generateExcelForBrandOwner(username, response);
 	}
-}
 
+	//--- Brand ---
+	
+	@PostMapping("/saveBrand")
+	public ResponseEntity<ApiResponse> saveBrand(
+	        @RequestParam String brandName,
+	        @RequestParam("brandLogo") MultipartFile brandLogo,
+	        @RequestParam String brandDescription,
+	        @RequestParam String typeOfBrand) {
+
+	    try {
+	        Brand brand = new Brand(
+	            brandName,
+	            brandLogo.getOriginalFilename(),
+	            brandDescription,
+	            typeOfBrand
+	        );
+
+	        manufacturerService.saveBrand(brand);
+
+	        return new ResponseEntity<>(
+	            new ApiResponse("success", "Brand saved successfully", brand),
+	            HttpStatus.CREATED
+	        );
+	    } catch (Exception e) {
+	        return new ResponseEntity<>(
+	            new ApiResponse("error", "Error saving brand", e.getMessage()),
+	            HttpStatus.INTERNAL_SERVER_ERROR
+	        );
+	    }
+	}
+
+
+
+	@GetMapping("/getAllBrands")
+	public ResponseEntity<ApiResponse> getAllBrands() {
+	    List<Brand> brands = manufacturerService.getAllBrands();
+	    if (brands.isEmpty()) {
+	        return new ResponseEntity<>(
+	            new ApiResponse("error", "No brands found", null),
+	            HttpStatus.NOT_FOUND
+	        );
+	    }
+	    return new ResponseEntity<>(
+	        new ApiResponse("success", "Brands fetched successfully", brands),
+	        HttpStatus.OK
+	    );
+	}
+
+	@GetMapping("/getProductsByBrandName/{brandName}")
+	public ResponseEntity<ApiResponse> getProductsByBrandName(@PathVariable String brandName) {
+	    List<ProductInfoTemplate> products = productInfoTemplateRepository.findByBrandName(brandName);
+	    if (products.isEmpty()) {
+	        return new ResponseEntity<>(
+	            new ApiResponse("error", "No products found for brand: " + brandName, null),
+	            HttpStatus.NOT_FOUND
+	        );
+	    }
+	    return new ResponseEntity<>(
+	        new ApiResponse("success", "Products fetched successfully", products),
+	        HttpStatus.OK
+	    );
+	}
+}

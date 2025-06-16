@@ -41,7 +41,7 @@ document.addEventListener("DOMContentLoaded", function () {
             };
 
             // Send AJAX request to backend
-            fetch("/api/auth/login", {
+            fetch("api/auth/login", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
