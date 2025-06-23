@@ -10,4 +10,6 @@ import com.KAMKEAPP.model.Brand;
 @Repository
 public interface BrandRepository extends JpaRepository<Brand, Long> {
     List<Brand> findByBrandName(String brandName);
+
+	List<Brand> findByUsername(String username);
 }

@@ -9,6 +9,7 @@ public class Brand {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    private String username;
     private String brandName;
     private String brandLogo;
     private String brandDescription;
@@ -18,7 +19,8 @@ public class Brand {
     public Brand() {
     }
 
-    public Brand(String brandName, String brandLogo, String brandDescription, String typeOfBrand) {
+    public Brand(String username  ,String brandName, String brandLogo, String brandDescription, String typeOfBrand) {
+        this.username =username;
         this.brandName = brandName;
         this.brandLogo = brandLogo;
         this.brandDescription = brandDescription;
@@ -26,6 +28,10 @@ public class Brand {
     }
 
     // Getters and Setters
+	public void setId(Long id) {
+		this.id = id;
+	}
+    
     public Long getId() {
         return id;
     }
@@ -61,4 +67,14 @@ public class Brand {
     public void setTypeOfBrand(String typeOfBrand) {
         this.typeOfBrand = typeOfBrand;
     }
+
+	public String getUsername() {
+		return username;
+	}
+
+	public void setUsername(String username) {
+		this.username = username;
+	}
+
+    
 }

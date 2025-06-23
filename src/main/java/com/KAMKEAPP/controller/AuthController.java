@@ -22,6 +22,7 @@ import com.KAMKEAPP.repo.UserRepository;
 import com.KAMKEAPP.securityConfig.JwtUtil;
 import com.KAMKEAPP.service.CustomerService;
 import com.KAMKEAPP.service.ManufacturerService;
+import com.KAMKEAPP.service.OtpService;
 import com.KAMKEAPP.service.SellerService;
 import com.KAMKEAPP.service.ServiceProviderService;
 import com.KAMKEAPP.service.UserService;
@@ -30,32 +31,25 @@ import com.KAMKEAPP.service.UserService;
 @RequestMapping("/api/auth")
 public class AuthController {
 
-	@Autowired
-	private AuthenticationManager authenticationManager;
+	@Autowired	private AuthenticationManager authenticationManager;
 
-	@Autowired
-	private JwtUtil jwtUtil;
+	@Autowired	private JwtUtil jwtUtil;
 
-	@Autowired
-	private PasswordEncoder passwordEncoder;
+	@Autowired	private PasswordEncoder passwordEncoder;
 
-	@Autowired
-	private UserService userDetailsService;
+	@Autowired	private UserService userDetailsService;
 
-	@Autowired
-	private UserRepository userRepository;
+	@Autowired	private UserRepository userRepository;
 
-	@Autowired
-	private CustomerService customerService;
+	@Autowired	private CustomerService customerService;
 
-	@Autowired
-	private ManufacturerService manufacturerService;
+	@Autowired	private ManufacturerService manufacturerService;
 
-	@Autowired
-	private SellerService sellerService;
+	@Autowired	private SellerService sellerService;
 
-	@Autowired
-	private ServiceProviderService serviceProviderService;
+	@Autowired private ServiceProviderService serviceProviderService;
+	
+	@Autowired private OtpService otpService;
 
 	@PostMapping("/registerOrUpdate")
 	public ResponseEntity<ApiResponse> registerOrUpdateUser(@RequestBody RegistrationRequest request) {
@@ -228,37 +222,59 @@ public class AuthController {
 			throw new IllegalArgumentException("Invalid role: " + request.getRole());
 		}
 	}
+	
+	 /**
+     * Sends OTP to a mobile number
+     */
+    @PostMapping("/send-otp")
+    public ResponseEntity<?> sendOtp(@RequestParam String mobileNo) {
+        boolean sent = otpService.sendOtp(mobileNo);
+        return sent
+                ? ResponseEntity.ok(new ApiResponse("success", "OTP sent successfully", null))
+                : ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ApiResponse("error", "Failed to send OTP", null));
+    }
 
-	@PostMapping("/login")
-	public ResponseEntity<?> login(@RequestBody AuthRequest authRequest) {
-	    try {
-	        User user;
+    /**
+     * Unified login with either (username + password) OR (mobileNo + OTP)
+     */
+    @PostMapping("/login")
+    public ResponseEntity<?> login(@RequestBody AuthRequest authRequest) {
+        try {
+            User user;
 
-	        if (authRequest.getUsername() != null && authRequest.getPassword() != null) {
-	            Optional<User> optionalUser = userRepository.findByUsernameAndRole(authRequest.getUsername(), authRequest.getRole());
-	            if (!optionalUser.isPresent() || !passwordEncoder.matches(authRequest.getPassword(), optionalUser.get().getPassword())) {
-	                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-	                        .body(new ApiResponse("error", "Invalid username or password", null));
-	            }
-	            user = optionalUser.get();
-	        } else if (authRequest.getMobileNo() != null && authRequest.getOtp() != null) {
-	            Optional<User> optionalUser = userRepository.findByMobileNoAndRole(authRequest.getMobileNo(), authRequest.getRole());
-	            if (!optionalUser.isPresent() || !userDetailsService.verifyOtp(authRequest.getMobileNo(), authRequest.getOtp())) {
-	                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-	                        .body(new ApiResponse("error", "Invalid mobile number or OTP", null));
-	            }
-	            user = optionalUser.get();
-	        } else {
-	            return ResponseEntity.badRequest()
-	                    .body(new ApiResponse("error", "Provide either (username+password) or (mobileNo+otp)", null));
-	        }
+            // Login using username + password
+            if (authRequest.getUsername() != null && authRequest.getPassword() != null) {
+                Optional<User> optionalUser = userRepository.findByUsernameAndRole(authRequest.getUsername(), authRequest.getRole());
+                if (optionalUser.isEmpty() || !passwordEncoder.matches(authRequest.getPassword(), optionalUser.get().getPassword())) {
+                    return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                            .body(new ApiResponse("error", "Invalid username or password", null));
+                }
+                user = optionalUser.get();
 
-	        String token = jwtUtil.generateToken(user.getUsername());
+            // Login using mobileNo + OTP
+            } else if (authRequest.getMobileNo() != null && authRequest.getOtp() != null) {
+                Optional<User> optionalUser = userRepository.findByMobileNoAndRole(authRequest.getMobileNo(), authRequest.getRole());
+                if (optionalUser.isEmpty() || !otpService.verifyOtp(authRequest.getMobileNo(), authRequest.getOtp())) {
+                    return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                            .body(new ApiResponse("error", "Invalid mobile number or OTP", null));
+                }
+                user = optionalUser.get();
 
-	        UserResponse userResponse = new UserResponse(
-	                user.getId(), user.getUsername(), user.getMobileNo(), user.getRole(), token
-	        );
+            } else {
+                return ResponseEntity.badRequest()
+                        .body(new ApiResponse("error", "Provide either (username+password) or (mobileNo+otp)", null));
+            }
 
+            // Generate JWT Token
+            String token = jwtUtil.generateToken(user.getUsername());
+
+            // Prepare response
+            UserResponse userResponse = new UserResponse(
+                    user.getId(), user.getUsername(), user.getMobileNo(), user.getRole(), token
+            );
+
+ 
 	        switch (user.getRole()) {
 	            case CUSTOMER:
 	                customerService.findByUsername(user.getUsername()).ifPresent(userResponse::setCustomer);

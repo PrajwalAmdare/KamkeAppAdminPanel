@@ -235,21 +235,19 @@ public class UserService implements UserDetailsService {
 			ProductInfoTemplate product = new ProductInfoTemplate();
 			product.setUsername(username); // Track brand owner
 			product.setBrandName(getCellValue(row.getCell(1)));
-			product.setAboutBrand(getCellValue(row.getCell(2)));
-			product.setBrandLogoUrl(getCellValue(row.getCell(3)));
-			product.setProductName(getCellValue(row.getCell(4)));
-			product.setModelNumber(getCellValue(row.getCell(5)));
-			product.setProductUOM(getCellValue(row.getCell(6)));
-			product.setServiceCategory(getCellValue(row.getCell(7)));
-			product.setCategory(getCellValue(row.getCell(8)));
-			product.setSubCategory(getCellValue(row.getCell(9)));
-			product.setProductType(getCellValue(row.getCell(10)));
-			product.setProductUse(getCellValue(row.getCell(11)));
-			product.setProductDescription(getCellValue(row.getCell(12)));
-			product.setFeatures(getCellValue(row.getCell(13)));
-			product.setSpecifications(getCellValue(row.getCell(14)));
-			product.setWarranty(getCellValue(row.getCell(15)));
-			product.setImageUrl(getCellValue(row.getCell(16)));
+			product.setProductName(getCellValue(row.getCell(2)));
+			product.setModelNumber(getCellValue(row.getCell(3)));
+			product.setProductUOM(getCellValue(row.getCell(4)));
+			product.setServiceCategory(getCellValue(row.getCell(5)));
+			product.setCategory(getCellValue(row.getCell(6)));
+			product.setSubCategory(getCellValue(row.getCell(7)));
+			product.setProductType(getCellValue(row.getCell(8)));
+			product.setProductUse(getCellValue(row.getCell(9)));
+			product.setProductDescription(getCellValue(row.getCell(10)));
+			product.setFeatures(getCellValue(row.getCell(11)));
+			product.setSpecifications(getCellValue(row.getCell(12)));
+			product.setWarranty(getCellValue(row.getCell(13)));
+			product.setImageUrl(getCellValue(row.getCell(14)));
 
 			productList.add(product);
 		}
@@ -327,7 +325,7 @@ public class UserService implements UserDetailsService {
 			// --- Header Row ---
 			Row headerRow = sheet.createRow(2);
 			String[] headers = {
-				"Sr No.", "Brand Name", "About Brand", "Brand Logo URL", "Product Name",
+				"Sr No.", "Brand Name", "Product Name",
 				"Model Number", "Product UOM", "Service Category", "Category", "Subcategory",
 				"Product Type", "Product Use", "Product Description", "Features",
 				"Specifications", "Warranty", "Product Image URL"
@@ -346,8 +344,6 @@ public class UserService implements UserDetailsService {
 				int col = 0;
 				row.createCell(col++).setCellValue(serial++);
 				row.createCell(col++).setCellValue(product.getBrandName());
-				row.createCell(col++).setCellValue(product.getAboutBrand());
-				row.createCell(col++).setCellValue(product.getBrandLogoUrl());
 				row.createCell(col++).setCellValue(product.getProductName());
 				row.createCell(col++).setCellValue(product.getModelNumber());
 				row.createCell(col++).setCellValue(product.getProductUOM());
