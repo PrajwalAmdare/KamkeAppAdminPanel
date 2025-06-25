@@ -14,4 +14,6 @@ public interface SellerProductRepository extends JpaRepository<SellerProduct, Lo
 
 	Optional<SellerProduct> findBySellerAndModelNumber(Seller seller, String modelNumber);
 
+	List<SellerProduct> findByBrandNameIgnoreCase(String brand);
+
 }

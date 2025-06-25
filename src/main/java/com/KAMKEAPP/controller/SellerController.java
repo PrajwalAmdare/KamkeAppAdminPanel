@@ -107,12 +107,29 @@ public class SellerController {
 
 	@GetMapping("/productsInfoWithSeller")
     public ResponseEntity<ApiResponse> getAllSellersWithProducts() {
+		try {
         List<ProductDTO> products = sellerService.getAllSellersWithProducts();
-
-        return ResponseEntity.ok(
-            new ApiResponse("success", "Sellers with products fetched successfully", products)
-        );
-    }
+        if(products != null)
+        return ResponseEntity.ok(new ApiResponse("success", "Sellers with products fetched successfully", products));
+        return ResponseEntity.status(404).body(new ApiResponse("error", "Product not found", null));
+		}catch(Exception e) {
+			return ResponseEntity.status(500)
+					.body(new ApiResponse("error", "Failed to fetch products", e.getMessage()));
+		}
+	}
+	
+	@GetMapping("/productsInfoWithSeller/{brand}")
+    public ResponseEntity<ApiResponse> getProductsWithSellerByBrand(@PathVariable String brand) {
+       try {
+    	   List<ProductDTO> products = sellerService.getProductsWithSellerByBrand(brand);
+            if(products != null)
+        return ResponseEntity.ok(new ApiResponse("success","Products with sellers for brand '" + brand + "' fetched successfully",products));
+             return ResponseEntity.status(404).body(new ApiResponse("error", "Product not found", null));
+       } catch(Exception e) {
+			return ResponseEntity.status(500)
+					.body(new ApiResponse("error", "Failed to fetch products", e.getMessage()));
+		}
+	}
 	
 	@GetMapping({ "/getSellerProductById/{id}" })
 	public ResponseEntity<ApiResponse> getSellerProductById(@PathVariable Long id) {

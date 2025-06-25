@@ -207,5 +207,56 @@ public class SellerService {
     } 
     return false;
   }
+
+  public List<ProductDTO> getProductsWithSellerByBrand(String brand) {
+	    // Filter products by brand (case-insensitive match)
+	    List<SellerProduct> products = sellerProductRepository.findByBrandNameIgnoreCase(brand);
+
+	    return products.stream().map(product -> {
+	        Optional<Seller> optionalSeller = sellerRepository.findByUsername(product.getUsername());
+
+	        ProductDTO productDTO = new ProductDTO();
+	        productDTO.setId(product.getId());
+	        productDTO.setUsername(product.getUsername());
+	        productDTO.setBrandName(product.getBrandName());
+	        productDTO.setAboutBrand(product.getAboutBrand());
+	        productDTO.setProductName(product.getProductName());
+	        productDTO.setModelNumber(product.getModelNumber());
+	        productDTO.setProductUOM(product.getProductUOM());
+	        productDTO.setServiceCategory(product.getServiceCategory());
+	        productDTO.setCategory(product.getCategory());
+	        productDTO.setSubCategory(product.getSubCategory());
+	        productDTO.setProductType(product.getProductType());
+	        productDTO.setProductUse(product.getProductUse());
+	        productDTO.setProductDescription(product.getProductDescription());
+	        productDTO.setFeatures(product.getFeatures());
+	        productDTO.setSpecifications(product.getSpecifications());
+	        productDTO.setWarranty(product.getWarranty());
+	        productDTO.setImageUrl(product.getImageUrl());
+	        productDTO.setBrandLogoUrl(product.getBrandLogoUrl());
+	        productDTO.setPrice(product.getPrice());
+	        productDTO.setUnits(product.getUnits());
+
+	        optionalSeller.ifPresent(seller -> {
+	            SellerDTO sellerDTO = new SellerDTO();
+	            sellerDTO.setId(seller.getId());
+	            sellerDTO.setUsername(seller.getUsername());
+	            sellerDTO.setName(seller.getName());
+	            sellerDTO.setEmail(seller.getEmail());
+	            sellerDTO.setMobileNo(seller.getMobileNo());
+	            sellerDTO.setAddress(seller.getAddress());
+	            sellerDTO.setShopName(seller.getShopName());
+	            sellerDTO.setSellerType(seller.getSellerType());
+	            sellerDTO.setShopOpenTime(seller.getShopOpenTime());
+	            sellerDTO.setShopCloseTime(seller.getShopCloseTime());
+	            sellerDTO.setFlag(seller.isFlag());
+
+	            productDTO.setSeller(sellerDTO);
+	        });
+
+	        return productDTO;
+	    }).collect(Collectors.toList());
+	}
+
 }
 

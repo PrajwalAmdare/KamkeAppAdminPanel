@@ -10,6 +10,19 @@ public class AuthRequest {
 	private String otp; // for mobile-otp login
 
 	private Role role; // required in both
+	
+	
+	@Override
+	public String toString() {
+	    return "AuthRequest{" +
+	            "username='" + username + '\'' +
+	            ", password='*****'" + // Hide password
+	            ", mobileNo='" + mobileNo + '\'' +
+	            ", otp='" + otp + '\'' +
+	            ", role=" + role +
+	            '}';
+	}
+
 
 	public String getOtp() {
 		return otp;

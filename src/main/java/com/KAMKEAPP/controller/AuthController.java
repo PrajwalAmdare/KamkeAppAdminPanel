@@ -241,6 +241,11 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody AuthRequest authRequest) {
         try {
+        	System.out.println("AuthRequest received: " + authRequest);
+        	System.out.println("Role: " + authRequest.getRole());
+        	System.out.println("Mobile: " + authRequest.getMobileNo());
+        	System.out.println("OTP: " + authRequest.getOtp());
+
             User user;
 
             // Login using username + password
@@ -274,7 +279,8 @@ public class AuthController {
                     user.getId(), user.getUsername(), user.getMobileNo(), user.getRole(), token
             );
 
- 
+            System.out.println("Incoming role: " + authRequest.getRole());
+
 	        switch (user.getRole()) {
 	            case CUSTOMER:
 	                customerService.findByUsername(user.getUsername()).ifPresent(userResponse::setCustomer);
@@ -294,9 +300,11 @@ public class AuthController {
 
 	        return ResponseEntity.ok(new ApiResponse("success", "Login successful!", userResponse));
 	    } catch (Exception e) {
+	        e.printStackTrace(); // Important: this logs the exact error to catalina.out
 	        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
 	                .body(new ApiResponse("error", "Something went wrong: " + e.getMessage(), null));
 	    }
+
 	}
 
 }

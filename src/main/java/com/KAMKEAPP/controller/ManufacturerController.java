@@ -68,8 +68,7 @@ public class ManufacturerController {
 	        @PathVariable String username,
 	        @RequestParam String brandName,
 	        @RequestParam("brandLogo") MultipartFile brandLogo,
-	        @RequestParam String brandDescription,
-	        @RequestParam String typeOfBrand) {
+	        @RequestParam String brandDescription) {
 
 	    try {
 	        // Ensure upload directory exists
@@ -94,8 +93,8 @@ public class ManufacturerController {
 	        		brandName,
 	        		originalFilename,
 	        		brandDescription,	        		
-	        		typeOfBrand
-	             // Make sure your Brand entity has a username field
+	        		"Seller"
+	             
 	        );
 
 	        manufacturerService.saveBrand(brand);
