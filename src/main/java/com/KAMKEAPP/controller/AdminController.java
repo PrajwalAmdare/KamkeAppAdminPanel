@@ -39,17 +39,23 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.KAMKEAPP.DTOs.ApiResponse;
 import com.KAMKEAPP.DTOs.ExpertiseDTO;
+import com.KAMKEAPP.DTOs.MembershipDTO;
 import com.KAMKEAPP.DTOs.SkillsDTO;
 import com.KAMKEAPP.DTOs.TypeOfProfessionDTO;
 import com.KAMKEAPP.model.Banner;
+import com.KAMKEAPP.model.Consultancy;
 import com.KAMKEAPP.model.Customer;
 import com.KAMKEAPP.model.Expertise;
+import com.KAMKEAPP.model.InstallationWork;
 import com.KAMKEAPP.model.Manufacturer;
+import com.KAMKEAPP.model.MemberShip;
 import com.KAMKEAPP.model.SpecificRegistrationMaster;
 import com.KAMKEAPP.model.TypeOfProfession;
+import com.KAMKEAPP.model.WorkIsFor;
 import com.KAMKEAPP.repo.TypeOfProfessionRepository;
 import com.KAMKEAPP.model.MembershipPlan;
 import com.KAMKEAPP.model.Qualification;
+import com.KAMKEAPP.model.RepairingWork;
 import com.KAMKEAPP.model.Role;
 import com.KAMKEAPP.model.Seller;
 import com.KAMKEAPP.model.SellerType;
@@ -841,5 +847,82 @@ public class AdminController {
 		String name = filename.substring(0, dotIndex);
 		String extension = filename.substring(dotIndex);
 		return name + "_" + counter + extension;
+	}
+	
+	@PostMapping("/saveMembership")
+	public ResponseEntity<ApiResponse> saveMemberShip(@RequestBody MemberShip membership) {
+		try {
+			MemberShip savedmember = userService.saveMembership(membership);
+			return ResponseEntity.ok(new ApiResponse("success", "MemberShip saved successfully", savedmember));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Failed to save MemberShip", null));
+		}
+	}
+	
+	@GetMapping("/getAllMemberShip")
+	public ResponseEntity<ApiResponse> getAllMemberShip() {
+		try {
+			List<MembershipDTO> member = userService.getAllMemberShip();
+			return ResponseEntity.ok(new ApiResponse("success", "Membership retrieved successfully", member));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Failed to retrieve Membership", null));
+		}
+	}
+	
+	@DeleteMapping("/deleteMembershipById/{id}")
+	public ResponseEntity<ApiResponse> deleteMemberShipById(@PathVariable Long id) {
+		try {
+			userService.deleteMembershipById(id);
+			return ResponseEntity.ok(new ApiResponse("success", "Membership deleted successfully", null));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Failed to delete membership", null));
+		}
+	}
+	
+	@PostMapping("/saveWorkIsFor")
+	public ResponseEntity<ApiResponse> saveSkill(@RequestBody WorkIsFor workisfor) {
+		try {
+			WorkIsFor savedWorkIsFor = userService.saveWorkIsFor(workisfor);
+			return ResponseEntity.ok(new ApiResponse("success", "Work Is For saved successfully", savedWorkIsFor));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Failed to save Work Is For", null));
+		}
+	}
+	
+	@PostMapping("/saveInstallationWork")
+	public ResponseEntity<ApiResponse> saveInstallationWork(@RequestBody InstallationWork installationWork) {
+		try {
+			InstallationWork savedInstallationWork = userService.saveInstallationWork(installationWork);
+			return ResponseEntity.ok(new ApiResponse("success", "Installation Work saved successfully", savedInstallationWork));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Failed to save Installation Work", null));
+		}
+	}
+	
+	@PostMapping("/saveRepairingWork")
+	public ResponseEntity<ApiResponse> saveRepairingWork(@RequestBody RepairingWork repairingWork) {
+		try {
+			RepairingWork savedRepairingWork = userService.saveRepairingWork(repairingWork);
+			return ResponseEntity.ok(new ApiResponse("success", "Repairing Work saved successfully", savedRepairingWork));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Failed to save Repairing Work", null));
+		}
+	}
+	
+	@PostMapping("/saveConsultancy")
+	public ResponseEntity<ApiResponse> saveConsultancy(@RequestBody Consultancy consultancy) {
+		try {
+			Consultancy savedConsultancy = userService.saveConsultancy(consultancy);
+			return ResponseEntity.ok(new ApiResponse("success", "Consultancy saved successfully", savedConsultancy));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Failed to save Consultancy", null));
+		}
 	}
 }

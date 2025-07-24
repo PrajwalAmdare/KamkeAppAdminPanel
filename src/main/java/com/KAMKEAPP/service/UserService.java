@@ -15,12 +15,16 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.KAMKEAPP.DTOs.ApiResponse;
 import com.KAMKEAPP.DTOs.ExpertiseDTO;
+import com.KAMKEAPP.DTOs.MembershipDTO;
 import com.KAMKEAPP.DTOs.ExpertiseDTO;
 import com.KAMKEAPP.DTOs.SkillsDTO;
 import com.KAMKEAPP.DTOs.SkillsDTO;
 import com.KAMKEAPP.DTOs.TypeOfProfessionDTO;
 import com.KAMKEAPP.model.Banner;
+import com.KAMKEAPP.model.Consultancy;
 import com.KAMKEAPP.model.Expertise;
+import com.KAMKEAPP.model.InstallationWork;
+import com.KAMKEAPP.model.MemberShip;
 import com.KAMKEAPP.model.SpecificRegistrationMaster;
 import com.KAMKEAPP.model.TypeOfProfession;
 import com.KAMKEAPP.model.MembershipPlan;
@@ -30,18 +34,24 @@ import com.KAMKEAPP.model.ServiceCategory;
 import com.KAMKEAPP.model.ServiceOrConsultantFor;
 import com.KAMKEAPP.model.Skills;
 import com.KAMKEAPP.model.User;
+import com.KAMKEAPP.model.WorkIsFor;
 import com.KAMKEAPP.repo.BannerRepo;
+import com.KAMKEAPP.repo.ConsultancyRepo;
 import com.KAMKEAPP.repo.ExpertiseRepository;
+import com.KAMKEAPP.repo.InstallationWorkRepo;
+import com.KAMKEAPP.repo.MemberShipRepo;
 import com.KAMKEAPP.repo.SpecificRegistrationMasterRepository;
 import com.KAMKEAPP.repo.TypeOfProfessionRepository;
 import com.KAMKEAPP.repo.MembershipPlanRepository;
 import com.KAMKEAPP.repo.ProductInfoTemplateRepository;
 import com.KAMKEAPP.repo.QualificationRepository;
+import com.KAMKEAPP.repo.RepairingWorkRepo;
 import com.KAMKEAPP.repo.SellerTypeRepository;
 import com.KAMKEAPP.repo.ServiceCategoryRepository;
 import com.KAMKEAPP.repo.ServiceOrConsultantForRepository;
 import com.KAMKEAPP.repo.SkillsRepository;
 import com.KAMKEAPP.repo.UserRepository;
+import com.KAMKEAPP.repo.WorkIsForRepo;
 import com.KAMKEAPP.util.FileNameUtils;
 
 import java.io.File;
@@ -60,6 +70,7 @@ import javax.transaction.Transactional;
 
 import com.KAMKEAPP.model.ProductInfoTemplate;
 import com.KAMKEAPP.model.Qualification;
+import com.KAMKEAPP.model.RepairingWork;
 
 import org.apache.poi.ss.usermodel.*;
 import java.util.ArrayList;
@@ -103,6 +114,21 @@ public class UserService implements UserDetailsService {
 
 	@Autowired
 	private ExpertiseRepository expertiseRepository;
+	
+	@Autowired
+	private MemberShipRepo memberShipRepo;
+	
+	@Autowired
+	private WorkIsForRepo workIsForRepo;
+	
+	@Autowired
+	private InstallationWorkRepo installationWorkRepo;
+	
+	@Autowired
+	private RepairingWorkRepo repairingWorkRepo;
+	
+	@Autowired
+	private ConsultancyRepo consultancyRepo;
 
 	@Value("${upload.directory}")
 	private String uploadDirectory;
@@ -565,5 +591,42 @@ public class UserService implements UserDetailsService {
 	public Optional<User> findByMobileNoAndRole(String mobileNo, Role role) {
 		// TODO Auto-generated method stub
 		return userRepository.findByMobileNoAndRole(mobileNo, role);
+	}
+
+	public MemberShip saveMembership(MemberShip membership) {
+		// TODO Auto-generated method stub
+		return memberShipRepo.save(membership);
+	}
+
+	public List<MembershipDTO> getAllMemberShip() {
+		// TODO Auto-generated method stub
+		List<MemberShip> memberList = memberShipRepo.findAll();
+		return memberList.stream().map(MembershipDTO::new).collect(Collectors.toList());
+	}
+
+	public void deleteMembershipById(Long id) {
+		// TODO Auto-generated method stub
+		memberShipRepo.deleteById(id);
+		
+	}
+
+	public WorkIsFor saveWorkIsFor(WorkIsFor workisfor) {
+		// TODO Auto-generated method stub
+		return workIsForRepo.save(workisfor);
+	}
+
+	public InstallationWork saveInstallationWork(InstallationWork installationWork) {
+		// TODO Auto-generated method stub
+		return installationWorkRepo.save(installationWork);
+	}
+
+	public RepairingWork saveRepairingWork(RepairingWork repairingWork) {
+		// TODO Auto-generated method stub
+		return repairingWorkRepo.save(repairingWork);
+	}
+
+	public Consultancy saveConsultancy(Consultancy consultancy) {
+		// TODO Auto-generated method stub
+		return consultancyRepo.save(consultancy);
 	}
 }
