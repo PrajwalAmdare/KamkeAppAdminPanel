@@ -16,7 +16,7 @@ public class WorkIsFor {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String WorkIsForName;
+    private String workIsForName;
 
     private String providerFor; // Saving providerFor
 
@@ -33,8 +33,8 @@ public class WorkIsFor {
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
-    public String getWorkIsForName() { return WorkIsForName; }
-    public void setWorkIsForName(String WorkIsForName) { this.WorkIsForName = WorkIsForName; }
+    public String getWorkIsForName() { return workIsForName; }
+    public void setWorkIsForName(String workIsForName) { this.workIsForName = workIsForName; }
 
     public String getProviderFor() { return providerFor; }
     public void setProviderFor(String providerFor) { this.providerFor = providerFor; }

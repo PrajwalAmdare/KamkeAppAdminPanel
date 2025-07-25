@@ -38,10 +38,14 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.KAMKEAPP.DTOs.ApiResponse;
+import com.KAMKEAPP.DTOs.ConsultancyDTO;
 import com.KAMKEAPP.DTOs.ExpertiseDTO;
+import com.KAMKEAPP.DTOs.InstallationWorkDTO;
 import com.KAMKEAPP.DTOs.MembershipDTO;
+import com.KAMKEAPP.DTOs.RepairingWorkDTO;
 import com.KAMKEAPP.DTOs.SkillsDTO;
 import com.KAMKEAPP.DTOs.TypeOfProfessionDTO;
+import com.KAMKEAPP.DTOs.WorkIsForDTO;
 import com.KAMKEAPP.model.Banner;
 import com.KAMKEAPP.model.Consultancy;
 import com.KAMKEAPP.model.Customer;
@@ -883,13 +887,35 @@ public class AdminController {
 	}
 	
 	@PostMapping("/saveWorkIsFor")
-	public ResponseEntity<ApiResponse> saveSkill(@RequestBody WorkIsFor workisfor) {
+	public ResponseEntity<ApiResponse> saveWorkIsFor(@RequestBody WorkIsFor workisfor) {
 		try {
 			WorkIsFor savedWorkIsFor = userService.saveWorkIsFor(workisfor);
 			return ResponseEntity.ok(new ApiResponse("success", "Work Is For saved successfully", savedWorkIsFor));
 		} catch (Exception e) {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
 					.body(new ApiResponse("error", "Failed to save Work Is For", null));
+		}
+	}
+	
+	@GetMapping("/getAllWorkIsFor")
+	public ResponseEntity<ApiResponse> getAllWorkIsFor() {
+		try {
+			List<WorkIsForDTO> work = userService.getAllWorkIsFor();
+			return ResponseEntity.ok(new ApiResponse("success", "Work Is For retrieved successfully", work));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Failed to retrieve Work Is For", null));
+		}
+	}
+	
+	@DeleteMapping("/deleteWorkIsForById/{id}")
+	public ResponseEntity<ApiResponse> deleteWorkIsForById(@PathVariable Long id) {
+		try {
+			userService.deleteWorkIsForById(id);
+			return ResponseEntity.ok(new ApiResponse("success", "Work Is For deleted successfully", null));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Failed to delete Work Is For", null));
 		}
 	}
 	
@@ -904,6 +930,28 @@ public class AdminController {
 		}
 	}
 	
+	@GetMapping("/getAllInstallmentWork")
+	public ResponseEntity<ApiResponse> getAllInstallmentWork() {
+		try {
+			List<InstallationWorkDTO> installment = userService.getAllInstallmentWork();
+			return ResponseEntity.ok(new ApiResponse("success", "Installment Work retrieved successfully", installment));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Failed to retrieve Installment Work", null));
+		}
+	}
+	
+	@DeleteMapping("/deleteInstallmentWorkById/{id}")
+	public ResponseEntity<ApiResponse> deleteInstallmentWorkById(@PathVariable Long id) {
+		try {
+			userService.deleteInstallmentWorkById(id);
+			return ResponseEntity.ok(new ApiResponse("success", "Installment Work deleted successfully", null));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Failed to delete Installment Work", null));
+		}
+	}
+	
 	@PostMapping("/saveRepairingWork")
 	public ResponseEntity<ApiResponse> saveRepairingWork(@RequestBody RepairingWork repairingWork) {
 		try {
@@ -915,6 +963,28 @@ public class AdminController {
 		}
 	}
 	
+	@GetMapping("/getAllRepairingWork")
+	public ResponseEntity<ApiResponse> getAllRepairingWork() {
+		try {
+			List<RepairingWorkDTO> repairing = userService.getAllRepairingWork();
+			return ResponseEntity.ok(new ApiResponse("success", "Repairing Work retrieved successfully", repairing));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Failed to retrieve Repairing Work", null));
+		}
+	}
+	
+	@DeleteMapping("/deleteRepairingWorkById/{id}")
+	public ResponseEntity<ApiResponse> deleteRepairingWorkById(@PathVariable Long id) {
+		try {
+			userService.deleteRepairingWorkById(id);
+			return ResponseEntity.ok(new ApiResponse("success", "Repairing Work deleted successfully", null));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Failed to delete Repairing Work", null));
+		}
+	}
+	
 	@PostMapping("/saveConsultancy")
 	public ResponseEntity<ApiResponse> saveConsultancy(@RequestBody Consultancy consultancy) {
 		try {
@@ -923,6 +993,28 @@ public class AdminController {
 		} catch (Exception e) {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
 					.body(new ApiResponse("error", "Failed to save Consultancy", null));
+		}
+	}
+	
+	@GetMapping("/getAllConsultancy")
+	public ResponseEntity<ApiResponse> getAllConsultancy() {
+		try {
+			List<ConsultancyDTO> consultant = userService.getAllConsultancy();
+			return ResponseEntity.ok(new ApiResponse("success", "Consultancy retrieved successfully", consultant));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Failed to retrieve Consultancy", null));
+		}
+	}
+	
+	@DeleteMapping("/deleteConsultancyById/{id}")
+	public ResponseEntity<ApiResponse> deleteConsultancyById(@PathVariable Long id) {
+		try {
+			userService.deleteConsultancyById(id);
+			return ResponseEntity.ok(new ApiResponse("success", "Consultancy deleted successfully", null));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Failed to delete Consultancy", null));
 		}
 	}
 }

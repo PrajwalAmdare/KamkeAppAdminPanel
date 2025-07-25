@@ -14,12 +14,16 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.KAMKEAPP.DTOs.ApiResponse;
+import com.KAMKEAPP.DTOs.ConsultancyDTO;
 import com.KAMKEAPP.DTOs.ExpertiseDTO;
+import com.KAMKEAPP.DTOs.InstallationWorkDTO;
 import com.KAMKEAPP.DTOs.MembershipDTO;
+import com.KAMKEAPP.DTOs.RepairingWorkDTO;
 import com.KAMKEAPP.DTOs.ExpertiseDTO;
 import com.KAMKEAPP.DTOs.SkillsDTO;
 import com.KAMKEAPP.DTOs.SkillsDTO;
 import com.KAMKEAPP.DTOs.TypeOfProfessionDTO;
+import com.KAMKEAPP.DTOs.WorkIsForDTO;
 import com.KAMKEAPP.model.Banner;
 import com.KAMKEAPP.model.Consultancy;
 import com.KAMKEAPP.model.Expertise;
@@ -628,5 +632,49 @@ public class UserService implements UserDetailsService {
 	public Consultancy saveConsultancy(Consultancy consultancy) {
 		// TODO Auto-generated method stub
 		return consultancyRepo.save(consultancy);
+	}
+
+	public List<WorkIsForDTO> getAllWorkIsFor() {
+		// TODO Auto-generated method stub
+		List<WorkIsFor> workList = workIsForRepo.findAll();
+		return workList.stream().map(WorkIsForDTO::new).collect(Collectors.toList());
+	}
+
+	public List<InstallationWorkDTO> getAllInstallmentWork() {
+		// TODO Auto-generated method stub
+		List<InstallationWork> installmentList = installationWorkRepo.findAll();
+		return installmentList.stream().map(InstallationWorkDTO::new).collect(Collectors.toList());
+	}
+
+	public List<RepairingWorkDTO> getAllRepairingWork() {
+		// TODO Auto-generated method stub
+		List<RepairingWork> repairingList = repairingWorkRepo.findAll();
+		return repairingList.stream().map(RepairingWorkDTO::new).collect(Collectors.toList());
+	}
+
+	public List<ConsultancyDTO> getAllConsultancy() {
+		// TODO Auto-generated method stub
+		List<Consultancy> consultancyList = consultancyRepo.findAll();
+		return consultancyList.stream().map(ConsultancyDTO::new).collect(Collectors.toList());
+	}
+
+	public void deleteWorkIsForById(Long id) {
+		// TODO Auto-generated method stub
+		workIsForRepo.deleteById(id);
+	}
+
+	public void deleteInstallmentWorkById(Long id) {
+		// TODO Auto-generated method stub
+		installationWorkRepo.deleteById(id);
+	}
+
+	public void deleteRepairingWorkById(Long id) {
+		// TODO Auto-generated method stub
+		repairingWorkRepo.deleteById(id);
+	}
+
+	public void deleteConsultancyById(Long id) {
+		// TODO Auto-generated method stub
+		consultancyRepo.deleteById(id);
 	}
 }

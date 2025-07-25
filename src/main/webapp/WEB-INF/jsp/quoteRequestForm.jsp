@@ -84,8 +84,8 @@
 				</select> <input type="hidden" id="workIsForProviderForId"
 					name="workIsForProviderForId"> <input type="hidden"
 					id="workIsForProviderForName" name="workIsForProviderForName">
-
 			</div>
+
 
 			<div class="col-lg-3">
 				<select id="workIsForProviderFor" required
@@ -97,18 +97,19 @@
 
 			<div class="col-lg-3">
 				<div class="d-flex flex-column formFields">
-					<input type="text" id="workIsFor" placeholder="work Is For" required />
+					<input type="text" id="workIsFor" placeholder="work Is For"
+						required />
 				</div>
 			</div>
 		</div>
 		<div class="row plan-header mb-4 mb-sm-4">
 			<div class="col-lg-2 col-6 text-center mt-sm-0 mt-4">
-				<button class="btn btn-primary" onclick="saveworkIsFor()">Save</button>
+				<button type="button" class="btn btn-primary" onclick="saveWorkIsFor()">Save</button>
 			</div>
 
 			<div class="col-lg-2 col-6 text-center mt-sm-0 mt-4">
 				<div class="col-lg-2">
-					<button class="btn btn-success view-skills-btn" type="button"
+					<button class="btn btn-success view-workisfor-btn" type="button"
 						data-toggle="modal" data-target="#workIsForModal">View</button>
 				</div>
 			</div>
@@ -116,14 +117,14 @@
 
 
 		<!-- Modal for Viewing Skills -->
-		<div class="modal fade" id="workIsForModal" tabindex="-1" role="dialog"
-			aria-labelledby="serviceModalLabel" aria-hidden="true">
+		<div class="modal fade" id="workIsForModal" tabindex="-1"
+			role="dialog" aria-labelledby="serviceModalLabel" aria-hidden="true">
 			<div class="modal-dialog modal-lg">
 				<div class="modal-content">
 					<div class="modal-header">
 						<h4>Work List</h4>
-						<input type="text" id="searchSkill" class="form-control ml-3"
-							placeholder="Search Work" onkeyup="search Work()">
+						<input type="text" id="searchWorkIsFor" class="form-control ml-3"
+							placeholder="Search Work" onkeyup="searchWorkIsFor()">
 						<button type="button" class="close" data-dismiss="modal">&times;</button>
 					</div>
 					<div class="modal-body">
@@ -133,7 +134,7 @@
 									<th>Sr. No</th>
 									<th>Type of Profession</th>
 									<th>Provider For</th>
-									<th>Skill</th>
+									<th>Work Is For</th>
 									<th>Actions</th>
 								</tr>
 							</thead>
@@ -160,24 +161,27 @@
 					<option value="">Select Provider For</option>
 				</select> <input type="hidden" id="installationWorkProviderForId"
 					name="installationWorkProviderForId"> <input type="hidden"
-					id="installationWorkProviderForName" name="installationWorkProviderForName">
+					id="installationWorkProviderForName"
+					name="installationWorkProviderForName">
 			</div>
 
 			<div class="col-lg-3">
 				<div class="d-flex flex-column formFields">
-					<input type="text" id="installationWork" placeholder="Installation Work" required />
+					<input type="text" id="installationWork"
+						placeholder="Installation Work" required />
 				</div>
 			</div>
 		</div>
 		<div class="row plan-header mb-4 mb-sm-4">
 			<div class="col-lg-2 col-6 text-center mt-sm-0 mt-4">
-				<button class="btn btn-primary" onclick="saveinstallationWork()">Save</button>
+				<button class="btn btn-primary" onclick="saveInstallmentWork()">Save</button>
 			</div>
 
 			<div class="col-lg-2 col-6 text-center mt-sm-0 mt-4">
 				<div class="col-lg-2">
-					<button class="btn btn-success view-installationWork-btn" type="button"
-						data-toggle="modal" data-target="#installationWorkModal">View</button>
+					<button class="btn btn-success view-installationWork-btn"
+						type="button" data-toggle="modal"
+						data-target="#installationWorkModal">View</button>
 				</div>
 			</div>
 		</div>
@@ -189,8 +193,8 @@
 				<div class="modal-content">
 					<div class="modal-header">
 						<h4>Installation List</h4>
-						<input type="text" id="searchExpertise" class="form-control ml-3"
-							placeholder="Search Expertise..." onkeyup="searchExpertise()">
+						<input type="text" id="searchInstallmentWork" class="form-control ml-3"
+							placeholder="Search Expertise..." onkeyup="searchInstallmentWork()">
 						<button type="button" class="close" data-dismiss="modal">&times;</button>
 					</div>
 					<div class="modal-body">
@@ -200,7 +204,7 @@
 									<th>Sr. No</th>
 									<th>Type of Profession</th>
 									<th>Provider For</th>
-									<th>Expertise</th>
+									<th>Installment Work</th>
 									<th>Actions</th>
 								</tr>
 							</thead>
@@ -228,7 +232,8 @@
 					<option value="">Select Provider For</option>
 				</select> <input type="hidden" id="repairingWorkProviderForId"
 					name="repairingWorkProviderForId"> <input type="hidden"
-					id="repairingWorkProviderForName" name="repairingWorkProviderForName">
+					id="repairingWorkProviderForName"
+					name="repairingWorkProviderForName">
 			</div>
 
 			<div class="col-lg-3">
@@ -241,14 +246,15 @@
 
 		<div class="row plan-header mb-4 mb-sm-4">
 			<div class="col-lg-2 col-6 text-center mt-sm-0 mt-4">
-				<button class="btn btn-primary" onclick="saveMemberShip()">Save</button>
+				<button class="btn btn-primary" onclick="saveRepairingWork()">Save</button>
 			</div>
 
 			<div class="col-lg-2 col-6 text-center mt-sm-0 mt-4">
 				<div class="col-lg-2">
 					<!-- ✅ Corrected data-target -->
-					<button class="btn btn-success view-repairingWork-btn" type="button"
-						data-toggle="modal" data-target="#repairingWorkModal">View</button>
+					<button class="btn btn-success view-repairingWork-btn"
+						type="button" data-toggle="modal"
+						data-target="#repairingWorkModal">View</button>
 				</div>
 			</div>
 		</div>
@@ -260,9 +266,9 @@
 				<div class="modal-content">
 					<div class="modal-header d-flex justify-content-between w-100">
 						<h4>Repairing List</h4>
-						<input type="text" id="searchRepairingWork" class="form-control ml-3"
-							placeholder="Search Repairing Work" onkeyup="searchrepairingWork()"
-							style="width: 50%;">
+						<input type="text" id="searchRepairingWork"
+							class="form-control ml-3" placeholder="Search Repairing Work"
+							onkeyup="searchRepairingWork()" style="width: 50%;">
 						<button type="button" class="close ml-3" data-dismiss="modal">&times;</button>
 					</div>
 					<div class="modal-body">
@@ -272,7 +278,7 @@
 									<th>Sr. No</th>
 									<th>Type of Profession</th>
 									<th>Provider For</th>
-									<th>MemberShip</th>
+									<th>Repairing Work</th>
 									<th>Actions</th>
 								</tr>
 							</thead>
@@ -304,8 +310,8 @@
 
 			<div class="col-lg-3">
 				<div class="d-flex flex-column formFields">
-					<input type="text" id="consultancy"
-						placeholder="Consultancy" required />
+					<input type="text" id="consultancy" placeholder="Consultancy"
+						required />
 				</div>
 			</div>
 		</div>
@@ -331,8 +337,8 @@
 				<div class="modal-content">
 					<div class="modal-header d-flex justify-content-between w-100">
 						<h4>Consultancy List</h4>
-						<input type="text" id="searchConsultant" class="form-control ml-3"
-							placeholder="Search Consultant" onkeyup="searchConsultant()"
+						<input type="text" id="searchConsultancy" class="form-control ml-3"
+							placeholder="Search Consultant" onkeyup="searchConsultancy()"
 							style="width: 50%;">
 						<button type="button" class="close ml-3" data-dismiss="modal">&times;</button>
 					</div>
@@ -343,7 +349,7 @@
 									<th>Sr. No</th>
 									<th>Type of Profession</th>
 									<th>Provider For</th>
-									<th>MemberShip</th>
+									<th>Consultancy</th>
 									<th>Actions</th>
 								</tr>
 							</thead>
