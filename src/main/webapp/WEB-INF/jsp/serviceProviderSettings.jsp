@@ -161,8 +161,11 @@
 				<div class="modal-content">
 					<div class="modal-header">
 						<h4>Provider For List</h4>
-						<input type="text" id="searchProviderFor" class="form-control ml-3" style = "width:350px; margin-left: 100px;"
-							placeholder="Search Provider For..." onkeyup="searchProviderFor()">
+						<input type="text" id="searchProviderFor"
+							class="form-control ml-3"
+							style="width: 350px; margin-left: 100px;"
+							placeholder="Search Provider For..."
+							onkeyup="searchProviderFor()">
 						<button type="button" class="close" data-dismiss="modal">&times;</button>
 					</div>
 					<div class="modal-body">
@@ -287,6 +290,7 @@
 				</div>
 			</div>
 		</div>
+
 		<!-- Modal for Viewing Expertise -->
 		<div class="modal fade" id="expertiseModal" tabindex="-1"
 			role="dialog" aria-labelledby="serviceModalLabel" aria-hidden="true">
@@ -315,6 +319,78 @@
 				</div>
 			</div>
 		</div>
+
+		<!-- Specific Registration / MemberShip -->
+		<h6 style="font-weight: 700">Specific Registration / MemberShip</h6>
+
+		<div class="row plan-header mb-4 mb-sm-0">
+			<div class="col-lg-3">
+				<select id="memberShipProfession" class="form-control">
+					<option value="">Select type of profession</option>
+				</select>
+			</div>
+
+			<div class="col-lg-3">
+				<select id="memberShipProviderFor" required
+					class="form-control selectField">
+					<option value="">Select Provider For</option>
+				</select> <input type="hidden" id="memberShipProviderForId"
+					name="memberShipProviderForId"> <input type="hidden"
+					id="memberShipProviderForName" name="memberShipProviderForName">
+			</div>
+
+			<div class="col-lg-3">
+				<div class="d-flex flex-column formFields">
+					<input type="text" id="specificRegistration"
+						placeholder="Specific Registration" required />
+				</div>
+			</div>
+		</div>
+
+		<div class="row plan-header mb-4 mb-sm-4">
+			<div class="col-lg-2 col-6 text-center mt-sm-0 mt-4">
+				<button class="btn btn-primary" onclick="saveMemberShip()">Save</button>
+			</div>
+
+			<div class="col-lg-2 col-6 text-center mt-sm-0 mt-4">
+				<div class="col-lg-2">
+					<!-- ✅ Corrected data-target -->
+					<button class="btn btn-success view-membership-btn" type="button"
+						data-toggle="modal" data-target="#memberShipModal">View</button>
+				</div>
+			</div>
+		</div>
+
+		<!-- ✅ Corrected: removed '#' from id -->
+		<div class="modal fade" id="memberShipModal" tabindex="-1"
+			role="dialog" aria-labelledby="serviceModalLabel" aria-hidden="true">
+			<div class="modal-dialog modal-lg">
+				<div class="modal-content">
+					<div class="modal-header d-flex justify-content-between w-100">
+						<h4>Specific Registration List</h4>
+						<input type="text" id="searchMemberShip" class="form-control ml-3"
+							placeholder="Search MemberShip" onkeyup="searchmemberShip()"
+							style="width: 50%;">
+						<button type="button" class="close ml-3" data-dismiss="modal">&times;</button>
+					</div>
+					<div class="modal-body">
+						<table class="table">
+							<thead>
+								<tr>
+									<th>Sr. No</th>
+									<th>Type of Profession</th>
+									<th>Provider For</th>
+									<th>MemberShip</th>
+									<th>Actions</th>
+								</tr>
+							</thead>
+							<tbody id="memberShipTableBody"></tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+		</div>
+
 	</main>
 	<script src="js/Admin/serviceProviderSettings.js"></script>
 </body>

@@ -33,7 +33,7 @@
 	;
 </style>
 <body>
-	<aside id="sidebar" class="sidebar" >
+	<aside id="sidebar" class="sidebar">
 		<ul class="sidebar-nav" id="sidebar-nav">
 			<li class="nav-item"><a href="index" class="nav-link"
 				style="display: block"> <i class="bi bi-house-door"
@@ -59,12 +59,17 @@
 							style="font-family: 'Poppins', sans-serif">Banner Setting</span>
 					</a></li>
 
-					<li><a href="serviceProviderSettings"> <i class="bi bi-circle"></i>
-							<span style="font-family: 'Poppins', sans-serif">Service
-								Setting</span>
+					<li><a href="serviceProviderSettings"> <i
+							class="bi bi-circle"></i> <span
+							style="font-family: 'Poppins', sans-serif">Service Setting</span>
 					</a></li>
 					<li><a href="otherMasterSetting"> <i class="bi bi-circle"></i>
-							<span style="font-family: 'Poppins', sans-serif">Other Master Settings</span>
+							<span style="font-family: 'Poppins', sans-serif">Other
+								Master Settings</span>
+					</a></li>
+					<li><a href="quoteRequestForm"> <i class="bi bi-circle"></i>
+							<span style="font-family: 'Poppins', sans-serif">Quote
+								Request Form </span>
 					</a></li>
 
 				</ul></li>
@@ -101,16 +106,17 @@
 					data-bs-parent="#service-nav">
 					<li><a href="unverifiedServiceProvider"> <i
 							class="bi bi-circle"></i> <span
-							style="font-family: 'Poppins', sans-serif">Unverified Service
-								Provider</span>
-					</a></li>
-					
-					<li><a href="verifiedServiceProvider"> <i
-							class="bi bi-circle"></i> <span
-							style="font-family: 'Poppins', sans-serif">Verified Service Provider</span>
+							style="font-family: 'Poppins', sans-serif">Unverified
+								Service Provider</span>
 					</a></li>
 
-					
+					<li><a href="verifiedServiceProvider"> <i
+							class="bi bi-circle"></i> <span
+							style="font-family: 'Poppins', sans-serif">Verified
+								Service Provider</span>
+					</a></li>
+
+
 				</ul></li>
 
 			<li class="nav-item"><a class="nav-link collapsed"
@@ -138,12 +144,12 @@
 							class="bi bi-circle"></i> <span
 							style="font-family: 'Poppins', sans-serif">Unverfied BO/MFG</span>
 					</a></li> -->
-					
+
 					<!-- <li><a href="verifiedBomfg"> <i
 							class="bi bi-circle"></i> <span
 							style="font-family: 'Poppins', sans-serif">Verified BO/MFG</span>
 					</a></li> -->
-					
+
 				</ul></li>
 
 			<li class="nav-item"><a class="nav-link collapsed"
@@ -165,7 +171,7 @@
 					<!-- <li><a href="#"> <i class="bi bi-circle"></i> <span
 							style="font-family: 'Poppins', sans-serif">List Of Brand/Product</span>
 					</a></li> -->
-						<!-- <li><a href="unverifiedSellers"> <i
+					<!-- <li><a href="unverifiedSellers"> <i
 								class="bi bi-circle"></i> <span
 								style="font-family: 'Poppins', sans-serif">Unverfied Sellers</span>
 						</a></li>
@@ -175,8 +181,7 @@
 								style="font-family: 'Poppins', sans-serif">Verfied Sellers
 								</span>
 						</a></li> -->
-				</ul>
-				</li>
+				</ul></li>
 
 			<li class="nav-item"><a class="nav-link collapsed"
 				data-bs-target="#subscription-plan" data-bs-toggle="collapse">

@@ -1,7 +1,7 @@
 $(document).ready(function() {
 	populateProfessionsDropdown();
 
-	$("#skillsProfession, #expertiseProfession").on("change", function() {
+	$("#skillsProfession, #expertiseProfession, #memberShipProfession").on("change", function() {
 		let selectedProfessionId = $(this).val();
 		if (selectedProfessionId) {
 			populateServiceDropdown(selectedProfessionId);
@@ -88,7 +88,7 @@ function populateProfessionsDropdown() {
 				return;
 			}
 
-			let dropdowns = ["#providerProfession", "#skillsProfession", "#expertiseProfession"];
+			let dropdowns = ["#providerProfession", "#skillsProfession", "#expertiseProfession, #memberShipProfession"];
 
 			dropdowns.forEach(selector => {
 				let dropdown = $(selector);
@@ -259,7 +259,8 @@ function populateServiceDropdown(selectedProfessionId) {
 
 			let dropdowns = [
 				{ selector: "#skillsProviderFor", hiddenId: "#skillsProviderForId", hiddenName: "#skillsProviderForName" },
-				{ selector: "#expertiseProviderFor", hiddenId: "#expertiseProviderForId", hiddenName: "#expertiseProviderForName" }
+				{ selector: "#expertiseProviderFor", hiddenId: "#expertiseProviderForId", hiddenName: "#expertiseProviderForName" },
+				{ selector: "#memberShipProviderFor", hiddenId: "#memberShipProviderForId", hiddenName: "#memberShipProviderForName" }
 			];
 
 			dropdowns.forEach(({ selector, hiddenId, hiddenName }) => {
@@ -513,6 +514,10 @@ $(document).on("click", ".view-expertise-btn", function() {
 	fetchExpertise();
 });
 
+$(document).on("click", ".view-membership-btn", function() {
+	fetchMemberShip();
+});
+
 
 function deleteExpertise(id) {
 	if (!confirm("Are you sure you want to delete this expertise?")) return;
@@ -563,4 +568,108 @@ function previewBannerImage() {
 		preview.attr("src", e.target.result).show(); // Show preview
 	};
 	reader.readAsDataURL(file);
+}
+
+function saveMemberShip() {
+	let typeOfProfession = $("#memberShipProfession").val().trim();
+	let providerFor = $("#memberShipProviderForName").val().trim();
+	let memberShipName = $("#specificRegistration").val();
+	let serviceId = $("#memberShipProviderForId").val();
+	if (!typeOfProfession) {
+		alert("Please select a profession type.");
+		return;
+	}
+	if (!providerFor) {
+		alert("Please enter service or consultant details.");
+		return;
+	}
+	if (!memberShipName) {
+		alert("Please entre MemberShip.");
+		return;
+	}
+
+	let requestData = {
+		memberShipName: memberShipName,
+		providerFor: providerFor,
+		typeOfProfession: { id: parseInt(typeOfProfession) },
+		service: { id: parseInt(serviceId) }
+	};
+
+	$.ajax({
+		url: "api/admin/saveMembership",
+		type: "POST",
+		contentType: "application/json",
+		data: JSON.stringify(requestData),
+		success: function(response) {
+			alert(response.message);
+		},
+		error: function() {
+			alert("Failed to save Expertise");
+		}
+	});
+}
+
+function fetchMemberShip() {
+	$.ajax({
+		url: "api/admin/getAllMemberShip",
+		method: "GET",
+		success: function(response) {
+			let tableBody = $("#memberShipTableBody").empty();
+
+			if (!response.data || response.data.length === 0) {
+				tableBody.append(`<tr><td colspan="5" class="text-center">No skills found.</td></tr>`);
+				return;
+			}
+
+			response.data.forEach((members, index) => {
+				let typeOfProfession = members.typeOfProfession ? members.typeOfProfession : "N/A";
+				let providerFor = members.providerFor ? members.providerFor : "Unknown";
+				let memberShipName = members.memberShipName ? members.memberShipName : "Unknown";
+
+				tableBody.append(`
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${typeOfProfession}</td>
+                        <td>${providerFor}</td>
+                        <td>${memberShipName}</td>
+                        <td>
+                            <button class="btn btn-danger btn-sm" onclick="deleteMembership(${members.id})">
+                                <i class="fa fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `);
+			});
+		},
+		error: function(xhr) {
+			console.error("Error fetching membership:", xhr.responseText);
+			alert("Failed to fetch membership.");
+		}
+	});
+}
+
+function deleteMembership(id) {
+	if (!confirm("Are you sure you want to delete this Membership?")) return;
+
+	$.ajax({
+		url: `api/admin/deleteMembershipById/${id}`,
+		type: "DELETE",
+		success: function() {
+			alert("MemberShip deleted successfully!");
+			fetchMemberShip();
+		},
+		error: function() {
+			alert("Failed to delete Membership. Please try again.");
+		}
+	});
+}
+
+function searchmemberShip() {
+	let input = document.getElementById("searchMemberShip").value.toLowerCase();
+	let rows = document.querySelectorAll("#memberShipTableBody tr");
+
+	rows.forEach(row => {
+		let text = row.innerText.toLowerCase();
+		row.style.display = text.includes(input) ? "" : "none";
+	});
 }

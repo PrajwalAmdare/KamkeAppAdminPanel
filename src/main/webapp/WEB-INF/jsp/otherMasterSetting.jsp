@@ -151,7 +151,7 @@
 				</div>
 
 
-				<p>Enter Type Of Specific Registration and Membership</p>
+				 <!-- <p>Enter Type Of Specific Registration and Membership</p>
 				<div class="row plan-header mb-4 mb-sm-0">
 					<div class="col-lg-3">
 						<div class="d-flex flex-column formFields">
@@ -198,7 +198,7 @@
 															</tr>
 														</thead>
 														<tbody id="tableBody1">
-															<!-- <tr>
+															<tr>
 																<th scope="row">1</th>
 																<td>Mark</td>
 
@@ -211,8 +211,8 @@
 																	</button>
 
 																</td>
-															</tr> -->
-															<!-- Data will be loaded dynamically -->
+															</tr>
+															Data will be loaded dynamically
 														</tbody>
 													</table>
 												</div>
@@ -223,7 +223,7 @@
 							</div>
 						</div>
 					</div>
-				</div>
+				</div> -->
 
 				<p>Enter Type Of Seller</p>
 				<div class="row plan-header mb-4 mb-sm-0">

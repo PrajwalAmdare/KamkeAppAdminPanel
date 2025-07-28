@@ -38,18 +38,28 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.KAMKEAPP.DTOs.ApiResponse;
+import com.KAMKEAPP.DTOs.ConsultancyDTO;
 import com.KAMKEAPP.DTOs.ExpertiseDTO;
+import com.KAMKEAPP.DTOs.InstallationWorkDTO;
+import com.KAMKEAPP.DTOs.MembershipDTO;
+import com.KAMKEAPP.DTOs.RepairingWorkDTO;
 import com.KAMKEAPP.DTOs.SkillsDTO;
 import com.KAMKEAPP.DTOs.TypeOfProfessionDTO;
+import com.KAMKEAPP.DTOs.WorkIsForDTO;
 import com.KAMKEAPP.model.Banner;
+import com.KAMKEAPP.model.Consultancy;
 import com.KAMKEAPP.model.Customer;
 import com.KAMKEAPP.model.Expertise;
+import com.KAMKEAPP.model.InstallationWork;
 import com.KAMKEAPP.model.Manufacturer;
+import com.KAMKEAPP.model.MemberShip;
 import com.KAMKEAPP.model.SpecificRegistrationMaster;
 import com.KAMKEAPP.model.TypeOfProfession;
+import com.KAMKEAPP.model.WorkIsFor;
 import com.KAMKEAPP.repo.TypeOfProfessionRepository;
 import com.KAMKEAPP.model.MembershipPlan;
 import com.KAMKEAPP.model.Qualification;
+import com.KAMKEAPP.model.RepairingWork;
 import com.KAMKEAPP.model.Role;
 import com.KAMKEAPP.model.Seller;
 import com.KAMKEAPP.model.SellerType;
@@ -267,29 +277,29 @@ public class AdminController {
 	// Banner Image
 	@PostMapping("/saveBannerImage")
 	public ResponseEntity<Map<String, Object>> uploadFile(@RequestParam("image") MultipartFile file) {
-	    Map<String, Object> response = new HashMap<>();
+		Map<String, Object> response = new HashMap<>();
 
-	    if (file.isEmpty()) {
-	        response.put("status", "error");
-	        response.put("message", "File is empty");
-	        return ResponseEntity.badRequest().body(response);
-	    }
+		if (file.isEmpty()) {
+			response.put("status", "error");
+			response.put("message", "File is empty");
+			return ResponseEntity.badRequest().body(response);
+		}
 
-	    try {
-	        String storedFileName = userService.saveBannerImage(file, uploadDirectory);  // Injected via @Value
-	        String fileUrl = "/uploads/" + storedFileName;  // Relative URL for front-end access
+		try {
+			String storedFileName = userService.saveBannerImage(file, uploadDirectory); // Injected via @Value
+			String fileUrl = "/uploads/" + storedFileName; // Relative URL for front-end access
 
-	        response.put("status", "success");
-	        response.put("message", "File uploaded successfully");
-	        response.put("fileUrl", fileUrl);  // Optional: return full URL if needed
+			response.put("status", "success");
+			response.put("message", "File uploaded successfully");
+			response.put("fileUrl", fileUrl); // Optional: return full URL if needed
 
-	        return ResponseEntity.ok(response);
+			return ResponseEntity.ok(response);
 
-	    } catch (IOException e) {
-	        response.put("status", "error");
-	        response.put("message", "File upload failed: " + e.getMessage());
-	        return ResponseEntity.internalServerError().body(response);
-	    }
+		} catch (IOException e) {
+			response.put("status", "error");
+			response.put("message", "File upload failed: " + e.getMessage());
+			return ResponseEntity.internalServerError().body(response);
+		}
 	}
 
 	@GetMapping("/getAllBannerImages")
@@ -467,148 +477,151 @@ public class AdminController {
 	// MemberServiceMaster endpoints
 	@PostMapping("/saveSpecificRegistrationMaster")
 	public ResponseEntity<ApiResponse> saveSpecificRegistrationMaster(@RequestBody SpecificRegistrationMaster entity) {
-	    try {
-	        // Validate input
-	        if (entity.getMembershipType() == null || entity.getMembershipType().isEmpty()) {
-	            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-	                    .body(new ApiResponse("error", "Membership type cannot be null or empty.", null));
-	        }
+		try {
+			// Validate input
+			if (entity.getMembershipType() == null || entity.getMembershipType().isEmpty()) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new ApiResponse("error", "Membership type cannot be null or empty.", null));
+			}
 
-	        // Save entity
-	        SpecificRegistrationMaster savedEntity = userService.saveSpecificRegistrationMaster(entity);
-	        return ResponseEntity.ok(new ApiResponse("success", "Member Service Master saved successfully.", savedEntity));
-	    } catch (Exception e) {
-	        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-	                .body(new ApiResponse("error", "Something went wrong: " + e.getMessage(), null));
-	    }
+			// Save entity
+			SpecificRegistrationMaster savedEntity = userService.saveSpecificRegistrationMaster(entity);
+			return ResponseEntity
+					.ok(new ApiResponse("success", "Member Service Master saved successfully.", savedEntity));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Something went wrong: " + e.getMessage(), null));
+		}
 	}
 
 	@DeleteMapping("/deleteSpecificRegistrationMaster/{id}")
 	public ResponseEntity<ApiResponse> deleteSpecificRegistrationMaster(@PathVariable Long id) {
-	    try {
-	        // Delete entity
-	        userService.deleteSpecificRegistrationMaster(id);
-	        Map<String, Long> responseData = new HashMap<>();
-	        responseData.put("deletedId", id);
-	        return ResponseEntity.ok(new ApiResponse("success", "Member Service Master deleted successfully.", responseData));
-	    } catch (Exception e) {
-	        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-	                .body(new ApiResponse("error", "Something went wrong: " + e.getMessage(), null));
-	    }
+		try {
+			// Delete entity
+			userService.deleteSpecificRegistrationMaster(id);
+			Map<String, Long> responseData = new HashMap<>();
+			responseData.put("deletedId", id);
+			return ResponseEntity
+					.ok(new ApiResponse("success", "Member Service Master deleted successfully.", responseData));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Something went wrong: " + e.getMessage(), null));
+		}
 	}
 
 	@GetMapping("/getSpecificRegistrationMaster")
 	public ResponseEntity<ApiResponse> getAllSpecificRegistrationMaster() {
-	    try {
-	        // Retrieve all entities
-	        List<SpecificRegistrationMaster> entities = userService.getAllSpecificRegistrationMaster();
-	        if (entities.isEmpty()) {
-	            return ResponseEntity.status(HttpStatus.NO_CONTENT)
-	                    .body(new ApiResponse("success", "No Member Service Masters found.", null));
-	        }
-	        return ResponseEntity.ok(new ApiResponse("success", "Member Service Masters retrieved successfully.", entities));
-	    } catch (Exception e) {
-	        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-	                .body(new ApiResponse("error", "Something went wrong: " + e.getMessage(), null));
-	    }
+		try {
+			// Retrieve all entities
+			List<SpecificRegistrationMaster> entities = userService.getAllSpecificRegistrationMaster();
+			if (entities.isEmpty()) {
+				return ResponseEntity.status(HttpStatus.NO_CONTENT)
+						.body(new ApiResponse("success", "No Member Service Masters found.", null));
+			}
+			return ResponseEntity
+					.ok(new ApiResponse("success", "Member Service Masters retrieved successfully.", entities));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Something went wrong: " + e.getMessage(), null));
+		}
 	}
 
 	// Qualification endpoints
 	@PostMapping("/saveQualification")
 	public ResponseEntity<ApiResponse> saveQualification(@RequestBody Qualification entity) {
-	    try {
-	        // Validate input
-	        if (entity.getQualificationName() == null || entity.getQualificationName().isEmpty()) {
-	            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-	                    .body(new ApiResponse("error", "Qualification name cannot be null or empty.", null));
-	        }
+		try {
+			// Validate input
+			if (entity.getQualificationName() == null || entity.getQualificationName().isEmpty()) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new ApiResponse("error", "Qualification name cannot be null or empty.", null));
+			}
 
-	        // Save entity
-	        Qualification savedEntity = userService.saveQualification(entity);
-	        return ResponseEntity.ok(new ApiResponse("success", "Qualification saved successfully.", savedEntity));
-	    } catch (Exception e) {
-	        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-	                .body(new ApiResponse("error", "Something went wrong: " + e.getMessage(), null));
-	    }
+			// Save entity
+			Qualification savedEntity = userService.saveQualification(entity);
+			return ResponseEntity.ok(new ApiResponse("success", "Qualification saved successfully.", savedEntity));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Something went wrong: " + e.getMessage(), null));
+		}
 	}
 
 	@DeleteMapping("/deleteQualification/{id}")
 	public ResponseEntity<ApiResponse> deleteQualification(@PathVariable Long id) {
-	    try {
-	        // Delete entity
-	        userService.deleteQualification(id);
-	        Map<String, Long> responseData = new HashMap<>();
-	        responseData.put("deletedId", id);
-	        return ResponseEntity.ok(new ApiResponse("success", "Qualification deleted successfully.", responseData));
-	    } catch (Exception e) {
-	        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-	                .body(new ApiResponse("error", "Something went wrong: " + e.getMessage(), null));
-	    }
+		try {
+			// Delete entity
+			userService.deleteQualification(id);
+			Map<String, Long> responseData = new HashMap<>();
+			responseData.put("deletedId", id);
+			return ResponseEntity.ok(new ApiResponse("success", "Qualification deleted successfully.", responseData));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Something went wrong: " + e.getMessage(), null));
+		}
 	}
 
 	@GetMapping("/getQualification")
 	public ResponseEntity<ApiResponse> getAllQualifications() {
-	    try {
-	        // Retrieve all entities
-	        List<Qualification> entities = userService.getAllQualifications();
-	        if (entities.isEmpty()) {
-	            return ResponseEntity.status(HttpStatus.NO_CONTENT)
-	                    .body(new ApiResponse("success", "No qualifications found.", null));
-	        }
-	        return ResponseEntity.ok(new ApiResponse("success", "Qualifications retrieved successfully.", entities));
-	    } catch (Exception e) {
-	        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-	                .body(new ApiResponse("error", "Something went wrong: " + e.getMessage(), null));
-	    }
+		try {
+			// Retrieve all entities
+			List<Qualification> entities = userService.getAllQualifications();
+			if (entities.isEmpty()) {
+				return ResponseEntity.status(HttpStatus.NO_CONTENT)
+						.body(new ApiResponse("success", "No qualifications found.", null));
+			}
+			return ResponseEntity.ok(new ApiResponse("success", "Qualifications retrieved successfully.", entities));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Something went wrong: " + e.getMessage(), null));
+		}
 	}
 
 	// SellerType endpoints
 	@PostMapping("/saveSellerType")
 	public ResponseEntity<ApiResponse> saveSellerType(@RequestBody SellerType entity) {
-	    try {
-	        // Validate input
-	        if (entity.getSellerType() == null || entity.getSellerType().isEmpty()) {
-	            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-	                    .body(new ApiResponse("error", "Seller Type cannot be null or empty.", null));
-	        }
+		try {
+			// Validate input
+			if (entity.getSellerType() == null || entity.getSellerType().isEmpty()) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new ApiResponse("error", "Seller Type cannot be null or empty.", null));
+			}
 
-	        // Save entity
-	        SellerType savedEntity = userService.saveSellerType(entity);
-	        return ResponseEntity.ok(new ApiResponse("success", "Seller Type saved successfully.", savedEntity));
-	    } catch (Exception e) {
-	        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-	                .body(new ApiResponse("error", "Something went wrong: " + e.getMessage(), null));
-	    }
+			// Save entity
+			SellerType savedEntity = userService.saveSellerType(entity);
+			return ResponseEntity.ok(new ApiResponse("success", "Seller Type saved successfully.", savedEntity));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Something went wrong: " + e.getMessage(), null));
+		}
 	}
 
 	@DeleteMapping("/deleteSellerType/{id}")
 	public ResponseEntity<ApiResponse> deleteSellerType(@PathVariable Long id) {
-	    try {
-	        // Delete entity
-	        userService.deleteSellerType(id);
-	        Map<String, Long> responseData = new HashMap<>();
-	        responseData.put("deletedId", id);
-	        return ResponseEntity.ok(new ApiResponse("success", "Seller Type deleted successfully.", responseData));
-	    } catch (Exception e) {
-	        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-	                .body(new ApiResponse("error", "Something went wrong: " + e.getMessage(), null));
-	    }
+		try {
+			// Delete entity
+			userService.deleteSellerType(id);
+			Map<String, Long> responseData = new HashMap<>();
+			responseData.put("deletedId", id);
+			return ResponseEntity.ok(new ApiResponse("success", "Seller Type deleted successfully.", responseData));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Something went wrong: " + e.getMessage(), null));
+		}
 	}
 
 	@GetMapping("/getSellerType")
 	public ResponseEntity<ApiResponse> getAllSellerTypes() {
-	    try {
-	        // Retrieve all entities
-	        List<SellerType> entities = userService.getAllSellerTypes();
-	        if (entities.isEmpty()) {
-	            return ResponseEntity.status(HttpStatus.NO_CONTENT)
-	                    .body(new ApiResponse("success", "No Seller Types found.", null));
-	        }
-	        return ResponseEntity.ok(new ApiResponse("success", "Seller Types retrieved successfully.", entities));
-	    } catch (Exception e) {
-	        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-	                .body(new ApiResponse("error", "Something went wrong: " + e.getMessage(), null));
-	    }
+		try {
+			// Retrieve all entities
+			List<SellerType> entities = userService.getAllSellerTypes();
+			if (entities.isEmpty()) {
+				return ResponseEntity.status(HttpStatus.NO_CONTENT)
+						.body(new ApiResponse("success", "No Seller Types found.", null));
+			}
+			return ResponseEntity.ok(new ApiResponse("success", "Seller Types retrieved successfully.", entities));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Something went wrong: " + e.getMessage(), null));
+		}
 	}
 
 	// Master
@@ -677,8 +690,7 @@ public class AdminController {
 
 			ServiceOrConsultantFor savedService = userService.saveServiceOrConsultantFor(service);
 
-			return ResponseEntity
-					.ok(new ApiResponse("success", "Provider For saved successfully", savedService));
+			return ResponseEntity.ok(new ApiResponse("success", "Provider For saved successfully", savedService));
 		} catch (IOException e) {
 			return ResponseEntity.internalServerError()
 					.body(new ApiResponse("error", "File upload failed", e.getMessage()));
@@ -687,31 +699,30 @@ public class AdminController {
 					.body(new ApiResponse("error", "Failed to save Provider For", e.getMessage()));
 		}
 	}
-	
 
 	@GetMapping("/getAllServiceOrConsultantFor")
 	public ResponseEntity<ApiResponse> getAllServiceOrConsultantFor() {
-	    List<ServiceOrConsultantFor> services = userService.getAllServiceOrConsultantFor();
+		List<ServiceOrConsultantFor> services = userService.getAllServiceOrConsultantFor();
 
-	    List<Map<String, Object>> responseList = services.stream().map(service -> {
-	        Map<String, Object> serviceData = new HashMap<>();
-	        serviceData.put("id", service.getId());
-	        serviceData.put("providerFor", service.getProviderFor());
-	        serviceData.put("image", service.getImage());
+		List<Map<String, Object>> responseList = services.stream().map(service -> {
+			Map<String, Object> serviceData = new HashMap<>();
+			serviceData.put("id", service.getId());
+			serviceData.put("providerFor", service.getProviderFor());
+			serviceData.put("image", service.getImage());
 
-	        // Include TypeOfProfession details
-	        if (service.getTypeOfProfession() != null) {
-	            serviceData.put("typeOfProfession", service.getTypeOfProfession().getTypeOfProfession());
-	        } else {
-	            serviceData.put("typeOfProfession", null);
-	        }
+			// Include TypeOfProfession details
+			if (service.getTypeOfProfession() != null) {
+				serviceData.put("typeOfProfession", service.getTypeOfProfession().getTypeOfProfession());
+			} else {
+				serviceData.put("typeOfProfession", null);
+			}
 
-	        return serviceData;
-	    }).collect(Collectors.toList());
+			return serviceData;
+		}).collect(Collectors.toList());
 
-	    return ResponseEntity.ok(new ApiResponse("success", "ServiceOrConsultantFor retrieved successfully", responseList));
+		return ResponseEntity
+				.ok(new ApiResponse("success", "ServiceOrConsultantFor retrieved successfully", responseList));
 	}
-
 
 	@GetMapping("/getAllServiceOrConsultantForByProfession/{typeOfProfessionId}")
 	public ResponseEntity<ApiResponse> getServicesByProfession(@PathVariable Long typeOfProfessionId) {
@@ -745,7 +756,6 @@ public class AdminController {
 					.body(new ApiResponse("error", "Failed to save skill", null));
 		}
 	}
-	 
 
 	@GetMapping("/getAllSkills")
 	public ResponseEntity<ApiResponse> getAllSkills() {
@@ -760,19 +770,18 @@ public class AdminController {
 
 	@GetMapping("/getSkillsByService/{serviceId}")
 	public ResponseEntity<ApiResponse> getSkillsByService(@PathVariable Long serviceId) {
-	    try {
-	        List<Skills> skills = userService.findByServiceOrConsultantForId(serviceId);
-	        
-	        // Convert to DTO
-	        List<SkillsDTO> skillsDTOList = skills.stream().map(SkillsDTO::new).collect(Collectors.toList());
+		try {
+			List<Skills> skills = userService.findByServiceOrConsultantForId(serviceId);
 
-	        return ResponseEntity.ok(new ApiResponse("success", "Skills retrieved successfully", skillsDTOList));
-	    } catch (Exception e) {
-	        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-	                .body(new ApiResponse("error", "Failed to retrieve skills", null));
-	    }
+			// Convert to DTO
+			List<SkillsDTO> skillsDTOList = skills.stream().map(SkillsDTO::new).collect(Collectors.toList());
+
+			return ResponseEntity.ok(new ApiResponse("success", "Skills retrieved successfully", skillsDTOList));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Failed to retrieve skills", null));
+		}
 	}
-
 
 	@DeleteMapping("/deleteSkillById/{id}")
 	public ResponseEntity<ApiResponse> deleteSkillById(@PathVariable Long id) {
@@ -806,14 +815,14 @@ public class AdminController {
 					.body(new ApiResponse("error", "Failed to retrieve Expertise", null));
 		}
 	}
-	
 
 	@GetMapping("/getExpertiseByService/{serviceId}")
 	public ResponseEntity<ApiResponse> getExpertiseByService(@PathVariable Long serviceId) {
 		try {
 			List<Expertise> expertise = userService.findByServiceId(serviceId);
-			
-			 List<ExpertiseDTO> expertiseDTOList = expertise.stream().map(ExpertiseDTO::new).collect(Collectors.toList());
+
+			List<ExpertiseDTO> expertiseDTOList = expertise.stream().map(ExpertiseDTO::new)
+					.collect(Collectors.toList());
 			return ResponseEntity.ok(new ApiResponse("success", "Expertise retrieved successfully", expertiseDTOList));
 		} catch (Exception e) {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -841,5 +850,225 @@ public class AdminController {
 		String name = filename.substring(0, dotIndex);
 		String extension = filename.substring(dotIndex);
 		return name + "_" + counter + extension;
+	}
+
+	@PostMapping("/saveMembership")
+	public ResponseEntity<ApiResponse> saveMemberShip(@RequestBody MemberShip membership) {
+		try {
+			MemberShip savedmember = userService.saveMembership(membership);
+			return ResponseEntity.ok(new ApiResponse("success", "MemberShip saved successfully", savedmember));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Failed to save MemberShip", null));
+		}
+	}
+
+	@GetMapping("/getAllMemberShip")
+	public ResponseEntity<ApiResponse> getAllMemberShip() {
+		try {
+			List<MembershipDTO> member = userService.getAllMemberShip();
+			return ResponseEntity.ok(new ApiResponse("success", "Membership retrieved successfully", member));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Failed to retrieve Membership", null));
+		}
+	}
+
+	@DeleteMapping("/deleteMembershipById/{id}")
+	public ResponseEntity<ApiResponse> deleteMemberShipById(@PathVariable Long id) {
+		try {
+			userService.deleteMembershipById(id);
+			return ResponseEntity.ok(new ApiResponse("success", "Membership deleted successfully", null));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Failed to delete membership", null));
+		}
+	}
+
+	@PostMapping("/saveWorkIsFor")
+	public ResponseEntity<ApiResponse> saveWorkIsFor(@RequestBody WorkIsFor workisfor) {
+		try {
+			WorkIsFor savedWorkIsFor = userService.saveWorkIsFor(workisfor);
+			return ResponseEntity.ok(new ApiResponse("success", "Work Is For saved successfully", savedWorkIsFor));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Failed to save Work Is For", null));
+		}
+	}
+
+	@GetMapping("/getAllWorkIsFor")
+	public ResponseEntity<ApiResponse> getAllWorkIsFor() {
+		try {
+			List<WorkIsForDTO> work = userService.getAllWorkIsFor();
+			return ResponseEntity.ok(new ApiResponse("success", "Work Is For retrieved successfully", work));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Failed to retrieve Work Is For", null));
+		}
+	}
+
+	@GetMapping("/getworkIsForbyProviderFor/{providerFor}")
+	public ResponseEntity<ApiResponse> getByProfessionWorkIsFor(@PathVariable String providerFor) {
+		List<WorkIsFor> result = userService.getAllForProfessionWorkIsFor(providerFor);
+
+		if (result.isEmpty()) {
+			return ResponseEntity.status(404)
+					.body(new ApiResponse("error", "No data found for providerFor: " + providerFor, null));
+		}
+
+		return ResponseEntity
+				.ok(new ApiResponse("success", "Data fetched successfully for providerFor: " + providerFor, result));
+	}
+
+	@DeleteMapping("/deleteWorkIsForById/{id}")
+	public ResponseEntity<ApiResponse> deleteWorkIsForById(@PathVariable Long id) {
+		try {
+			userService.deleteWorkIsForById(id);
+			return ResponseEntity.ok(new ApiResponse("success", "Work Is For deleted successfully", null));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Failed to delete Work Is For", null));
+		}
+	}
+
+	@PostMapping("/saveInstallationWork")
+	public ResponseEntity<ApiResponse> saveInstallationWork(@RequestBody InstallationWork installationWork) {
+		try {
+			InstallationWork savedInstallationWork = userService.saveInstallationWork(installationWork);
+			return ResponseEntity
+					.ok(new ApiResponse("success", "Installation Work saved successfully", savedInstallationWork));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Failed to save Installation Work", null));
+		}
+	}
+
+	@GetMapping("/getAllInstallmentWork")
+	public ResponseEntity<ApiResponse> getAllInstallmentWork() {
+		try {
+			List<InstallationWorkDTO> installment = userService.getAllInstallmentWork();
+			return ResponseEntity
+					.ok(new ApiResponse("success", "Installment Work retrieved successfully", installment));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Failed to retrieve Installment Work", null));
+		}
+	}
+	
+	@GetMapping("/getInstallmentWorkbyProviderFor/{providerFor}")
+	public ResponseEntity<ApiResponse> getByProfessionInstallmentWork(@PathVariable String providerFor) {
+		List<InstallationWork> result = userService.getAllForProfessionInstallmentWork(providerFor);
+
+		if (result.isEmpty()) {
+			return ResponseEntity.status(404)
+					.body(new ApiResponse("error", "No data found for providerFor: " + providerFor, null));
+		}
+
+		return ResponseEntity
+				.ok(new ApiResponse("success", "Data fetched successfully for providerFor: " + providerFor, result));
+	}
+
+	@DeleteMapping("/deleteInstallmentWorkById/{id}")
+	public ResponseEntity<ApiResponse> deleteInstallmentWorkById(@PathVariable Long id) {
+		try {
+			userService.deleteInstallmentWorkById(id);
+			return ResponseEntity.ok(new ApiResponse("success", "Installment Work deleted successfully", null));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Failed to delete Installment Work", null));
+		}
+	}
+
+	@PostMapping("/saveRepairingWork")
+	public ResponseEntity<ApiResponse> saveRepairingWork(@RequestBody RepairingWork repairingWork) {
+		try {
+			RepairingWork savedRepairingWork = userService.saveRepairingWork(repairingWork);
+			return ResponseEntity
+					.ok(new ApiResponse("success", "Repairing Work saved successfully", savedRepairingWork));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Failed to save Repairing Work", null));
+		}
+	}
+
+	@GetMapping("/getAllRepairingWork")
+	public ResponseEntity<ApiResponse> getAllRepairingWork() {
+		try {
+			List<RepairingWorkDTO> repairing = userService.getAllRepairingWork();
+			return ResponseEntity.ok(new ApiResponse("success", "Repairing Work retrieved successfully", repairing));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Failed to retrieve Repairing Work", null));
+		}
+	}
+	
+	@GetMapping("/getRepairingWorkbyProviderFor/{providerFor}")
+	public ResponseEntity<ApiResponse> getByProfessionRepairingWork(@PathVariable String providerFor) {
+		List<RepairingWork> result = userService.getAllForProfessionRepairingWork(providerFor);
+
+		if (result.isEmpty()) {
+			return ResponseEntity.status(404)
+					.body(new ApiResponse("error", "No data found for providerFor: " + providerFor, null));
+		}
+
+		return ResponseEntity
+				.ok(new ApiResponse("success", "Data fetched successfully for providerFor: " + providerFor, result));
+	}
+
+	@DeleteMapping("/deleteRepairingWorkById/{id}")
+	public ResponseEntity<ApiResponse> deleteRepairingWorkById(@PathVariable Long id) {
+		try {
+			userService.deleteRepairingWorkById(id);
+			return ResponseEntity.ok(new ApiResponse("success", "Repairing Work deleted successfully", null));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Failed to delete Repairing Work", null));
+		}
+	}
+
+	@PostMapping("/saveConsultancy")
+	public ResponseEntity<ApiResponse> saveConsultancy(@RequestBody Consultancy consultancy) {
+		try {
+			Consultancy savedConsultancy = userService.saveConsultancy(consultancy);
+			return ResponseEntity.ok(new ApiResponse("success", "Consultancy saved successfully", savedConsultancy));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Failed to save Consultancy", null));
+		}
+	}
+
+	@GetMapping("/getAllConsultancy")
+	public ResponseEntity<ApiResponse> getAllConsultancy() {
+		try {
+			List<ConsultancyDTO> consultant = userService.getAllConsultancy();
+			return ResponseEntity.ok(new ApiResponse("success", "Consultancy retrieved successfully", consultant));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Failed to retrieve Consultancy", null));
+		}
+	}
+	
+	@GetMapping("/getConsultancybyProviderFor/{providerFor}")
+	public ResponseEntity<ApiResponse> getByProfessionConsultancy(@PathVariable String providerFor) {
+		List<Consultancy> result = userService.getAllForProfessionConsultancy(providerFor);
+
+		if (result.isEmpty()) {
+			return ResponseEntity.status(404)
+					.body(new ApiResponse("error", "No data found for providerFor: " + providerFor, null));
+		}
+
+		return ResponseEntity
+				.ok(new ApiResponse("success", "Data fetched successfully for providerFor: " + providerFor, result));
+	}
+
+	@DeleteMapping("/deleteConsultancyById/{id}")
+	public ResponseEntity<ApiResponse> deleteConsultancyById(@PathVariable Long id) {
+		try {
+			userService.deleteConsultancyById(id);
+			return ResponseEntity.ok(new ApiResponse("success", "Consultancy deleted successfully", null));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse("error", "Failed to delete Consultancy", null));
+		}
 	}
 }
