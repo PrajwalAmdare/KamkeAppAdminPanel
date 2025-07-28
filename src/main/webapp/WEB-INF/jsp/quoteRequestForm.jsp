@@ -79,7 +79,6 @@
 		<div class="row plan-header mb-4 mb-sm-0" style="gap: 20px;">
 			<div class="col-lg-3">
 				<select id="workIsForProfession" class="form-control">
-					<option value="">Select type of profession</option>
 					<option value="1">Service Provider</option>
 				</select> <input type="hidden" id="workIsForProviderForId"
 					name="workIsForProviderForId"> <input type="hidden"
@@ -150,7 +149,6 @@
 		<div class="row plan-header mb-4 mb-sm-0">
 			<div class="col-lg-3">
 				<select id="installationWorkProfession" class="form-control">
-					<option value="">Select type of profession</option>
 					<option value="1">Service Provider</option>
 				</select>
 			</div>
@@ -221,7 +219,6 @@
 		<div class="row plan-header mb-4 mb-sm-0">
 			<div class="col-lg-3">
 				<select id="repairingWorkProfession" class="form-control">
-					<option value="">Select type of profession</option>
 					<option value="1">Service Provider</option>
 				</select>
 			</div>
@@ -294,7 +291,6 @@
 		<div class="row plan-header mb-4 mb-sm-0">
 			<div class="col-lg-3">
 				<select id="consultancyProfession" class="form-control">
-					<option value="">Select type of profession</option>
 					<option value="2">Consultant</option>
 				</select>
 			</div>

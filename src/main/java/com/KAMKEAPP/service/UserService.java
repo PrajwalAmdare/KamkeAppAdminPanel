@@ -118,19 +118,19 @@ public class UserService implements UserDetailsService {
 
 	@Autowired
 	private ExpertiseRepository expertiseRepository;
-	
+
 	@Autowired
 	private MemberShipRepo memberShipRepo;
-	
+
 	@Autowired
 	private WorkIsForRepo workIsForRepo;
-	
+
 	@Autowired
 	private InstallationWorkRepo installationWorkRepo;
-	
+
 	@Autowired
 	private RepairingWorkRepo repairingWorkRepo;
-	
+
 	@Autowired
 	private ConsultancyRepo consultancyRepo;
 
@@ -327,7 +327,7 @@ public class UserService implements UserDetailsService {
 			subTitleStyle.setFont(subTitleFont);
 			subTitleStyle.setAlignment(HorizontalAlignment.CENTER);
 			subTitleStyle.setVerticalAlignment(VerticalAlignment.CENTER);
-			
+
 			// Header Style: Bold, Calibri, 11pt
 			CellStyle headerStyle = workbook.createCellStyle();
 			Font headerFont = workbook.createFont();
@@ -354,12 +354,9 @@ public class UserService implements UserDetailsService {
 
 			// --- Header Row ---
 			Row headerRow = sheet.createRow(2);
-			String[] headers = {
-				"Sr No.", "Brand Name", "Product Name",
-				"Model Number", "Product UOM", "Service Category", "Category", "Subcategory",
-				"Product Type", "Product Use", "Product Description", "Features",
-				"Specifications", "Warranty", "Product Image URL"
-			};
+			String[] headers = { "Sr No.", "Brand Name", "Product Name", "Model Number", "Product UOM",
+					"Service Category", "Category", "Subcategory", "Product Type", "Product Use", "Product Description",
+					"Features", "Specifications", "Warranty", "Product Image URL" };
 			for (int i = 0; i < headers.length; i++) {
 				Cell cell = headerRow.createCell(i);
 				cell.setCellValue(headers[i]);
@@ -404,30 +401,28 @@ public class UserService implements UserDetailsService {
 		}
 	}
 
-
 	public String saveBannerImage(MultipartFile file, String uploadDirectory) throws IOException {
-	    // Ensure upload directory exists
-	    File directory = new File(uploadDirectory);
-	    if (!directory.exists()) {
-	        directory.mkdirs();
-	    }
+		// Ensure upload directory exists
+		File directory = new File(uploadDirectory);
+		if (!directory.exists()) {
+			directory.mkdirs();
+		}
 
-	    // Ensure unique and sanitized filename
-	    String originalFilename = file.getOriginalFilename();
-	    String uniqueFileName = FileNameUtils.getUniqueFileName(originalFilename, uploadDirectory);
-	    Path filePath = Paths.get(uploadDirectory, uniqueFileName);
+		// Ensure unique and sanitized filename
+		String originalFilename = file.getOriginalFilename();
+		String uniqueFileName = FileNameUtils.getUniqueFileName(originalFilename, uploadDirectory);
+		Path filePath = Paths.get(uploadDirectory, uniqueFileName);
 
-	    // Save the file to the target location
-	    Files.copy(file.getInputStream(), filePath);
+		// Save the file to the target location
+		Files.copy(file.getInputStream(), filePath);
 
-	    // Save banner info to DB (Assumed model is Banner)
-	    Banner banner = new Banner();
-	    banner.setImage(uniqueFileName);
-	    bannerRepo.save(banner);
+		// Save banner info to DB (Assumed model is Banner)
+		Banner banner = new Banner();
+		banner.setImage(uniqueFileName);
+		bannerRepo.save(banner);
 
-	    return uniqueFileName;  // Return the unique file name (to store or return to client)
+		return uniqueFileName; // Return the unique file name (to store or return to client)
 	}
-
 
 //feacth code
 	public List<Banner> findAll() {
@@ -611,7 +606,7 @@ public class UserService implements UserDetailsService {
 	public void deleteMembershipById(Long id) {
 		// TODO Auto-generated method stub
 		memberShipRepo.deleteById(id);
-		
+
 	}
 
 	public WorkIsFor saveWorkIsFor(WorkIsFor workisfor) {
@@ -676,5 +671,24 @@ public class UserService implements UserDetailsService {
 	public void deleteConsultancyById(Long id) {
 		// TODO Auto-generated method stub
 		consultancyRepo.deleteById(id);
+	}
+
+	public List<WorkIsFor> getAllForProfessionWorkIsFor(String providerFor) {
+		return workIsForRepo.findByProviderFor(providerFor);
+	}
+
+	public List<InstallationWork> getAllForProfessionInstallmentWork(String providerFor) {
+		// TODO Auto-generated method stub
+		return installationWorkRepo.findByProviderFor(providerFor);
+	}
+
+	public List<RepairingWork> getAllForProfessionRepairingWork(String providerFor) {
+		// TODO Auto-generated method stub
+		return repairingWorkRepo.findByProviderFor(providerFor);
+	}
+
+	public List<Consultancy> getAllForProfessionConsultancy(String providerFor) {
+		// TODO Auto-generated method stub
+		return consultancyRepo.findByProviderFor(providerFor);
 	}
 }

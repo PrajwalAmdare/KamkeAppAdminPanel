@@ -1,7 +1,7 @@
 //Ayush
 $(document).ready(function() {
 
-	$("#workIsForProfession").on("change", function() {
+	/*$("#workIsForProfession").on("change", function() {
 		let selectedProfessionId = $(this).val();
 		if (selectedProfessionId) {
 			populateServiceWorkIsFor(selectedProfessionId);
@@ -32,7 +32,14 @@ $(document).ready(function() {
 		} else {
 			clearServiceDropdowns();
 		}
-	});
+	});*/
+	
+	let selectedProfessionId = $("#workIsForProfession").val();
+	let consultancyProfessionId = $("#consultancyProfession").val();
+	populateServiceWorkIsFor(selectedProfessionId);
+	populateServiceInstallationWork(selectedProfessionId);
+	populateServiceRepairingWork(selectedProfessionId);
+	populateServiceConsultancy(consultancyProfessionId);
 });
 
 //Ayush
@@ -232,10 +239,6 @@ function saveWorkIsFor() {
 	let providerFor = $("#workIsForProviderForName").val().trim();
 	let workIsForName = $("#workIsFor").val();
 	let serviceId = $("#workIsForProviderForId").val();
-	if (!typeOfProfession) {
-		alert("Please select a profession type.");
-		return;
-	}
 	if (!providerFor) {
 		alert("Please enter service or consultant details.");
 		return;
