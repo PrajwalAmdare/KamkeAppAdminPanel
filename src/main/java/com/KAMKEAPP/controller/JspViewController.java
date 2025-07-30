@@ -108,6 +108,11 @@ public class JspViewController {
         return "otherMasterSetting";
     }
     
+    @GetMapping("/quoteRequestForm")
+    public String quoteRequestForm() {
+        return "quoteRequestForm";
+    }
+    
     
     
 }
