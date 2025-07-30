@@ -33,26 +33,6 @@ public class JspViewController {
         return "dashboard";
     }
     
-    @GetMapping("/listOfServiceProvider")
-    public String getListOfServiceProvider() {
-        return "listOfServiceProvider";
-    }
-    
-    @GetMapping("/listOfSeller")
-    public String getListOfSeller() {
-        return "listOfSeller";
-    }
-    
-    @GetMapping("/listOfManufactuere")
-    public String getListOfManufacturer() {
-        return "listOfManufactuere";
-    }
-    
-    @GetMapping("/listOfCustomer")
-    public String getListOfCustomer() {
-        return "listOfCustomer";
-    }
-    
     @GetMapping("/membership")
     public String membershipPage() {
         return "membership-plans"; // Redirects to JSP page
@@ -73,10 +53,25 @@ public class JspViewController {
         return "bannerImage";
     }
     
-    @GetMapping("/listofsellers")
-    public String listOfSeller() {
-    	return "listOfSeller";
+    @GetMapping("/listOfServiceProvider")
+    public String getListOfServiceProvider() {
+        return "listOfServiceProvider";
     }
+    
+    @GetMapping("/listOfSeller")
+    public String getListOfSeller() {
+        return "listOfSeller";
+    }
+    
+    @GetMapping("/listOfManufactuere")
+    public String getListOfManufacturer() {
+        return "listOfManufactuere";
+    }
+    
+    @GetMapping("/listOfCustomer")
+    public String getListOfCustomer() {
+        return "listOfCustomer";
+    }    
     
     @GetMapping("/verifiedServiceProvider")
     public String verifiedServiceProvider() {
@@ -88,14 +83,14 @@ public class JspViewController {
         return "unverifiedServiceProvider";
     }
     
-    @GetMapping("/unverifiedBomfg")
-    public String unverifiedBomfg() {
-        return "unverifiedBomfg";
-    }
-    
     @GetMapping("/verifiedBomfg")
     public String verifiedBomfg() {
         return "verifiedBomfg";
+    }
+    
+    @GetMapping("/unverifiedBomfg")
+    public String unverifiedBomfg() {
+        return "unverifiedBomfg";
     }
     
     @GetMapping("/verifiedSellers")

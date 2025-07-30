@@ -29,11 +29,11 @@ public class ServiceProviderService {
 	}
 
 	public List<ServiceProvider> getAllServiceProviders() {
-		return serviceProviderRepository.findAll();
+		return serviceProviderRepository.findAllByOrderByCreatedAtDesc();
 	}
 
-	public List<ServiceProvider> getServiceProvidersByFlag(boolean flag) {
-        return serviceProviderRepository.findByFlag(flag);
+	public List<ServiceProvider> findByFlagOrderByCreatedAtDesc(boolean flag) {
+        return serviceProviderRepository.findByFlagOrderByCreatedAtDesc(flag);
     }
 	
 	 public Optional<ServiceProvider> findById(Long id) {

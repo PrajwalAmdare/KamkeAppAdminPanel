@@ -1,63 +1,91 @@
-<%@ page language="java" contentType="text/html; charset=UTF-8"
-	pageEncoding="UTF-8"%>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>
-
+<%@ page contentType="text/html;charset=UTF-8" %>
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>Seller Setting</title>
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<link rel="stylesheet" type="text/css" href="/css/admin.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verified Sellers</title>
+
 <link rel="stylesheet"
-	href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css"
-	integrity="sha384-TX8t27EcRE3e/ihU7zmQxVncDAy5uIKz4rEkgIXeMed4M0jlfIDPvg6uqKI2xXr2"
-	crossorigin="anonymous">
-<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"
-	integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj"
-	crossorigin="anonymous"></script>
-<script
-	src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.bundle.min.js"
-	integrity="sha384-ho+j7jyWK8fNQe+A12Hb8AhRq26LrZ/JpcUGGOn+Y7RsweNrtN/tE3MoK7ZeZDyx"
-	crossorigin="anonymous"></script>
-<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"
-	integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj"
-	crossorigin="anonymous"></script>
-<script
-	src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"
-	integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN"
-	crossorigin="anonymous"></script>
-<script
-	src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.min.js"
-	integrity="sha384-w1Q4orYjBQndcko6MimVbzY0tgp4pWB4lZ7lr30WKz0vr/aWKhXdBNmNb5D92v7s"
-	crossorigin="anonymous"></script>
-<style type="text/css">
+      href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<style>
+ body{font-family:Arial,Helvetica,sans-serif;background:#f4f4f4;padding:20px}
+ .action-btns{border:none;background:transparent}
+ .datatable thead{position:sticky;top:0;left:0}
 </style>
 </head>
-
-<style>
-.modal-content {
-	margin-top: 20px;
-}
-
-.data-container {
-	height: 500px;
-	overflow-y: scroll;
-}
-
-.action-btns {
-	border: none;
-	outline: none;
-	background-color: transparent;
-	width: 50px;
-</style>
-
 <body>
-	<jsp:include page="sidenav.jsp"></jsp:include>
-	<jsp:include page="header.jsp"></jsp:include>
-	<main id="main" class="main">
+ <jsp:include page="sidenav.jsp"/>
+ <jsp:include page="header.jsp"/>
 
-	<h1> verified Sellers</h1>
-	</main>
-	<script src="js/Admin/membership.js"></script>
+ <main class="main">
+  <div class="pagetitle">
+   <h1>Verified Sellers</h1>
+   <nav>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="index"><i class="fa-solid fa-store" style="font-size:25px"></i></a></li>
+      <li class="breadcrumb-item">Verified Sellers</li>
+    </ol>
+   </nav>
+
+   <div class="row">
+    <div class="col-lg-3">
+      <input type="text" id="searchBox" class="form-control"
+             placeholder="Search in Verified Sellers" onkeyup="searchTable()">
+    </div>
+   </div>
+
+   <div class="card mt-4">
+    <div class="card-body p-0" style="height:500px;overflow:auto">
+     <table class="table table-borderless datatable" id="verifiedSellerTable">
+       <thead class="table-light">
+         <tr>
+          <th>Sr No</th><th>User Name</th><th>Name</th><th>Mobile</th>
+          <th>Email</th><th>Address</th><th>Actions</th>
+         </tr>
+       </thead>
+       <tbody id="tableBody">
+         <tr><td colspan="7" class="text-center">Loading data...</td></tr>
+       </tbody>
+     </table>
+    </div>
+   </div>
+  </div>
+
+  <!-- Seller details modal -->
+  <div class="modal fade" id="sellerModal" tabindex="-1">
+   <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+     <div class="modal-header">
+      <h5 class="modal-title">Seller Details</h5>
+      <button type="button" class="close" data-dismiss="modal" onclick="closeModal()">&times;</button>
+     </div>
+     <div class="modal-body">
+       <div class="row">
+         <div class="col-md-6"><label>User Name:</label><input id="username" class="form-control" disabled></div>
+         <div class="col-md-6"><label>Name:</label><input id="name" class="form-control" disabled></div>
+         <div class="col-md-6"><label>Mobile:</label><input id="mobileNo" class="form-control" disabled></div>
+         <div class="col-md-6"><label>Email:</label><input id="email" class="form-control" disabled></div>
+         <div class="col-md-6"><label>Seller Type:</label><input id="sellerType" class="form-control" disabled></div>
+         <div class="col-md-6"><label>Shop Name:</label><input id="shopName" class="form-control" disabled></div>
+         <div class="col-md-6"><label>Shop Open Time:</label><input id="shopOpen" class="form-control" disabled></div>
+         <div class="col-md-6"><label>Shop Close Time:</label><input id="shopClose" class="form-control" disabled></div>
+         <div class="col-md-12"><label>Address:</label><textarea id="address" rows="2" class="form-control" disabled></textarea></div>
+       </div>
+     </div>
+     <div class="modal-footer">
+       <button id="deleteBtn" class="btn btn-danger">Delete</button>
+       <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+     </div>
+    </div>
+   </div>
+  </div>
+ </main>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/Admin/activeSeller.js"></script>
 </body>
 </html>

@@ -1,235 +1,127 @@
+<%@ page contentType="text/html;charset=UTF-8" %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BO/Mfg Form</title>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet"
-	href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css"
-	integrity="sha384-TX8t27EcRE3e/ihU7zmQxVncDAy5uIKz4rEkgIXeMed4M0jlfIDPvg6uqKI2xXr2"
-	crossorigin="anonymous">
-<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"
-	integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj"
-	crossorigin="anonymous"></script>
-<script
-	src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.bundle.min.js"
-	integrity="sha384-ho+j7jyWK8fNQe+A12Hb8AhRq26LrZ/JpcUGGOn+Y7RsweNrtN/tE3MoK7ZeZDyx"
-	crossorigin="anonymous"></script>
-<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"
-	integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj"
-	crossorigin="anonymous"></script>
-<script
-	src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"
-	integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN"
-	crossorigin="anonymous"></script>
-<script
-	src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.min.js"
-	integrity="sha384-w1Q4orYjBQndcko6MimVbzY0tgp4pWB4lZ7lr30WKz0vr/aWKhXdBNmNb5D92v7s"
-	crossorigin="anonymous"></script>
-<style>
-body {
-	font-family: Arial, sans-serif;
-	background-color: #f4f4f4;
-	padding: 20px;
-}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unverified Manufacturers</title>
 
-.action-button {
-	display: flex;
-	gap: 10px;
-}
+  <!-- Bootstrap CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 
-.modal-content {
-	margin-top: 20px;
-}
-
-.data-container {
-	height: 500px;
-	overflow-y: scroll;
-}
-
-.action-btns {
-	border: none;
-	outline: none;
-	background-color: transparent;
-}
-
-button:focus {
-	outline: none;
-	border: none;
-}
-</style>
-<link rel="stylesheet"
-	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      padding: 20px;
+    }
+    .action-button {
+      display: flex;
+      gap: 10px;
+    }
+    .datatable thead {
+      position: sticky;
+      top: 0;
+      background-color: #f8f9fa;
+      z-index: 1;
+    }
+    .action-btns {
+      border: none;
+      background-color: transparent;
+    }
+  </style>
 </head>
 <body>
-	<jsp:include page="sidenav.jsp"></jsp:include>
-	<jsp:include page="header.jsp"></jsp:include>
-	<main id="main" class="main">
-		<div class="pagetitle">
 
-			<h1>Unverified Brand Owner / Manufacturer</h1>
-			<nav>
-				<ol class="breadcrumb">
-					<li class="breadcrumb-item"><a href="index"> <i
-							class="fa-solid fa-industry" style="font-size: 25px;"></i>
-					</a></li>
-					<li class="breadcrumb-item action">Unverified BrandOwner /
-						Manufacturer</li>
-				</ol>
-			</nav>
+  <jsp:include page="sidenav.jsp" />
+  <jsp:include page="header.jsp" />
 
+  <main class="main">
+    <div class="pagetitle">
+      <h1>Unverified Manufacturers</h1>
+      <nav>
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="index"><i class="fa-solid fa-industry" style="font-size: 25px;"></i></a></li>
+          <li class="breadcrumb-item">Unverified Manufacturers</li>
+        </ol>
+      </nav>
 
+      <div class="row mt-3">
+        <div class="col-lg-3">
+          <input type="text" id="searchBox" class="form-control" placeholder="Search Manufacturer..." onkeyup="searchTable()">
+        </div>
+      </div>
 
+      <div class="card mt-4">
+        <div class="card-body p-0" style="height: 500px; overflow-y: auto;">
+          <table class="table table-borderless datatable" id="unverifiedManufacturerTable">
+            <thead class="thead-light">
+              <tr>
+                <th>Sr. No</th>
+                <th>Username</th>
+                <th>Name</th>
+                <th>Mobile</th>
+                <th>Email</th>
+                <th>Address</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody">
+              <tr>
+                <td colspan="7" class="text-center">Loading data...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
 
-			<div class="dashboard mt-5">
-				<div class="row">
-					<div class="col-lg-12">
-						<div class="card recent-sales overflow-auto">
+    <!-- Manufacturer Details Modal -->
+    <div class="modal fade" id="manufacturerModal" tabindex="-1" role="dialog">
+      <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Manufacturer Details</h5>
+            <button type="button" class="close" data-dismiss="modal" onclick="closeModal()">&times;</button>
+          </div>
+          <div class="modal-body">
+            <div class="row">
+              <div class="col-md-6">
+                <label>Username:</label>
+                <input type="text" id="username" class="form-control" disabled>
+              </div>
+              <div class="col-md-6">
+                <label>Name:</label>
+                <input type="text" id="name" class="form-control" disabled>
+              </div>
+              <div class="col-md-6">
+                <label>Mobile No:</label>
+                <input type="text" id="mobileNo" class="form-control" disabled>
+              </div>
+              <div class="col-md-6">
+                <label>Email:</label>
+                <input type="email" id="email" class="form-control" disabled>
+              </div>
+              <div class="col-md-12">
+                <label>Address:</label>
+                <textarea id="address" class="form-control" rows="2" disabled></textarea>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button id="deleteBtn" class="btn btn-danger">Delete</button>
+            <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
 
-							<div class="card-body p-0"
-								style="height: 500px; width: 100%; overflow: auto">
-								<table class="table table-borderless datatable"
-									id="membershipTable">
-									<thead class="table-light"
-										style="position: sticky; top: 0; left: 0">
-										<tr style="font-family: 'Poppins', sans-serif">
-											<th>Sr.no</th>
-											<th>BO/MFG name</th>
-											<th>Contact no</th>
-											<th>Email</th>
-											<th>Address</th>
-											<th>Actions</th>
-										</tr>
-									</thead>
-									<tbody id="tableBody">
-										<tr>
-											<th scope="row">1</th>
-											<td>Mark</td>
-											<td>Otto</td>
-											<td>@mdo</td>
-											<td>Mark</td>
-
-
-											<td class="action-button" style="padding-left: 30px;">
-												<button type="button" data-toggle="modal"
-													class="action-btns" data-target=".bd-example-modal-lg"
-													style="focus: none">
-													<i class="fa-solid fa-eye" style="color: green;"></i>
-												</button>
-											</td>
-
-										</tr>
-										<!-- Data will be loaded dynamically -->
-									</tbody>
-								</table>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-
-
-
-			<!-- Button trigger modal -->
-
-			<div class="modal fade bd-example-modal-lg" tabindex="-1"
-				role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
-				<div class="modal-dialog modal-lg">
-					<div class="modal-content">
-						<h2 style="margin: auto; margin-top: 20px; margin-bottom: 20px;">List
-							of BO / MF Form</h2>
-
-						<div class="data-container">
-							<div class="row plan-header" style="padding: 20px;">
-								<div class="col-lg-4">
-									<div class="d-flex flex-column formFields">
-										<label>BO/MFG Name</label> <input type="text"
-											placeholder="Name" disabled />
-									</div>
-								</div>
-
-								<div class="col-lg-4">
-									<div class="d-flex flex-column formFields">
-										<label>Email</label> <input type="text"
-											placeholder="Middle name" disabled />
-									</div>
-								</div>
-
-								<div class="col-lg-4">
-									<div class="d-flex flex-column formFields">
-										<label>Contact no</label> <input type="text"
-											placeholder="Last name" disabled />
-									</div>
-								</div>
-
-
-								<div class="col-lg-4">
-									<div class="d-flex flex-column formFields">
-										<label>Address</label>
-										<textarea type="text" placeholder="Address" disabled> </textarea>
-									</div>
-								</div>
-
-
-
-							</div>
-
-							<div class="dashboard mt-5 p-5">
-								<div class="row">
-									<div class="col-lg-12">
-										<div class="card recent-sales overflow-auto">
-
-											<div class="card-body p-0"
-												style="height: 500px; width: 100%; overflow: auto">
-												<table class="table table-borderless datatable"
-													id="membershipTable">
-													<thead class="table-light"
-														style="position: sticky; top: 0; left: 0">
-														<tr style="font-family: 'Poppins', sans-serif">
-															<th>Sr.no</th>
-															<th>Logo</th>
-															<th>Brand name</th>
-															<th>Description</th>
-														</tr>
-													</thead>
-													<tbody id="tableBody">
-														<tr>
-															<th scope="row">1</th>
-															<td>
-															<div style="width:50px; height:50px; border-radius:50%;overflow:hidden;">
-															  <img src="uploads/bikelogo.png"/>
-															</div>
-															</td>
-															<td>Otto</td>
-															<td>@mdo</td>
-														</tr>
-														
-														
-														<!-- Data will be loaded dynamically -->
-													</tbody>
-												</table>
-											</div>
-										</div>
-									</div>
-								</div>
-							</div>
-
-
-							<div class="row" style="margin-top: -20px; margin-bottom: 10px;">
-								<div class="col-12 text-center">
-									<button type="submit" onclick="" class="btnStyle bg-primary">Approve</button>
-									<button type="submit" onclick="" class="btnStyle bg-danger">&nbsp;
-										Reject &nbsp;</button>
-								</div>
-							</div>
-						</div>
-
-					</div>
-				</div>
-			</div>
-		</div>
-	</main>
+  <!-- Scripts -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/Admin/unverifiedManufacturer.js"></script>
 </body>
 </html>

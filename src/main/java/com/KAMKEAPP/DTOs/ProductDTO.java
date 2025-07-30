@@ -2,13 +2,11 @@ package com.KAMKEAPP.DTOs;
 
 import java.util.List;
 
-import com.KAMKEAPP.model.SellerProduct.Specification;
 
 public class ProductDTO {
 	private Long id;
 	private String username;
 	private String brandName;
-	private String aboutBrand;
 	private String productName;
 	private String modelNumber;
 	private String productUOM;
@@ -16,17 +14,18 @@ public class ProductDTO {
 	private String category;
 	private String subCategory;
 	private String productType;
-	private String productUse;
+	private List<String> productUse;
 	private String productDescription;
 	private List<String> features;
-	private List<Specification> specifications;
+	private List<com.KAMKEAPP.model.Specification> specifications;
 	private String warranty;
 	private String imageUrl;
-	private String brandLogoUrl;
 	private String price;
 	private String units;
 	private SellerDTO seller; // Seller info in each product
+	private BrandDTO brandDetails;
 
+	
 	public Long getId() {
 		return id;
 	}
@@ -49,14 +48,6 @@ public class ProductDTO {
 
 	public void setBrandName(String brandName) {
 		this.brandName = brandName;
-	}
-
-	public String getAboutBrand() {
-		return aboutBrand;
-	}
-
-	public void setAboutBrand(String aboutBrand) {
-		this.aboutBrand = aboutBrand;
 	}
 
 	public String getProductName() {
@@ -114,12 +105,12 @@ public class ProductDTO {
 	public void setProductType(String productType) {
 		this.productType = productType;
 	}
-
-	public String getProductUse() {
+	
+	public List<String> getProductUse() {
 		return productUse;
 	}
 
-	public void setProductUse(String productUse) {
+	public void setProductUse(List<String> productUse) {
 		this.productUse = productUse;
 	}
 
@@ -139,12 +130,11 @@ public class ProductDTO {
 		this.features = features;
 	}
 
-
-	public List<Specification> getSpecifications() {
+	public List<com.KAMKEAPP.model.Specification> getSpecifications() {
 		return specifications;
 	}
 
-	public void setSpecifications(List<Specification> specifications) {
+	public void setSpecifications(List<com.KAMKEAPP.model.Specification> specifications) {
 		this.specifications = specifications;
 	}
 
@@ -162,14 +152,6 @@ public class ProductDTO {
 
 	public void setImageUrl(String imageUrl) {
 		this.imageUrl = imageUrl;
-	}
-
-	public String getBrandLogoUrl() {
-		return brandLogoUrl;
-	}
-
-	public void setBrandLogoUrl(String brandLogoUrl) {
-		this.brandLogoUrl = brandLogoUrl;
 	}
 
 	public String getPrice() {
@@ -194,6 +176,14 @@ public class ProductDTO {
 
 	public void setSeller(SellerDTO seller) {
 		this.seller = seller;
+	}
+
+	public BrandDTO getBrandDetails() {
+		return brandDetails;
+	}
+
+	public void setBrandDetails(BrandDTO brandDetails) {
+		this.brandDetails = brandDetails;
 	}
 
 	// Getters and setters

@@ -1,20 +1,8 @@
 package com.KAMKEAPP.controller;
 
-import com.KAMKEAPP.DTOs.ApiResponse;
-import com.KAMKEAPP.DTOs.ProductDTO;
-import com.KAMKEAPP.model.Seller;
-import com.KAMKEAPP.model.SellerProduct;
-import com.KAMKEAPP.repo.SellerRepository;
-import com.KAMKEAPP.service.CustomerService;
-import com.KAMKEAPP.service.ManufacturerService;
-import com.KAMKEAPP.service.SellerService;
-import com.KAMKEAPP.service.ServiceProviderService;
-
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -28,6 +16,17 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.KAMKEAPP.DTOs.ApiResponse;
+import com.KAMKEAPP.DTOs.ProductDTO;
+import com.KAMKEAPP.model.SellerProduct;
+import com.KAMKEAPP.repo.SellerProductRepository;
+import com.KAMKEAPP.repo.SellerRepository;
+import com.KAMKEAPP.service.CustomerService;
+import com.KAMKEAPP.service.FileStorageService;
+import com.KAMKEAPP.service.ManufacturerService;
+import com.KAMKEAPP.service.SellerService;
+import com.KAMKEAPP.service.ServiceProviderService;
 
 @RestController
 @RequestMapping({ "/api/seller" })
@@ -47,6 +46,14 @@ public class SellerController {
 
 	@Autowired
 	private SellerRepository sellerRepository;
+	
+	@Autowired
+	private SellerProductRepository sellerProductRepository;
+	
+	@Autowired
+	private FileStorageService fileStorageService;
+
+
 
 	@DeleteMapping({ "/{id}" })
 	@PreAuthorize("hasAuthority('ADMIN')")
@@ -65,34 +72,24 @@ public class SellerController {
 		}
 	}
 
-	/*
-	 * @PostMapping({ "/saveSellerProducts" }) public ResponseEntity<ApiResponse>
-	 * saveMultipleProducts(@RequestBody List<SellerProduct> products) { try { //
-	 * Save multiple products List<SellerProduct> savedProducts =
-	 * sellerService.saveSellerProducts(products); return ResponseEntity.ok(new
-	 * ApiResponse("success", "Products saved successfully", savedProducts)); }catch
-	 * (Exception e) { return ResponseEntity.status(500) .body(new
-	 * ApiResponse("error", "Failed to fetch products", e.getMessage())); } }
-	 */
+	
 
-	@PostMapping("/saveSellerProducts")
-	public ResponseEntity<ApiResponse> saveMultipleProducts(@RequestBody List<SellerProduct> products) {
+	@PostMapping("/saveSellerProductsBySellerUsername/{sellerUsername}")
+	public ResponseEntity<ApiResponse> saveMultipleProducts(
+	        @PathVariable String sellerUsername,
+	        @RequestBody List<SellerProduct> products) {
+
 	    try {
-	        List<SellerProduct> savedProducts = sellerService.saveSellerProducts(products);
-
-	        return ResponseEntity.ok(new ApiResponse("success", "Products saved successfully", savedProducts));
-
+	        List<SellerProduct> saved = sellerService.saveSellerProducts(products, sellerUsername);
+	        return ResponseEntity.ok(new ApiResponse("success", "Products saved", saved));
 	    } catch (IllegalArgumentException ex) {
 	        return ResponseEntity.badRequest()
 	                .body(new ApiResponse("warning", "Validation failed", ex.getMessage()));
-
-	    } catch (Exception e) {
+	    } catch (Exception ex) {
 	        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-	                .body(new ApiResponse("error", "Server error while saving products", e.getMessage()));
+	                .body(new ApiResponse("error", "Server error", ex.getMessage()));
 	    }
 	}
-
-
 
 	@GetMapping({ "/getAllSellerProducts" })
 	public ResponseEntity<ApiResponse> getAllSellerProducts() {
@@ -104,8 +101,20 @@ public class SellerController {
 					.body(new ApiResponse("error", "Failed to fetch products", e.getMessage()));
 		}
 	}
+	
+	@GetMapping("/getProductsBySellerId/{sellerId}")
+	public ResponseEntity<ApiResponse> getProductsBySellerId(@PathVariable Long sellerId) {
+	    try {
+	        List<SellerProduct> products = sellerProductRepository.findBySellerId(sellerId);
+	        return ResponseEntity.ok(new ApiResponse("success", "Products fetched successfully", products));
+	    } catch (Exception e) {
+	        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+	                .body(new ApiResponse("error", "Failed to fetch products: " + e.getMessage(), null));
+	    }
+	}
 
-	@GetMapping("/productsInfoWithSeller")
+
+	@GetMapping("/productsInfoWithAllSeller")
     public ResponseEntity<ApiResponse> getAllSellersWithProducts() {
 		try {
         List<ProductDTO> products = sellerService.getAllSellersWithProducts();
@@ -118,7 +127,7 @@ public class SellerController {
 		}
 	}
 	
-	@GetMapping("/productsInfoWithSeller/{brand}")
+	@GetMapping("/productsInfoWithAllSellerByBrand/{brand}")
     public ResponseEntity<ApiResponse> getProductsWithSellerByBrand(@PathVariable String brand) {
        try {
     	   List<ProductDTO> products = sellerService.getProductsWithSellerByBrand(brand);

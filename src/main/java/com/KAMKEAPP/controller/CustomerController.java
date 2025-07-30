@@ -27,6 +27,7 @@ import com.KAMKEAPP.model.ServiceProvider;
 import com.KAMKEAPP.repo.ServiceProviderRepository;
 import com.KAMKEAPP.repo.ServiceRepository;
 import com.KAMKEAPP.service.CustomerService;
+import com.KAMKEAPP.service.FileStorageService;
 import com.KAMKEAPP.service.ManufacturerService;
 import com.KAMKEAPP.service.SellerService;
 import com.KAMKEAPP.service.ServiceProviderService;
@@ -57,11 +58,11 @@ public class CustomerController {
 
 	@Autowired
 	private ServiceRepository serviceRepository;
+	
+	@Autowired
+	private FileStorageService fileStorageService;
 
-	@GetMapping("/getApprovedServiceProviders/approved")
-	public ResponseEntity<List<ServiceProvider>> getApprovedServiceProviders() {
-		return ResponseEntity.ok(serviceProviderService.getServiceProvidersByFlag(true));
-	}
+
 
 	@PostMapping("/saveService")
 	public ResponseEntity<ApiResponse> saveService(@RequestParam("providerFor") String providerFor,
@@ -134,6 +135,7 @@ public class CustomerController {
 		serviceRepository.deleteById(id);
 		return ResponseEntity.ok(new ApiResponse("success", "Service deleted successfully.", null));
 	}
+
 
 	@GetMapping("/getServiceProvidersByProviderFor")
 	public ResponseEntity<ApiResponse> getServiceProviders(@RequestParam String providerFor) {

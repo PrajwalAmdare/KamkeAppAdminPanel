@@ -40,7 +40,7 @@ public class ManufacturerService {
 	}
 
 	public List<Manufacturer> getAllManufacturers() {
-        return manufacturerRepository.findAll();
+        return manufacturerRepository.findAllByOrderByCreatedAtDesc();
     }
 	
 	 public Optional<Manufacturer> findById(Long id) {
@@ -105,5 +105,15 @@ public class ManufacturerService {
 	            return true;
 	        }
 		return false;
+	}
+
+	public List<Manufacturer> findByFlagOrderByCreatedAtDesc(boolean flag) {
+		// TODO Auto-generated method stub
+		return manufacturerRepository.findByFlagOrderByCreatedAtDesc(flag);
+	}
+
+	public Optional<Brand> getBrandById(Long brandId) {
+		// TODO Auto-generated method stub
+		return brandRepository.findById(brandId);
 	}
 }

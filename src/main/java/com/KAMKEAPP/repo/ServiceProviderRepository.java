@@ -1,6 +1,7 @@
 package com.KAMKEAPP.repo;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
 import com.KAMKEAPP.model.Service;
 import com.KAMKEAPP.model.ServiceProvider;
@@ -8,7 +9,7 @@ import com.KAMKEAPP.model.User;
 
 import java.util.List;
 import java.util.Optional;
-
+@Repository
 public interface ServiceProviderRepository extends JpaRepository<ServiceProvider, Long> {
     Optional<ServiceProvider> findByUsername(String username);
 
@@ -17,5 +18,9 @@ public interface ServiceProviderRepository extends JpaRepository<ServiceProvider
 	List<ServiceProvider> findByFlag(boolean flag);
 
 	 long countByFlag(boolean flag);
+
+	List<ServiceProvider> findByFlagOrderByCreatedAtDesc(boolean flag);
+
+	List<ServiceProvider> findAllByOrderByCreatedAtDesc();
 	
 }

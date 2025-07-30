@@ -1,14 +1,12 @@
 package com.KAMKEAPP.model;
 
-import lombok.Getter;
-import lombok.Setter;
+import java.util.ArrayList;
+import java.util.List;
 
 import javax.persistence.*;
 
+
 @Entity
-@Getter
-@Setter
-@Table(name = "product_info_template")
 public class ProductInfoTemplate {
 
     @Id
@@ -19,7 +17,6 @@ public class ProductInfoTemplate {
     private String username; 
 
     private String brandName;
-    private String aboutBrand;
     private String productName;
     private String modelNumber;
     private String productUOM;
@@ -27,40 +24,28 @@ public class ProductInfoTemplate {
     private String category;
     private String subCategory;
     private String productType;
-    private String productUse;
     
     @Column(columnDefinition = "TEXT")
     private String productDescription;
+   
+    @ElementCollection
+    @CollectionTable(name="product_use", joinColumns=@JoinColumn(name="product_id"))
+    @Column(name="use_case")
+    private List<String> productUse = new ArrayList<>();
 
-    @Column(columnDefinition = "TEXT")
-    private String features;
+    @ElementCollection
+    @CollectionTable(name="product_features", joinColumns=@JoinColumn(name="product_id"))
+    @Column(name="feature")
+    private List<String> features = new ArrayList<>();
 
-    @Column(columnDefinition = "TEXT")
-    private String specifications;
+    @ElementCollection
+    @CollectionTable(name="product_specifications", joinColumns=@JoinColumn(name="product_id"))
+    private List<Specification> specifications = new ArrayList<>();
 
     private String warranty;
     
+    @Column(length = 1000)
     private String imageUrl;
-    
-    private String BrandLogoUrl;
-    
-    
-
-	public String getUsername() {
-		return username;
-	}
-
-	public void setUsername(String username) {
-		this.username = username;
-	}
-
-	public String getImageUrl() {
-		return imageUrl;
-	}
-
-	public void setImageUrl(String imageUrl) {
-		this.imageUrl = imageUrl;
-	}
 
 	public Long getId() {
 		return id;
@@ -70,6 +55,13 @@ public class ProductInfoTemplate {
 		this.id = id;
 	}
 
+	public String getUsername() {
+		return username;
+	}
+
+	public void setUsername(String username) {
+		this.username = username;
+	}
 
 	public String getBrandName() {
 		return brandName;
@@ -78,6 +70,7 @@ public class ProductInfoTemplate {
 	public void setBrandName(String brandName) {
 		this.brandName = brandName;
 	}
+
 
 	public String getProductName() {
 		return productName;
@@ -135,14 +128,6 @@ public class ProductInfoTemplate {
 		this.productType = productType;
 	}
 
-	public String getProductUse() {
-		return productUse;
-	}
-
-	public void setProductUse(String productUse) {
-		this.productUse = productUse;
-	}
-
 	public String getProductDescription() {
 		return productDescription;
 	}
@@ -151,19 +136,27 @@ public class ProductInfoTemplate {
 		this.productDescription = productDescription;
 	}
 
-	public String getFeatures() {
+	public List<String> getProductUse() {
+		return productUse;
+	}
+
+	public void setProductUse(List<String> productUse) {
+		this.productUse = productUse;
+	}
+
+	public List<String> getFeatures() {
 		return features;
 	}
 
-	public void setFeatures(String features) {
+	public void setFeatures(List<String> features) {
 		this.features = features;
 	}
 
-	public String getSpecifications() {
+	public List<Specification> getSpecifications() {
 		return specifications;
 	}
 
-	public void setSpecifications(String specifications) {
+	public void setSpecifications(List<Specification> specifications) {
 		this.specifications = specifications;
 	}
 
@@ -175,21 +168,13 @@ public class ProductInfoTemplate {
 		this.warranty = warranty;
 	}
 
-	public String getAboutBrand() {
-		return aboutBrand;
+	public String getImageUrl() {
+		return imageUrl;
 	}
 
-	public void setAboutBrand(String aboutBrand) {
-		this.aboutBrand = aboutBrand;
+	public void setImageUrl(String imageUrl) {
+		this.imageUrl = imageUrl;
 	}
 
-	public String getBrandLogoUrl() {
-		return BrandLogoUrl;
-	}
-
-	public void setBrandLogoUrl(String brandLogoUrl) {
-		BrandLogoUrl = brandLogoUrl;
-	}
-	   
-    
+ 
 }

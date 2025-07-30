@@ -28,6 +28,10 @@ public class ServiceOrConsultantFor {
     @OneToMany(mappedBy = "service", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonManagedReference("service-expertise")
     private List<Expertise> expertise;
+    
+    @OneToMany(mappedBy = "service", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonManagedReference("service-spRegistration")
+    private List<SpecificRegistrationMaster> spRegistration;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -46,4 +50,9 @@ public class ServiceOrConsultantFor {
 
     public List<Expertise> getExpertise() { return expertise; }
     public void setExpertise(List<Expertise> expertise) { this.expertise = expertise; }
+    
+	public List<SpecificRegistrationMaster> getSpRegistration() { return spRegistration; }
+	public void setSpRegistration(List<SpecificRegistrationMaster> spRegistration) { this.spRegistration = spRegistration; }
+    
+    
 }

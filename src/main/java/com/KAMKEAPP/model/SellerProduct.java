@@ -1,16 +1,18 @@
 package com.KAMKEAPP.model;
 
+import java.util.ArrayList;
 import java.util.List;
+
 import javax.persistence.CollectionTable;
 import javax.persistence.Column;
 import javax.persistence.ElementCollection;
-import javax.persistence.Embeddable;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity
@@ -23,8 +25,6 @@ public class SellerProduct {
   private String username;
   
   private String brandName;
-  
-  private String aboutBrand;
   
   private String productName;
   
@@ -40,10 +40,13 @@ public class SellerProduct {
   
   private String productType;
   
-  private String productUse;
-  
   @Column(columnDefinition = "TEXT")
   private String productDescription;
+  
+  @ElementCollection
+  @CollectionTable(name="seller_product_use", joinColumns=@JoinColumn(name="seller_product_id"))
+  @Column(name="use_case")
+  private List<String> productUse = new ArrayList<>();
   
   @ElementCollection
   @CollectionTable(name = "seller_product_features", joinColumns = {@JoinColumn(name = "seller_product_id")})
@@ -56,10 +59,9 @@ public class SellerProduct {
   
   private String warranty;
   
+  @Column(length = 1000)
   private String imageUrl;
-  
-  @Column(name = "brand_logo_url")
-  private String brandLogoUrl;
+
   
   private String price;
   
@@ -70,204 +72,158 @@ public class SellerProduct {
   @JsonIgnore  // Prevent infinite recursion during serialization
   private Seller seller;
 
-    // Getters & Setters
 
-    public Long getId() {
-        return id;
-    }
+public Long getId() {
+	return id;
+}
 
-    public Seller getSeller() {
-        return seller;
-    }
+public void setId(Long id) {
+	this.id = id;
+}
 
-    public void setSeller(Seller seller) {
-        this.seller = seller;
-    }
+public String getUsername() {
+	return username;
+}
 
-    public void setId(Long id) {
-        this.id = id;
-    }
+public void setUsername(String username) {
+	this.username = username;
+}
 
-    public String getUsername() {
-        return username;
-    }
+public String getBrandName() {
+	return brandName;
+}
 
-    public void setUsername(String username) {
-        this.username = username;
-    }
+public void setBrandName(String brandName) {
+	this.brandName = brandName;
+}
 
-    public String getBrandName() {
-        return brandName;
-    }
+public String getProductName() {
+	return productName;
+}
 
-    public void setBrandName(String brandName) {
-        this.brandName = brandName;
-    }
+public void setProductName(String productName) {
+	this.productName = productName;
+}
 
-    public String getAboutBrand() {
-        return aboutBrand;
-    }
+public String getModelNumber() {
+	return modelNumber;
+}
 
-    public void setAboutBrand(String aboutBrand) {
-        this.aboutBrand = aboutBrand;
-    }
+public void setModelNumber(String modelNumber) {
+	this.modelNumber = modelNumber;
+}
 
-    public String getProductName() {
-        return productName;
-    }
+public String getProductUOM() {
+	return productUOM;
+}
 
-    public void setProductName(String productName) {
-        this.productName = productName;
-    }
+public void setProductUOM(String productUOM) {
+	this.productUOM = productUOM;
+}
 
-    public String getModelNumber() {
-        return modelNumber;
-    }
+public String getServiceCategory() {
+	return serviceCategory;
+}
 
-    public void setModelNumber(String modelNumber) {
-        this.modelNumber = modelNumber;
-    }
+public void setServiceCategory(String serviceCategory) {
+	this.serviceCategory = serviceCategory;
+}
 
-    public String getProductUOM() {
-        return productUOM;
-    }
+public String getCategory() {
+	return category;
+}
 
-    public void setProductUOM(String productUOM) {
-        this.productUOM = productUOM;
-    }
+public void setCategory(String category) {
+	this.category = category;
+}
 
-    public String getServiceCategory() {
-        return serviceCategory;
-    }
+public String getSubCategory() {
+	return subCategory;
+}
 
-    public void setServiceCategory(String serviceCategory) {
-        this.serviceCategory = serviceCategory;
-    }
+public void setSubCategory(String subCategory) {
+	this.subCategory = subCategory;
+}
 
-    public String getCategory() {
-        return category;
-    }
+public String getProductType() {
+	return productType;
+}
 
-    public void setCategory(String category) {
-        this.category = category;
-    }
+public void setProductType(String productType) {
+	this.productType = productType;
+}
 
-    public String getSubCategory() {
-        return subCategory;
-    }
+public String getProductDescription() {
+	return productDescription;
+}
 
-    public void setSubCategory(String subCategory) {
-        this.subCategory = subCategory;
-    }
+public void setProductDescription(String productDescription) {
+	this.productDescription = productDescription;
+}
 
-    public String getProductType() {
-        return productType;
-    }
+public List<String> getProductUse() {
+	return productUse;
+}
 
-    public void setProductType(String productType) {
-        this.productType = productType;
-    }
+public void setProductUse(List<String> productUse) {
+	this.productUse = productUse;
+}
 
-    public String getProductUse() {
-        return productUse;
-    }
+public List<String> getFeatures() {
+	return features;
+}
 
-    public void setProductUse(String productUse) {
-        this.productUse = productUse;
-    }
+public void setFeatures(List<String> features) {
+	this.features = features;
+}
 
-    public String getProductDescription() {
-        return productDescription;
-    }
+public List<Specification> getSpecifications() {
+	return specifications;
+}
 
-    public void setProductDescription(String productDescription) {
-        this.productDescription = productDescription;
-    }
+public void setSpecifications(List<Specification> specifications) {
+	this.specifications = specifications;
+}
 
-    public List<String> getFeatures() {
-        return features;
-    }
+public String getWarranty() {
+	return warranty;
+}
 
-    public void setFeatures(List<String> features) {
-        this.features = features;
-    }
+public void setWarranty(String warranty) {
+	this.warranty = warranty;
+}
 
-    public List<Specification> getSpecifications() {
-        return specifications;
-    }
+public String getImageUrl() {
+	return imageUrl;
+}
 
-    public void setSpecifications(List<Specification> specifications) {
-        this.specifications = specifications;
-    }
+public void setImageUrl(String imageUrl) {
+	this.imageUrl = imageUrl;
+}
 
-    public String getWarranty() {
-        return warranty;
-    }
+public String getPrice() {
+	return price;
+}
 
-    public void setWarranty(String warranty) {
-        this.warranty = warranty;
-    }
+public void setPrice(String price) {
+	this.price = price;
+}
 
-    public String getImageUrl() {
-        return imageUrl;
-    }
+public String getUnits() {
+	return units;
+}
 
-    public void setImageUrl(String imageUrl) {
-        this.imageUrl = imageUrl;
-    }
+public void setUnits(String units) {
+	this.units = units;
+}
 
-    public String getBrandLogoUrl() {
-        return brandLogoUrl;
-    }
+public Seller getSeller() {
+	return seller;
+}
 
-    public void setBrandLogoUrl(String brandLogoUrl) {
-        this.brandLogoUrl = brandLogoUrl;
-    }
+public void setSeller(Seller seller) {
+	this.seller = seller;
+}
+  
 
-    public String getPrice() {
-        return price;
-    }
-
-    public void setPrice(String price) {
-        this.price = price;
-    }
-
-    public String getUnits() {
-        return units;
-    }
-
-    public void setUnits(String units) {
-        this.units = units;
-    }
-    
-    
-    // Embeddable class for Specification
-    @Embeddable
-    public static class Specification {
-        private String specName;
-        private String specValue;
-
-        public Specification() {}
-
-        public Specification(String specName, String specValue) {
-            this.specName = specName;
-            this.specValue = specValue;
-        }
-
-        public String getSpecName() {
-            return specName;
-        }
-
-        public void setSpecName(String specName) {
-            this.specName = specName;
-        }
-
-        public String getSpecValue() {
-            return specValue;
-        }
-
-        public void setSpecValue(String specValue) {
-            this.specValue = specValue;
-        }
-    }
 }

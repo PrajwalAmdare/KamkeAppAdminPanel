@@ -22,6 +22,7 @@ import com.KAMKEAPP.DTOs.TypeOfProfessionDTO;
 import com.KAMKEAPP.model.Banner;
 import com.KAMKEAPP.model.Expertise;
 import com.KAMKEAPP.model.SpecificRegistrationMaster;
+import com.KAMKEAPP.model.Specification;
 import com.KAMKEAPP.model.TypeOfProfession;
 import com.KAMKEAPP.model.MembershipPlan;
 import com.KAMKEAPP.model.Role;
@@ -50,6 +51,7 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -63,6 +65,8 @@ import com.KAMKEAPP.model.Qualification;
 
 import org.apache.poi.ss.usermodel.*;
 import java.util.ArrayList;
+import java.util.Arrays;
+
 import javax.servlet.ServletOutputStream;
 
 @Service
@@ -221,40 +225,71 @@ public class UserService implements UserDetailsService {
 		}
 	}
 
-	public void saveProductsFromExcel(MultipartFile file, String username) throws Exception {
-		InputStream inputStream = file.getInputStream();
-		Workbook workbook = new XSSFWorkbook(inputStream);
-		Sheet sheet = workbook.getSheetAt(0); // First sheet
+	@Transactional
+	public void saveProductsFromExcel(MultipartFile file, String username) throws IOException {
 
-		List<ProductInfoTemplate> productList = new ArrayList<>();
+	    try (InputStream in = file.getInputStream();
+	         Workbook wb = new XSSFWorkbook(in)) {
 
-		for (Row row : sheet) {
-			if (row.getRowNum() < 3)
-				continue; // Skip header rows
+	        Sheet sheet = wb.getSheetAt(0);
+	        DataFormatter fmt = new DataFormatter();
 
-			ProductInfoTemplate product = new ProductInfoTemplate();
-			product.setUsername(username); // Track brand owner
-			product.setBrandName(getCellValue(row.getCell(1)));
-			product.setProductName(getCellValue(row.getCell(2)));
-			product.setModelNumber(getCellValue(row.getCell(3)));
-			product.setProductUOM(getCellValue(row.getCell(4)));
-			product.setServiceCategory(getCellValue(row.getCell(5)));
-			product.setCategory(getCellValue(row.getCell(6)));
-			product.setSubCategory(getCellValue(row.getCell(7)));
-			product.setProductType(getCellValue(row.getCell(8)));
-			product.setProductUse(getCellValue(row.getCell(9)));
-			product.setProductDescription(getCellValue(row.getCell(10)));
-			product.setFeatures(getCellValue(row.getCell(11)));
-			product.setSpecifications(getCellValue(row.getCell(12)));
-			product.setWarranty(getCellValue(row.getCell(13)));
-			product.setImageUrl(getCellValue(row.getCell(14)));
+	        List<ProductInfoTemplate> products = new ArrayList<>();
 
-			productList.add(product);
-		}
+	        for (Row row : sheet) {
+	            if (row.getRowNum() < 3) continue; // skip headers
 
-		workbook.close();
-		productInfoTemplateRepository.saveAll(productList);
+	            ProductInfoTemplate p = new ProductInfoTemplate();
+	            p.setUsername(username);
+
+	            p.setBrandName(fmt.formatCellValue(row.getCell(1)));
+	            p.setProductName(fmt.formatCellValue(row.getCell(2)));
+	            p.setModelNumber(fmt.formatCellValue(row.getCell(3)));
+	            p.setProductUOM(fmt.formatCellValue(row.getCell(4)));
+	            p.setServiceCategory(fmt.formatCellValue(row.getCell(5)));
+	            p.setCategory(fmt.formatCellValue(row.getCell(6)));
+	            p.setSubCategory(fmt.formatCellValue(row.getCell(7)));
+	            p.setProductType(fmt.formatCellValue(row.getCell(8)));
+	            p.setProductUse(parseCommaSeparatedList(fmt.formatCellValue(row.getCell(9))));
+	            p.setProductDescription(fmt.formatCellValue(row.getCell(10)));
+	            p.setFeatures(parseCommaSeparatedList(fmt.formatCellValue(row.getCell(11))));
+	            p.setSpecifications(parseSpecifications(fmt.formatCellValue(row.getCell(12))));
+	            p.setWarranty(fmt.formatCellValue(row.getCell(13)));
+	            p.setImageUrl(fmt.formatCellValue(row.getCell(14)));
+
+	            products.add(p);
+	        }
+
+	        productInfoTemplateRepository.saveAll(products);
+	    }
 	}
+
+	private List<Specification> parseSpecifications(String raw) {
+	    if (raw == null || raw.trim().isEmpty()) return Collections.emptyList();
+
+	    return Arrays.stream(raw.split(";"))
+	            .map(String::trim)
+	            .filter(s -> !s.isEmpty())
+	            .map(pair -> {
+	                String[] parts = pair.split(":", 2);
+	                Specification spec = new Specification();
+	                spec.setSpecName(parts[0].trim());
+	                spec.setSpecValue(parts.length > 1 ? parts[1].trim() : "");
+	                return spec;
+	            })
+	            .collect(Collectors.toList());
+	}
+
+	private List<String> parseCommaSeparatedList(String raw) {
+	    if (raw == null || raw.trim().isEmpty()) return Collections.emptyList();
+
+	    return Arrays.stream(raw.split(","))
+	            .map(String::trim)
+	            .filter(s -> !s.isEmpty())
+	            .collect(Collectors.toList());
+	}
+
+
 
 	private String getCellValue(Cell cell) {
 		if (cell == null)
@@ -351,10 +386,10 @@ public class UserService implements UserDetailsService {
 				row.createCell(col++).setCellValue(product.getCategory());
 				row.createCell(col++).setCellValue(product.getSubCategory());
 				row.createCell(col++).setCellValue(product.getProductType());
-				row.createCell(col++).setCellValue(product.getProductUse());
+				row.createCell(col++).setCellValue(listToCommaSeparated(product.getProductUse()));
 				row.createCell(col++).setCellValue(product.getProductDescription());
-				row.createCell(col++).setCellValue(product.getFeatures());
-				row.createCell(col++).setCellValue(product.getSpecifications());
+				row.createCell(col++).setCellValue(listToCommaSeparated(product.getFeatures()));
+				row.createCell(col++).setCellValue(specListToString(product.getSpecifications()));
 				row.createCell(col++).setCellValue(product.getWarranty());
 				row.createCell(col++).setCellValue(product.getImageUrl());
 			}
@@ -374,7 +409,20 @@ public class UserService implements UserDetailsService {
 		}
 	}
 
+	private String listToCommaSeparated(List<String> list) {
+		if (list == null || list.isEmpty()) return "";
+		return String.join(", ", list);
+	}
 
+	private String specListToString(List<Specification> specs) {
+		if (specs == null || specs.isEmpty()) return "";
+		return specs.stream()
+		            .map(spec -> spec.getSpecName() + ":" + spec.getSpecValue())
+		            .collect(Collectors.joining("; "));
+	}
+
+	
+	
 	public String saveBannerImage(MultipartFile file, String uploadDirectory) throws IOException {
 	    // Ensure upload directory exists
 	    File directory = new File(uploadDirectory);
@@ -476,14 +524,15 @@ public class UserService implements UserDetailsService {
 		user.ifPresent(value -> userRepository.delete(value));
 	}
 
+	@Transactional
 	public void deleteByUsernameAndRole(String username, Role role) {
-		Optional<User> user = userRepository.deleteByUsernameAndRole(username, role);
-		user.ifPresent(value -> userRepository.delete(value));
+	    Optional<User> user = userRepository.findByUsernameAndRole(username, role);
+	    if (user.isPresent()) {
+	        userRepository.deleteByUsernameAndRole(username, role);
+	    }
 	}
 
-	public void deleteByUsernameAndRole(String username, String role) {
-		userRepository.deleteByUsernameAndRole(username, role);
-	}
+
 
 	public TypeOfProfession saveTypeOfProfession(TypeOfProfession type) {
 		return typeOfProfessionRepository.save(type);
@@ -552,10 +601,7 @@ public class UserService implements UserDetailsService {
 		return expertiseRepository.findByServiceId(serviceId);
 	}
 
-	public boolean verifyOtp(String mobileNo, String otp) {
-		// In real-world, check OTP from DB or cache
-		return "123456".equals(otp); // temporary dummy OTP
-	}
+
 
 	public Optional<User> findByUsernameAndRole(String username, Role role) {
 		// TODO Auto-generated method stub
@@ -565,5 +611,20 @@ public class UserService implements UserDetailsService {
 	public Optional<User> findByMobileNoAndRole(String mobileNo, Role role) {
 		// TODO Auto-generated method stub
 		return userRepository.findByMobileNoAndRole(mobileNo, role);
+	}
+
+	public void deleteUser(Long id) {
+		// TODO Auto-generated method stub
+		userRepository.deleteById(id);
+	}
+
+	public List<SpecificRegistrationMaster> findspRgByServiceOrConsultantForId(Long serviceId) {
+		// TODO Auto-generated method stub
+		return specificRegistrationMasterRepository.findByServiceId(serviceId);
+	}
+
+	public void save(Banner banner) {
+		// TODO Auto-generated method stub
+		bannerRepo.save(banner);
 	}
 }

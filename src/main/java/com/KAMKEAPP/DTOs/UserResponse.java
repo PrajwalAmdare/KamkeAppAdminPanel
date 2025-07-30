@@ -13,6 +13,8 @@ public class UserResponse {
     private Role role;
     private String token;
 
+    private boolean newUser;
+    
     private Customer customer;
     private ServiceProvider serviceProvider;
     private Seller seller;
@@ -98,6 +100,16 @@ public class UserResponse {
 	public Manufacturer getManufacturer() {
 		return manufacturer;
 	}
+
+	public boolean isNewUser() {
+		return newUser;
+	}
+
+	public void setNewUser(boolean newUser) {
+		this.newUser = newUser;
+	}
+
+
 
    
 }

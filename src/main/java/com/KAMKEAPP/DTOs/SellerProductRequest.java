@@ -2,12 +2,11 @@ package com.KAMKEAPP.DTOs;
 
 
 import java.util.List;
-import com.KAMKEAPP.model.SellerProduct.Specification;
+
 public class SellerProductRequest {
     private String username; // <-- Add this
 
     private String brandName;
-    private String aboutBrand;
     private String productName;
     private String modelNumber;
     private String productUOM;
@@ -15,17 +14,14 @@ public class SellerProductRequest {
     private String category;
     private String subCategory;
     private String productType;
-    private String productUse;
+    private List<String> productUse;
     private String productDescription;
     private List<String> features;
-    private List<Specification> specifications;
+    private List<com.KAMKEAPP.model.Specification> specifications;
     private String warranty;
     private String imageUrl;
-    private String brandLogoUrl;
     private String price;
     private String units;
-
- 
 	public String getUsername() {
 		return username;
 	}
@@ -37,12 +33,6 @@ public class SellerProductRequest {
 	}
 	public void setBrandName(String brandName) {
 		this.brandName = brandName;
-	}
-	public String getAboutBrand() {
-		return aboutBrand;
-	}
-	public void setAboutBrand(String aboutBrand) {
-		this.aboutBrand = aboutBrand;
 	}
 	public String getProductName() {
 		return productName;
@@ -86,10 +76,10 @@ public class SellerProductRequest {
 	public void setProductType(String productType) {
 		this.productType = productType;
 	}
-	public String getProductUse() {
+	public List<String> getProductUse() {
 		return productUse;
 	}
-	public void setProductUse(String productUse) {
+	public void setProductUse(List<String> productUse) {
 		this.productUse = productUse;
 	}
 	public String getProductDescription() {
@@ -104,10 +94,10 @@ public class SellerProductRequest {
 	public void setFeatures(List<String> features) {
 		this.features = features;
 	}
-	public List<Specification> getSpecifications() {
+	public List<com.KAMKEAPP.model.Specification> getSpecifications() {
 		return specifications;
 	}
-	public void setSpecifications(List<Specification> specifications) {
+	public void setSpecifications(List<com.KAMKEAPP.model.Specification> specifications) {
 		this.specifications = specifications;
 	}
 	public String getWarranty() {
@@ -122,12 +112,6 @@ public class SellerProductRequest {
 	public void setImageUrl(String imageUrl) {
 		this.imageUrl = imageUrl;
 	}
-	public String getBrandLogoUrl() {
-		return brandLogoUrl;
-	}
-	public void setBrandLogoUrl(String brandLogoUrl) {
-		this.brandLogoUrl = brandLogoUrl;
-	}
 	public String getPrice() {
 		return price;
 	}
@@ -141,5 +125,5 @@ public class SellerProductRequest {
 		this.units = units;
 	}
 
-    
+ 
 }
