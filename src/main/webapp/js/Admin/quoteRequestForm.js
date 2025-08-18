@@ -199,7 +199,7 @@ function populateServiceConsultancy(selectedProfessionId) {
 			dropdowns.forEach(({ selector, hiddenId, hiddenName }) => {
 				let dropdown = $(selector);
 				dropdown.empty();
-				dropdown.append('<option value="">Select Provider For</option>');
+				dropdown.append('<option value="">Select Consultant For</option>');
 
 				serviceList.forEach(service => {
 					dropdown.append(
@@ -229,7 +229,6 @@ function clearServiceWorkIsFor() {
 		.empty()
 		.append('<option value="">Select type of profession</option><option value="1">Service Provider</option>');
 
-	// Optionally clear hidden fields or other dependent dropdowns
 	$("#workIsForProviderForId").val("");
 	$("#workIsForProviderForName").val("");
 }
@@ -261,8 +260,8 @@ function saveWorkIsFor() {
 		contentType: "application/json",
 		data: JSON.stringify(requestData),
 		success: function(response) {
-			alert(response.message);
-			location.reload();
+			alert(response.message);			
+			$("#workIsForName").val("");
 		},
 		error: function() {
 			alert("Failed to save Work Is For");
@@ -302,7 +301,8 @@ function saveInstallmentWork() {
 		data: JSON.stringify(requestData),
 		success: function(response) {
 			alert(response.message);
-			location.reload();
+			$("#installationWork").val("");
+			
 		},
 		error: function() {
 			alert("Failed to save Installation Work");
@@ -342,7 +342,8 @@ function saveRepairingWork() {
 		data: JSON.stringify(requestData),
 		success: function(response) {
 			alert(response.message);
-			location.reload();
+			$("#repairingWork").val("");
+			
 		},
 		error: function() {
 			alert("Failed to save Repairing Work");
@@ -382,7 +383,8 @@ function saveConsultancy() {
 		data: JSON.stringify(requestData),
 		success: function(response) {
 			alert(response.message);
-			location.reload();
+			$("#consultancy").val("");
+			
 		},
 		error: function() {
 			alert("Failed to save Consultancy");

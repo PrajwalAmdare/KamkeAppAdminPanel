@@ -337,7 +337,7 @@ function saveSkills() {
 		data: JSON.stringify(requestData),
 		success: function(response) {
 			alert(response.message);
-
+			$("#skills").val("");
 		},
 		error: function() {
 			alert("Failed to save profession");
@@ -451,6 +451,7 @@ function saveExpertise() {
 		data: JSON.stringify(requestData),
 		success: function(response) {
 			alert(response.message);
+			$("#expertise").val("");
 		},
 		error: function() {
 			alert("Failed to save Expertise");

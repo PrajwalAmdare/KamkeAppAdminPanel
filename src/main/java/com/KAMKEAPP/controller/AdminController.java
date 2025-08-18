@@ -730,8 +730,8 @@ public class AdminController {
 
 	@PostMapping("/saveServiceOrConsultantFor")
 	public ResponseEntity<?> addServiceOrConsultantFor(
-	        @RequestParam("serviceOrConsultantFor") String serviceOrConsultantFor,
-	        @RequestParam("typeOfProfessionId") Long typeOfProfessionId,
+	        @RequestParam String serviceOrConsultantFor,
+	        @RequestParam Long typeOfProfessionId,
 	        @RequestParam("image") MultipartFile file) throws IOException {
 
 	    try {

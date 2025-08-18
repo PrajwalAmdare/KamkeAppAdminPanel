@@ -102,11 +102,6 @@ public class ManufacturerController {
 	        return new ResponseEntity<>(new ApiResponse("error", "No brands found", null), HttpStatus.NOT_FOUND);
 	    }
 
-	    // Attach full image URL
-	    for (Brand brand : brands) {
-	        String fullImagePath = FileStorageService.ImagePath(brand.getBrandLogo());
-	        brand.setBrandLogo(fullImagePath);  // optional: use DTO if you want to preserve original file name
-	    }
 
 	    return new ResponseEntity<>(new ApiResponse("success", "Brands fetched successfully", brands), HttpStatus.OK);
 	}

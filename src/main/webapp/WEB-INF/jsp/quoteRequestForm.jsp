@@ -286,7 +286,7 @@
 			</div>
 		</div>
 
-		<h6 style="font-weight: 700">Consultancy</h6>
+		<h6 style="font-weight: 700">Consultant Required For</h6>
 
 		<div class="row plan-header mb-4 mb-sm-0">
 			<div class="col-lg-3">
@@ -298,7 +298,7 @@
 			<div class="col-lg-3">
 				<select id="consultancyProviderFor" required
 					class="form-control selectField">
-					<option value="">Select Provider For</option>
+					<option value="">Select Consultant For</option>
 				</select> <input type="hidden" id="consultancyProviderForId"
 					name="consultancyProviderForId"> <input type="hidden"
 					id="consultancyProviderForName" name="consultancyProviderForName">

@@ -1,128 +1,96 @@
 package com.KAMKEAPP.service;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.KAMKEAPP.util.FileStorageException;
 import com.KAMKEAPP.util.FileStorageProperties;
 import com.KAMKEAPP.util.MyFileNotFoundException;
 
-import java.io.IOException;
-import java.net.MalformedURLException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
-
 @Service
 public class FileStorageService {
 
-	private final Path fileStorageLocation;
+    private static final Logger logger = LoggerFactory.getLogger(FileStorageService.class);
 
-	@Autowired
-	public FileStorageService(FileStorageProperties fileStorageProperties) {
-		this.fileStorageLocation = Paths.get(fileStorageProperties.getUploadDir()).toAbsolutePath().normalize();
+    private final Path fileStorageLocation;
 
-		System.out.println("Upload Path: " + this.fileStorageLocation);
-		try {
-			Files.createDirectories(this.fileStorageLocation);
-		} catch (Exception ex) {
-			throw new FileStorageException("Could not create the directory where the uploaded files will be stored.",
-					ex);
-		}
-	}
+    @Autowired
+    public FileStorageService(FileStorageProperties fileStorageProperties) {
+        this.fileStorageLocation = Paths.get(fileStorageProperties.getUploadDir())
+                                        .toAbsolutePath()
+                                        .normalize();
+        try {
+            Files.createDirectories(this.fileStorageLocation);
+            logger.info("File storage location set to: {}", this.fileStorageLocation.toString());
+        } catch (Exception ex) {
+            throw new FileStorageException("Could not create upload directory.", ex);
+        }
+    }
 
-	public String storeFile(MultipartFile file, String fileName) {
-		String originalFileName = StringUtils.cleanPath(file.getOriginalFilename());
-		if (originalFileName.contains("..")) {
-			throw new FileStorageException("Sorry! Filename contains invalid path sequence " + originalFileName);
-		}
-		if (originalFileName.isEmpty() || originalFileName.equals("")) {
-			return "";
-		}
+    public String storeFile(MultipartFile file, String fileName) {
+        String originalFileName = StringUtils.cleanPath(file.getOriginalFilename());
+        if (originalFileName.contains("..")) {
+            throw new FileStorageException("Invalid file path sequence: " + originalFileName);
+        }
 
-		String fileExtension = "";
-		try {
-			fileExtension = originalFileName.substring(originalFileName.lastIndexOf("."));
-			System.out.println("fileExtension >" + fileExtension);
-		} catch (Exception e) {
-			fileExtension = "";
-		}
+        String fileExtension = "";
+        try {
+            int dotIndex = originalFileName.lastIndexOf(".");
+            if (dotIndex != -1) {
+                fileExtension = originalFileName.substring(dotIndex);
+            }
+        } catch (Exception ignored) { }
 
-		fileName = fileName + fileExtension;
-		System.out.println("fileName >" + fileName);
+        String finalName = fileName + fileExtension;
 
-		try {
-			if (fileName.contains("..")) {
-				throw new FileStorageException("Sorry! Filename contains invalid path sequence " + fileName);
-			}
-			Path targetLocation = this.fileStorageLocation.resolve(fileName);
-			Files.copy(file.getInputStream(), targetLocation, StandardCopyOption.REPLACE_EXISTING);
-			System.out.println("lenth >" + fileName.split("\\.").length);
-			return fileName.split("\\.").length == 1 ? "" : fileName;
-		} catch (IOException ex) {
-			throw new FileStorageException("Could not store file " + fileName + ". Please try again!", ex);
-		}
-	}
+        try {
+            Path targetLocation = this.fileStorageLocation.resolve(finalName);
+            Files.copy(file.getInputStream(), targetLocation, StandardCopyOption.REPLACE_EXISTING);
+            logger.info("File saved at: {}", targetLocation.toString());
+            return finalName;
+        } catch (IOException ex) {
+            throw new FileStorageException("Could not store file " + finalName, ex);
+        }
+    }
 
-	public Resource loadFileAsResource(String fileName) {
-		try {
-			Path filePath = this.fileStorageLocation.resolve(fileName).normalize();
-			Resource resource = new UrlResource(filePath.toUri());
-			if (resource.exists()) {
-				return resource;
-			} else {
-				throw new MyFileNotFoundException("File not found " + fileName);
-			}
-		} catch (MalformedURLException ex) {
-			throw new MyFileNotFoundException("File not found " + fileName, ex);
-		}
-	}
+    public Resource loadFileAsResource(String fileName) {
+        try {
+            Path filePath = this.fileStorageLocation.resolve(fileName).normalize();
+            Resource resource = new UrlResource(filePath.toUri());
+            if (resource.exists()) {
+                return resource;
+            } else {
+                throw new MyFileNotFoundException("File not found " + fileName);
+            }
+        } catch (IOException ex) {
+            throw new MyFileNotFoundException("File not found " + fileName, ex);
+        }
+    }
 
-	public static String ImagePath(String fileName) {
-		String fileDownloadUri = "";
-		if (fileName == null || fileName.equals("")) {
-			return fileDownloadUri;
-		}
-		fileDownloadUri = ServletUriComponentsBuilder.fromCurrentContextPath().path("/downloadFile/").path(fileName)
-				.toUriString();
-		return fileDownloadUri;
-	}
+    public void deleteFile(String fileName) {
+        if (fileName == null || fileName.trim().isEmpty()) return;
+        try {
+            Path filePath = this.fileStorageLocation.resolve(fileName).normalize();
+            Files.deleteIfExists(filePath);
+            logger.info("Deleted file: {}", filePath.toString());
+        } catch (IOException ex) {
+            throw new FileStorageException("Could not delete file " + fileName, ex);
+        }
+    }
 
-	public static String basePath() {
-		String fileDownloadUri = "";
-		fileDownloadUri = ServletUriComponentsBuilder.fromCurrentContextPath().path("/file/").toUriString();
-		return fileDownloadUri;
-	}
-
-	public void deleteFile(String fileName) {
-		if (fileName == null || fileName.trim().isEmpty()) {
-			return; 
-		}
-
-		try {
-
-			Path filePath = this.fileStorageLocation.resolve(fileName).normalize();
-			if (!filePath.startsWith(this.fileStorageLocation)) {
-				throw new FileStorageException("Invalid path sequence in filename " + fileName);
-			}
-			Files.deleteIfExists(filePath);
-
-		} catch (IOException ex) {
-			throw new FileStorageException("Could not delete file " + fileName, ex);
-		}
-	}
-	
-	public String generateUniqueFilename(String originalFilename, String prefix) {
-
-	    String timestamp = String.valueOf(System.currentTimeMillis());
-	    return prefix + "_" + timestamp ;
-	}
-
-
+    public String generateUniqueFilename(String originalFilename, String prefix) {
+        return prefix + "_" + System.currentTimeMillis();
+    }
 }

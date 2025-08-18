@@ -38,7 +38,7 @@
 			<li class="nav-item"><a href="index" class="nav-link"
 				style="display: block"> <i class="bi bi-house-door"
 					class="text-secondary"></i> <span
-					style="font-family: 'Poppins', sans-serif">Dashboard</span>
+					style="font-family: 'Poppins', sans-serif">Dash-board</span>
 			</a></li>
 
 			<li class="nav-item"><a class="nav-link collapsed"
@@ -63,13 +63,12 @@
 					<li><a href="otherMasterSetting"> <i class="bi bi-circle"></i>
 							<span style="font-family: 'Poppins', sans-serif">Other
 								Master Settings</span>
-<<<<<<< HEAD
-=======
+
 					</a></li>
 					<li><a href="quoteRequestForm"> <i class="bi bi-circle"></i>
 							<span style="font-family: 'Poppins', sans-serif">Quote
 								Request Form </span>
->>>>>>> a4b4a7a1f8665ccaa2430f3ab00498b81f4b62e2
+
 					</a></li>
 
 				</ul></li>
@@ -101,7 +100,7 @@
 
 				<ul id="service-nav" class="nav-content collapse"
 					data-bs-parent="#service-nav">
-<<<<<<< HEAD
+
 
 
 
@@ -117,21 +116,6 @@
 								Service Provider</span>
 					</a></li>
 
-=======
-					<li><a href="unverifiedServiceProvider"> <i
-							class="bi bi-circle"></i> <span
-							style="font-family: 'Poppins', sans-serif">Unverified
-								Service Provider</span>
-					</a></li>
-
-					<li><a href="verifiedServiceProvider"> <i
-							class="bi bi-circle"></i> <span
-							style="font-family: 'Poppins', sans-serif">Verified
-								Service Provider</span>
-					</a></li>
-
-
->>>>>>> a4b4a7a1f8665ccaa2430f3ab00498b81f4b62e2
 				</ul></li>
 
 			<li class="nav-item"><a class="nav-link collapsed"
@@ -156,9 +140,7 @@
 								BO/MFG</span>
 					</a></li>
 
-<<<<<<< HEAD
 
-=======
 					<!--<li><a href="#"> <i class="bi bi-circle"></i> <span
 							style="font-family: 'Poppins', sans-serif">List Of
 								Brand\Product</span>
@@ -172,7 +154,7 @@
 							class="bi bi-circle"></i> <span
 							style="font-family: 'Poppins', sans-serif">Verified BO/MFG</span>
 					</a></li> -->
->>>>>>> a4b4a7a1f8665ccaa2430f3ab00498b81f4b62e2
+
 
 				</ul></li>
 

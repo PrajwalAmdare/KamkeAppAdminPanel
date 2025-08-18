@@ -12,7 +12,7 @@ import com.KAMKEAPP.util.FileStorageProperties;
 
 
 @SpringBootApplication
-@EnableConfigurationProperties({ FileStorageProperties.class })
+@EnableConfigurationProperties(FileStorageProperties.class)
 public class KamkeappApplication {
 
 	public static void main(String[] args) {
