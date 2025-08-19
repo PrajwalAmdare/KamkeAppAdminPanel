@@ -60,6 +60,13 @@ public class ServiceProvider {
     @Column(nullable = true)
     private String availibility;
     
+    @Column(nullable = true)
+    private String latitude;
+    
+    @Column(nullable = true)
+    private String longitude;
+    
+    
     @CreatedDate
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -174,6 +181,22 @@ public class ServiceProvider {
 
 	public void setAvailibility(String availibility) {
 		this.availibility = availibility;
+	}
+
+	public String getLatitude() {
+		return latitude;
+	}
+
+	public void setLatitude(String latitude) {
+		this.latitude = latitude;
+	}
+
+	public String getLongitude() {
+		return longitude;
+	}
+
+	public void setLongitude(String longitude) {
+		this.longitude = longitude;
 	}
 
   

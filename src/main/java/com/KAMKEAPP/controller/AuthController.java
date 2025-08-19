@@ -294,6 +294,8 @@ public class AuthController {
                     sp.setGender(r.getGender());
                     sp.setProviderName(r.getProviderName());
                     sp.setAvailibility(r.getAvailibility());
+                    sp.setLatitude(r.getLatitude());
+                    sp.setLongitude(r.getLongitude());
                     serviceProviderService.save(sp);
                     break;
 
@@ -310,6 +312,8 @@ public class AuthController {
                     s.setShopName(r.getShopName());
                     s.setShopOpenTime(r.getShopOpenTime());
                     s.setShopCloseTime(r.getShopCloseTime());
+                    s.setLatitude(r.getLatitude());
+                    s.setLongitude(r.getLongitude());
                     sellerService.save(s);
                     break;
 
