@@ -24,6 +24,8 @@ public class RegistrationRequest {
 	private String shopOpenTime;
 	private String shopCloseTime;
 	private String sellerType;
+	private String latitude;
+	private String longitude;
 	
 	// Manufacturer fields
 	// Same As Common
@@ -148,6 +150,18 @@ public class RegistrationRequest {
 	}
 	public void setAvailibility(String availibility) {
 		this.availibility = availibility;
+	}
+	public String getLatitude() {
+		return latitude;
+	}
+	public void setLatitude(String latitude) {
+		this.latitude = latitude;
+	}
+	public String getLongitude() {
+		return longitude;
+	}
+	public void setLongitude(String longitude) {
+		this.longitude = longitude;
 	}
 
 	

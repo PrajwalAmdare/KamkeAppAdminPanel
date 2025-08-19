@@ -51,6 +51,12 @@ public class Seller {
 
     @Column(nullable = true)
     private String shopName;
+    
+    @Column(nullable = true)
+    private String latitude;
+    
+    @Column(nullable = true)
+    private String longitude;
 
     @OneToMany(mappedBy = "seller")
     @JsonIgnore  // Prevent infinite recursion during serialization
@@ -163,4 +169,24 @@ public class Seller {
     public void setFlag(boolean flag) {
         this.flag = flag;
     }
+
+	public String getLatitude() {
+		return latitude;
+	}
+
+	public void setLatitude(String latitude) {
+		this.latitude = latitude;
+	}
+
+	public String getLongitude() {
+		return longitude;
+	}
+
+	public void setLongitude(String longitude) {
+		this.longitude = longitude;
+	}
+    
+    
+    
+    
 }
