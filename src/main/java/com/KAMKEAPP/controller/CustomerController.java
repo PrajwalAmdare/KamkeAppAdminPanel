@@ -65,62 +65,69 @@ public class CustomerController {
 
 
 	@PostMapping("/saveService")
-	public ResponseEntity<ApiResponse> saveService(@RequestParam("providerFor") String providerFor,
-			@RequestParam("experiance") String experiance, @RequestParam("qualification") String qualification,
-			@RequestParam("spRegMembership") String spRegMembership,
-			@RequestParam("providerRange") String providerRange, @RequestParam("visitCharge") String visitCharge,
-			@RequestParam("skills") List<String> skills, @RequestParam("expertise") List<String> expertise,
-			@RequestParam(value = "rateList", required = false) MultipartFile rateListImage,
-			@RequestParam("serviceProviderId") Long serviceProviderId) {
+	public ResponseEntity<ApiResponse> saveService(
+	        @RequestParam("providerFor") String providerFor,
+	        @RequestParam("experiance") String experiance,
+	        @RequestParam("qualification") String qualification,
+	        @RequestParam("spRegMembership") String spRegMembership,
+	        @RequestParam("providerRange") String providerRange,
+	        @RequestParam("visitCharge") String visitCharge,
+	        @RequestParam("skills") List<String> skills,
+	        @RequestParam("expertise") List<String> expertise,
+	        @RequestParam(value = "rateList", required = false) MultipartFile rateListImage,
+	        @RequestParam("serviceProviderId") Long serviceProviderId) {
 
-		try {
-			// Check if service already exists for this provider
-			Optional<Service> existingService = serviceRepository
-					.findByServiceProviderIdAndProviderFor(serviceProviderId, providerFor);
-			if (existingService.isPresent()) {
-				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-						.body(new ApiResponse("error", "Service already exists for this provider.", null));
-			}
+	    try {
+	        // Check if service already exists for this provider
+	        Optional<Service> existingService = serviceRepository
+	                .findByServiceProviderIdAndProviderFor(serviceProviderId, providerFor);
+	        if (existingService.isPresent()) {
+	            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+	                    .body(new ApiResponse("error", "Service already exists for this provider.", null));
+	        }
 
-			// Continue saving logic
-			Service service = new Service();
-			service.setProviderFor(providerFor);
-			service.setExperiance(experiance);
-			service.setQualification(qualification);
-			service.setSpRegMembership(spRegMembership);
-			service.setProviderRange(providerRange);
-			service.setVisitCharge(visitCharge);
-			service.setSkills(skills);
-			service.setExpertise(expertise);
+	        // Continue saving logic
+	        Service service = new Service();
+	        service.setProviderFor(providerFor);
+	        service.setExperiance(experiance);
+	        service.setQualification(qualification);
+	        service.setSpRegMembership(spRegMembership);
+	        service.setProviderRange(providerRange);
+	        service.setVisitCharge(visitCharge);
+	        service.setSkills(skills);
+	        service.setExpertise(expertise);
 
-			// Handle file saving
-			if (rateListImage != null && !rateListImage.isEmpty()) {
-			    String originalFileName = rateListImage.getOriginalFilename();
-			    String sanitizedFileName = FileNameUtils.getUniqueFileName(originalFileName, uploadDirectory);
-			    Path filePath = Paths.get(uploadDirectory, sanitizedFileName);
+	        // Handle file saving
+	        if (rateListImage != null && !rateListImage.isEmpty()) {
+	            String originalFileName = rateListImage.getOriginalFilename();
+	            String sanitizedFileName = FileNameUtils.getUniqueFileName(originalFileName, uploadDirectory);
+	            Path filePath = Paths.get(uploadDirectory, sanitizedFileName);
 
-			    try {
-			        Files.createDirectories(filePath.getParent());
-			        Files.write(filePath, rateListImage.getBytes());
-			        service.setRateList(sanitizedFileName);
+	            try {
+	                Files.createDirectories(filePath.getParent());
+	                Files.write(filePath, rateListImage.getBytes());
+	                service.setRateList(sanitizedFileName);
+	            } catch (IOException e) {
+	                e.printStackTrace();
+	            }
+	        }
 
-			    } catch (IOException e) {
-			        e.printStackTrace();
-			    }
-			}
+	        ServiceProvider sp = serviceProviderRepository.findById(serviceProviderId)
+	                .orElseThrow(() -> new RuntimeException("Service Provider not found"));
 
+	        service.setServiceProvider(sp);
 
-			ServiceProvider sp = serviceProviderRepository.findById(serviceProviderId)
-					.orElseThrow(() -> new RuntimeException("Service Provider not found"));
-			service.setServiceProvider(sp);
+	        // ✅ Copy latitude and longitude from provider into service
+	        service.setLatitude(sp.getLatitude());
+	        service.setLongitude(sp.getLongitude());
 
-			serviceRepository.save(service);
+	        serviceRepository.save(service);
 
-			return ResponseEntity.ok(new ApiResponse("success", "Service saved successfully", service));
-		} catch (Exception e) {
-			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-					.body(new ApiResponse("error", "Failed to save service: " + e.getMessage(), null));
-		}
+	        return ResponseEntity.ok(new ApiResponse("success", "Service saved successfully", service));
+	    } catch (Exception e) {
+	        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+	                .body(new ApiResponse("error", "Failed to save service: " + e.getMessage(), null));
+	    }
 	}
 
 	// ❌ Delete Service by ID

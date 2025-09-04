@@ -30,6 +30,9 @@ public class Service {
 	    @JoinColumn(name = "service_provider_id")
 	    @JsonIgnore
 	    private ServiceProvider serviceProvider;
+	    
+	    private String latitude;
+	    private String longitude;
 
     // Getters and Setters
 
@@ -120,4 +123,21 @@ public class Service {
     public void setServiceProvider(ServiceProvider serviceProvider) {
         this.serviceProvider = serviceProvider;
     }
+
+	public String getLatitude() {
+		return latitude;
+	}
+
+	public void setLatitude(String latitude) {
+		this.latitude = latitude;
+	}
+
+	public String getLongitude() {
+		return longitude;
+	}
+
+	public void setLongitude(String longitude) {
+		this.longitude = longitude;
+	}
+    
 }

@@ -11,12 +11,12 @@ $(document).ready(function () {
             return;
         }
 
-        ajaxPost("/KAMKEAPP/api/admin/saveQualification", formData, "Qualification saved successfully!");
+        ajaxPost("/api/admin/saveQualification", formData, "Qualification saved successfully!");
     });
 
     // 🔹 View Qualifications
     $("#viewbtn").click(function () {
-        fetchData("/KAMKEAPP/api/admin/getQualification", "#tableBody", function (data, tableBodySelector) {
+        fetchData("/api/admin/getQualification", "#tableBody", function (data, tableBodySelector) {
             var tableBody = $(tableBodySelector);
             tableBody.empty();
             $.each(data, function (index, qualification) {
@@ -39,7 +39,7 @@ $(document).ready(function () {
         var qualificationId = $(this).data("id");
         if (confirm("Are you sure you want to delete this qualification?")) {
             ajaxDelete(
-                "/KAMKEAPP/api/admin/deleteQualification/" + qualificationId,
+                "/api/admin/deleteQualification/" + qualificationId,
                 "Qualification deleted successfully!",
                 function () {
                     $("#viewbtn").click(); // Refresh the table
@@ -60,12 +60,12 @@ $(document).ready(function () {
             return;
         }
 
-        ajaxPost("/KAMKEAPP/api/admin/saveSpecificRegistrationMaster", formData, "Membership saved successfully!");
+        ajaxPost("/api/admin/saveSpecificRegistrationMaster", formData, "Membership saved successfully!");
     });
 
     // 🔹 View Memberships
     $("#memberserviceview").click(function () {
-        fetchData("/KAMKEAPP/api/admin/getSpecificRegistrationMaster", "#tableBody1", function (data, tableBodySelector) {
+        fetchData("/api/admin/getSpecificRegistrationMaster", "#tableBody1", function (data, tableBodySelector) {
             var tableBody = $(tableBodySelector);
             tableBody.empty();
             $.each(data, function (index, membership) {
@@ -88,7 +88,7 @@ $(document).ready(function () {
         var membershipId = $(this).data("id");
         if (confirm("Are you sure you want to delete this membership?")) {
             ajaxDelete(
-                "/KAMKEAPP/api/admin/deleteSpecificRegistrationMaster/" + membershipId,
+                "/api/admin/deleteSpecificRegistrationMaster/" + membershipId,
                 "Membership deleted successfully!",
                 function () {
                     $("#memberserviceview").click(); // Refresh the table
@@ -109,12 +109,12 @@ $(document).ready(function () {
             return;
         }
 
-        ajaxPost("/KAMKEAPP/api/admin/saveSellerType", formData, "Seller type saved successfully!");
+        ajaxPost("/api/admin/saveSellerType", formData, "Seller type saved successfully!");
     });
 
     // 🔹 View Seller Types
     $("#sellerview").click(function () {
-        fetchData("/KAMKEAPP/api/admin/getSellerType", "#tableBody2", function (data, tableBodySelector) {
+        fetchData("/api/admin/getSellerType", "#tableBody2", function (data, tableBodySelector) {
             var tableBody = $(tableBodySelector);
             tableBody.empty();
             $.each(data, function (index, sellerType) {
@@ -137,7 +137,7 @@ $(document).ready(function () {
         var sellerId = $(this).data("id");
         if (confirm("Are you sure you want to delete this seller type?")) {
             ajaxDelete(
-                "/KAMKEAPP/api/admin/deleteSellerType/" + sellerId,
+                "/api/admin/deleteSellerType/" + sellerId,
                 "Seller type deleted successfully!",
                 function () {
                     $("#sellerview").click(); // Refresh the table

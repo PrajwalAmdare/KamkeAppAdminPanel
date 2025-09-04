@@ -8,6 +8,7 @@
 <title>Master Setting</title>
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <link rel="stylesheet" type="text/css" href="/css/admin.css">
+
 <link rel="stylesheet"
 	href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css"
 	integrity="sha384-TX8t27EcRE3e/ihU7zmQxVncDAy5uIKz4rEkgIXeMed4M0jlfIDPvg6uqKI2xXr2"
@@ -305,7 +306,13 @@
 
 		</div>
 	</main>
+	<script>
+    // JSP will inject your app's context path here
+    var baseUrl = "${pageContext.request.contextPath}";
+    console.log("Base URL:", baseUrl);
+</script>
 	<!-- <script src="/js/Admin/membership.js"></script> -->
 	<script src="js/Admin/othermaster.js"></script>
+	
 </body>
 </html>

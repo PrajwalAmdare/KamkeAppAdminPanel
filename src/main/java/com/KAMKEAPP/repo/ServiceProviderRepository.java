@@ -22,5 +22,7 @@ public interface ServiceProviderRepository extends JpaRepository<ServiceProvider
 	List<ServiceProvider> findByFlagOrderByCreatedAtDesc(boolean flag);
 
 	List<ServiceProvider> findAllByOrderByCreatedAtDesc();
+
+	boolean existsByMobileNo(String mobileNo);
 	
 }

@@ -23,4 +23,6 @@ public interface SellerRepository extends JpaRepository<Seller, Long> {
 	List<Seller> findByFlagOrderByCreatedAtDesc(boolean flag);
 
 	List<Seller> findAllByOrderByCreatedAtDesc();
+
+	boolean existsByMobileNo(String mobileNo);
 }

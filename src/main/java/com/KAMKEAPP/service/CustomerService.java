@@ -99,6 +99,8 @@ public class CustomerService {
 	        dto.setProviderRange(service.getProviderRange());
 	        dto.setVisitCharge(service.getVisitCharge());
             dto.setRateList(service.getRateList());
+            dto.setLatitude(service.getLatitude());
+            dto.setLongitude(service.getLongitude());
 	       
 	        return dto;
 	    }).collect(Collectors.toList());

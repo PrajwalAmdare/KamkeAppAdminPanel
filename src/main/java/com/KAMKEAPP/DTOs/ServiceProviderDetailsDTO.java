@@ -26,6 +26,8 @@ public class ServiceProviderDetailsDTO {
 
     private List<String> skills;
     private List<String> expertise;
+    private String latitude;
+    private String longitude;
     
     
 	public long getId() {
@@ -154,6 +156,21 @@ public class ServiceProviderDetailsDTO {
 	public void setExpertise(List<String> expertise) {
 		this.expertise = expertise;
 	}
+	public String getLatitude() {
+		return latitude;
+	}
+	public void setLatitude(String latitude) {
+		this.latitude = latitude;
+	}
+	public String getLongitude() {
+		return longitude;
+	}
+	public void setLongitude(String longitude) {
+		this.longitude = longitude;
+	}
 
+	
+	
+	
 }
 

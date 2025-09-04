@@ -21,4 +21,6 @@ public interface ManufacturerRepository extends JpaRepository<Manufacturer, Long
 	List<Manufacturer> findByFlagOrderByCreatedAtDesc(boolean flag);
 
 	List<Manufacturer> findAllByOrderByCreatedAtDesc();
+
+	boolean existsByMobileNo(String mobileNo);
 }
