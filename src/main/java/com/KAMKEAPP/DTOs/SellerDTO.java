@@ -12,6 +12,8 @@ public class SellerDTO {
 	private String shopOpenTime;
 	private String shopCloseTime;
 	private boolean flag;
+	private String latitude;
+	 private String longitude;
 
 	public Long getId() {
 		return id;
@@ -101,6 +103,22 @@ public class SellerDTO {
 		this.flag = flag;
 	}
 
-	// Getters and setters
+	public String getLatitude() {
+		return latitude;
+	}
+
+	public void setLatitude(String latitude) {
+		this.latitude = latitude;
+	}
+
+	public String getLongitude() {
+		return longitude;
+	}
+
+	public void setLongitude(String longitude) {
+		this.longitude = longitude;
+	}
+
+	
 
 }

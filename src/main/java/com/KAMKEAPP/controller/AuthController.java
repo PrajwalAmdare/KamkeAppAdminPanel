@@ -1,7 +1,10 @@
 package com.KAMKEAPP.controller;
 
+import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
+
+import javax.transaction.Transactional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,8 +18,10 @@ import com.KAMKEAPP.DTOs.*;
 import com.KAMKEAPP.model.*;
 import com.KAMKEAPP.repo.CustomerRepository;
 import com.KAMKEAPP.repo.ManufacturerRepository;
+import com.KAMKEAPP.repo.MembershipPlanRepository;
 import com.KAMKEAPP.repo.SellerRepository;
 import com.KAMKEAPP.repo.ServiceProviderRepository;
+import com.KAMKEAPP.repo.UserMembershipRepository;
 import com.KAMKEAPP.repo.UserRepository;
 import com.KAMKEAPP.securityConfig.JwtUtil;
 import com.KAMKEAPP.service.*;
@@ -65,98 +70,292 @@ public class AuthController {
 
 	@Autowired
 	private FileStorageService fileStorageService;
+	
+	@Autowired
+	private MembershipPlanRepository membershipPlanRepository;
+
+	@Autowired
+	private PaymentService paymentService;
+
+	@Autowired
+	private UserMembershipRepository userMembershipRepository;
+
+
 
 	@PostMapping("/registerOrUpdate")
+	@Transactional
 	public ResponseEntity<ApiResponse> registerOrUpdate(@RequestBody RegistrationRequest req) {
+	    try {
+	        // ---------- CUSTOMER-specific handling ----------
+	        if (Role.CUSTOMER.equals(req.getRole())) {
+	            if (req.getId() <= 0) {
+	                return conflict("Customers do not need to register, just login with mobile + OTP.");
+	            } else {
+	                if (isUsernameTakenByAnother(req)) {
+	                    return conflict("Username already exists. Try a different one.");
+	                }
+	                if (isMobileTakenByAnother(req)) {
+	                    return conflict("Mobile number already registered.");
+	                }
+	                User user = updateExisting(req);
+	                String token = jwtUtil.generateToken(user.getUsername());
+	                UserResponse body = buildUserResponse(user, token);
+
+	                return ResponseEntity.ok(new ApiResponse("success", "Customer profile updated successfully", body));
+	            }
+	        }
+
+	        // ---------- Uniqueness checks for other roles ----------
+	        boolean isNewRegistration = req.getId() <= 0;
+	        if (isNewRegistration && !otpService.isVerified(req.getMobileNo(), req.getRole())) {
+	            return unauthorized("Please verify your mobile number with OTP before registration.");
+	        }
+	        if (isUsernameTakenByAnother(req)) {
+	            return conflict("Username already exists. Try a different one.");
+	        }
+	        if (isMobileTakenByAnother(req)) {
+	            return conflict("Mobile number already registered.");
+	        }
+
+	        User user = isNewRegistration ? createNew(req) : updateExisting(req);
+	        String token = jwtUtil.generateToken(user.getUsername());
+	        UserResponse body = buildUserResponse(user, token);
+
+	        // ---------- Free trial assignment only for new registration ----------
+	        if (isNewRegistration) {
+	            assignFreeMembership(user);
+	            body.setMembershipType("FREE_TRIAL");
+	            body.setMembershipStatus("ACTIVE");
+	            body.setMessage("User is currently on free trial.");
+	        }else {
+	        	populateMembershipStatus(body, user);
+	        }
+
+	        return ResponseEntity.ok(new ApiResponse("success", "User registered/updated successfully", body));
+	    } catch (Exception ex) {
+	        log.error("registerOrUpdate failed", ex);
+	        return serverError(ex);
+	    }
+	}
+	/* ---------- create / update ---------- */
+	private User createNew(RegistrationRequest r) {
+	    User u = new User();
+	    u.setUsername(r.getUsername());
+	    u.setPassword(passwordEncoder.encode(r.getPassword()));
+	    u.setMobileNo(r.getMobileNo());
+	    u.setRole(r.getRole());
+	    userService.save(u);
+
+	    upsertRoleDetails(r, u);
+
+	    return u;
+	}
+
+	private User updateExisting(RegistrationRequest r) {
+	    User u = userService.findById(r.getId())
+	        .orElseThrow(() -> new IllegalStateException("User not found"));
+
+	    if (r.getUsername() != null && !r.getUsername().isEmpty()) {
+	        u.setUsername(r.getUsername());
+	    }
+	    if (r.getMobileNo() != null && !r.getMobileNo().isEmpty()) {
+	        u.setMobileNo(r.getMobileNo());
+	    }
+	    if (r.getRole() != null) {
+	        u.setRole(r.getRole());
+	    }
+	    if (r.getPassword() != null && !r.getPassword().isEmpty()) {
+	        u.setPassword(passwordEncoder.encode(r.getPassword()));
+	    }
+	    userService.save(u);
+
+	    upsertRoleDetails(r, u);
+
+	    return u;
+	}
+
+
+	/* ---------- create / update role‑specific tables ---------- */
+	private void upsertRoleDetails(RegistrationRequest r, User u) {
+	    switch (u.getRole()) {
+	        case CUSTOMER:
+	            Customer c = customerService.findByUsername(u.getUsername())
+	                .orElseGet(() -> {
+	                    Customer newCustomer = new Customer();
+	                    newCustomer.setFlag(true); // Set flag only on creation
+	                    return newCustomer;
+	                });
+	            c.setUsername(u.getUsername());
+
+	            if (r.getName() != null && !r.getName().isEmpty()) c.setName(r.getName());
+	            if (r.getMobileNo() != null && !r.getMobileNo().isEmpty()) c.setMobileNo(r.getMobileNo());
+	            if (r.getAddress() != null && !r.getAddress().isEmpty()) c.setAddress(r.getAddress());
+	            if (r.getEmail() != null && !r.getEmail().isEmpty()) c.setEmail(r.getEmail());
+
+	            customerService.save(c);
+	            break;
+
+	        case SERVICE_PROVIDER:
+	            ServiceProvider sp = serviceProviderService.findByUsername(u.getUsername())
+	                .orElseGet(() -> {
+	                    ServiceProvider newSp = new ServiceProvider();
+	                    newSp.setFlag(true);
+	                    return newSp;
+	                });
+	            sp.setUsername(u.getUsername());
+
+	            if (r.getName() != null && !r.getName().isEmpty()) sp.setName(r.getName());
+	            if (r.getMobileNo() != null && !r.getMobileNo().isEmpty()) sp.setMobileNo(r.getMobileNo());
+	            if (r.getAddress() != null && !r.getAddress().isEmpty()) sp.setAddress(r.getAddress());
+	            if (r.getEmail() != null && !r.getEmail().isEmpty()) sp.setEmail(r.getEmail());
+
+	            if (r.getTypeOfProfession() != null && !r.getTypeOfProfession().isEmpty())
+	                sp.setTypeOfProfession(r.getTypeOfProfession());
+	            if (r.getModeOfService() != null && !r.getModeOfService().isEmpty())
+	                sp.setModeOfService(r.getModeOfService());
+	            if (r.getTeamOf() != null && !r.getTeamOf().isEmpty())
+	                sp.setTeamOf(r.getTeamOf());
+	            if (r.getGender() != null && !r.getGender().isEmpty())
+	                sp.setGender(r.getGender());
+	            if (r.getProviderName() != null && !r.getProviderName().isEmpty())
+	                sp.setProviderName(r.getProviderName());
+	            if (r.getAvailibility() != null)
+	                sp.setAvailibility(r.getAvailibility());
+	            if (r.getLatitude() != null)
+	                sp.setLatitude(r.getLatitude());
+	            if (r.getLongitude() != null)
+	                sp.setLongitude(r.getLongitude());
+
+	            serviceProviderService.save(sp);
+	            break;
+
+	        case SELLER:
+	            Seller s = sellerService.findByUsername(u.getUsername())
+	                .orElseGet(() -> {
+	                    Seller newSeller = new Seller();
+	                    newSeller.setFlag(true);
+	                    return newSeller;
+	                });
+	            s.setUsername(u.getUsername());
+
+	            if (r.getName() != null && !r.getName().isEmpty()) s.setName(r.getName());
+	            if (r.getMobileNo() != null && !r.getMobileNo().isEmpty()) s.setMobileNo(r.getMobileNo());
+	            if (r.getEmail() != null && !r.getEmail().isEmpty()) s.setEmail(r.getEmail());
+	            if (r.getAddress() != null && !r.getAddress().isEmpty()) s.setAddress(r.getAddress());
+
+	            if (r.getSellerType() != null && !r.getSellerType().isEmpty())
+	                s.setSellerType(r.getSellerType());
+	            if (r.getShopName() != null && !r.getShopName().isEmpty())
+	                s.setShopName(r.getShopName());
+	            if (r.getShopOpenTime() != null && !r.getShopOpenTime().isEmpty())
+	                s.setShopOpenTime(r.getShopOpenTime());
+	            if (r.getShopCloseTime() != null && !r.getShopCloseTime().isEmpty())
+	                s.setShopCloseTime(r.getShopCloseTime());
+	            if (r.getLatitude() != null)
+	                s.setLatitude(r.getLatitude());
+	            if (r.getLongitude() != null)
+	                s.setLongitude(r.getLongitude());
+
+	            sellerService.save(s);
+	            break;
+
+	        case MANUFACTURER:
+	            Manufacturer m = manufacturerService.findByUsername(u.getUsername())
+	                .orElseGet(() -> {
+	                    Manufacturer newM = new Manufacturer();
+	                    newM.setFlag(true);
+	                    return newM;
+	                });
+	            m.setUsername(u.getUsername());
+
+	            if (r.getName() != null && !r.getName().isEmpty()) m.setName(r.getName());
+	            if (r.getMobileNo() != null && !r.getMobileNo().isEmpty()) m.setMobileNo(r.getMobileNo());
+	            if (r.getEmail() != null && !r.getEmail().isEmpty()) m.setEmail(r.getEmail());
+	            if (r.getAddress() != null && !r.getAddress().isEmpty()) m.setAddress(r.getAddress());
+
+	            manufacturerService.save(m);
+	            break;
+
+	        default:
+	            // ADMIN or unknown role - no extra data to save
+	            break;
+	    }
+	}
+	
+	 private void assignFreeMembership(User user) {
+	        if (user.getRole() == Role.CUSTOMER) return;
+
+	        boolean alreadyMember = userMembershipRepository.existsByUserIdAndRole(user.getId(), user.getRole());
+	        if (!alreadyMember) {
+	            MembershipPlan trial = membershipPlanRepository.findByPlanNameAndPlanFor("Free Trial",user.getRole().name()).orElseGet(() -> {
+	                MembershipPlan plan = new MembershipPlan(user.getRole().name(), "Free Trial",
+	                        "First-time 30-day complimentary membership", 0.0, 30);
+	                return membershipPlanRepository.save(plan);
+	            });
+
+	            UserMembership membership = new UserMembership();
+	            membership.setUserId(user.getId());
+	            membership.setPlanFor(trial.getPlanFor());
+	            membership.setPlan(trial);
+	            membership.setRole(user.getRole());
+	            membership.setStartDate(LocalDate.now());
+	            membership.setEndDate(LocalDate.now().plusDays(trial.getDurationInDays()));
+	            membership.setFreeTrial(true);
+	            membership.setStatus("ACTIVE");
+
+	            userMembershipRepository.save(membership);
+	            log.info("Assigned free membership to {}", user.getUsername());
+	        }
+	    }
+
+
+	@PostMapping("sendOtpForUpdateMobile")
+	public ResponseEntity<ApiResponse> requestMobileUpdate(@RequestParam String role, @RequestParam Long id,
+			@RequestParam String newMobileNo) {
+
 		try {
-			// ---------- CUSTOMER-specific handling ----------
-			if (Role.CUSTOMER.equals(req.getRole())) {
-				if (req.getId() <= 0) {
-					return conflict("Customers do not need to register, just login with mobile + OTP.");
-				} else {
-					if (isUsernameTakenByAnother(req)) {
-						return conflict("Username already exists. Try a different one.");
-					}
+			Role userRole = Role.valueOf(role.toUpperCase());
+			String message = userService.requestMobileUpdate(id, newMobileNo, userRole);
+			return ResponseEntity.ok(new ApiResponse("success", message, null));
+		} catch (RuntimeException e) {
+			return ResponseEntity.badRequest().body(new ApiResponse("error", e.getMessage(), null));
+		}
+	}
 
-					if (isMobileTakenByAnother(req)) {
-						return conflict("Mobile number already registered.");
-					}
+	// Step 2: Verify OTP and update number
+	@PostMapping("UpdateMobile")
+	public ResponseEntity<ApiResponse> verifyAndUpdateMobile(@RequestParam String role, @RequestParam Long id,
+			@RequestParam String newMobileNo, @RequestParam String otp) {
 
-					User user = updateExisting(req);
-					String token = jwtUtil.generateToken(user.getUsername());
-					UserResponse body = buildUserResponse(user, token);
-
-					return ResponseEntity.ok(new ApiResponse("success", "Customer profile updated successfully", body));
-				}
-			}
-
-			// ---------- Uniqueness checks for other roles ----------
-			if (isUsernameTakenByAnother(req)) {
-				return conflict("Username already exists. Try a different one.");
-			}
-
-			if (isMobileTakenByAnother(req)) {
-				return conflict("Mobile number already registered.");
-			}
-
-			// ---------- Create or update for other roles ----------
-			User user = req.getId() > 0 ? updateExisting(req) : createNew(req);
-
-			String token = jwtUtil.generateToken(user.getUsername());
-			UserResponse body = buildUserResponse(user, token);
-
-			return ResponseEntity.ok(new ApiResponse("success", "User registered/updated successfully", body));
-
-		} catch (Exception ex) {
-			log.error("registerOrUpdate failed", ex);
-			return serverError(ex);
+		try {
+			Role userRole = Role.valueOf(role.toUpperCase());
+			Object updatedUser = userService.verifyAndUpdateMobile(id, newMobileNo, otp, userRole);
+			return ResponseEntity.ok(new ApiResponse("success", "Mobile number updated successfully", updatedUser));
+		} catch (RuntimeException e) {
+			return ResponseEntity.badRequest().body(new ApiResponse("error", e.getMessage(), null));
 		}
 	}
 
 	@PostMapping("/otpForCustomer")
 	public ResponseEntity<ApiResponse> sendOtp(@RequestParam String mobileNo) {
-		return otpService.sendOtp(mobileNo) 
-				? ok("OTP sent successfully") 
-						: serverError("Failed to send OTP");
+		return otpService.sendOtp(mobileNo) ? ok("OTP sent successfully") : serverError("Failed to send OTP");
 	}
-
-	
 
 	@PostMapping("/send-otp")
 	public ResponseEntity<ApiResponse> sendOtp(@RequestParam String mobileNo, @RequestParam String role) {
 		try {
-			// Role-based validation
-			switch (role.toUpperCase()) {
-			case "SERVICE_PROVIDER":
-				if (serviceProviderRepository.existsByMobileNo(mobileNo)) {
-					return ResponseEntity
-							.ok(new ApiResponse("ERROR", "Mobile number already registered as Service Provider", null));
-				}
-				break;
-
-			case "SELLER":
-				if (sellerRepository.existsByMobileNo(mobileNo)) {
-					return ResponseEntity
-							.ok(new ApiResponse("ERROR", "Mobile number already registered as Seller", null));
-				}
-				break;
-
-			case "CUSTOMER":
-				if (customerRepository.existsByMobileNo(mobileNo)) {
-					return ResponseEntity
-							.ok(new ApiResponse("ERROR", "Mobile number already registered as Customer", null));
-				}
-				break;
-
-			case "MANUFACTURER":
-				if (manufacturerRepository.existsByMobileNo(mobileNo)) {
-					return ResponseEntity
-							.ok(new ApiResponse("ERROR", "Mobile number already registered as Manufacturer", null));
-				}
-				break;
-
-			default:
+			Role selectedRole;
+			try {
+				selectedRole = Role.valueOf(role.toUpperCase());
+			} catch (IllegalArgumentException e) {
 				return ResponseEntity.badRequest().body(new ApiResponse("ERROR", "Invalid role: " + role, null));
+			}
+
+			// Check if mobile already registered for this role
+			Optional<User> existingUser = userRepository.findByMobileNoAndRole(mobileNo, selectedRole);
+			if (existingUser.isPresent()) {
+				return ResponseEntity.status(HttpStatus.CONFLICT)
+						.body(new ApiResponse("ERROR", "Mobile number already registered as " + selectedRole, null));
 			}
 
 			// Send OTP
@@ -171,18 +370,63 @@ public class AuthController {
 					.body(new ApiResponse("ERROR", "Exception while sending OTP: " + e.getMessage(), null));
 		}
 	}
+	
+	@PostMapping("/forgotPassword/sendOtp")
+	public ResponseEntity<ApiResponse> sendOtpForForgotPassword(
+	        @RequestParam String role,
+	        @RequestParam String mobileNo) {
 
-	@PostMapping("/verifyOtpForRegistration")
-	public ResponseEntity<ApiResponse> verifyOtp(@RequestParam String mobileNo, @RequestParam String otp) {
+	    try {
+	        Role userRole = Role.valueOf(role.toUpperCase());
+	        String message = userService.sendOtpForForgotPassword(mobileNo, userRole);
+	        return ResponseEntity.ok(new ApiResponse("success", message, null));
+	    } catch (RuntimeException e) {
+	        return ResponseEntity.badRequest()
+	                .body(new ApiResponse("error", e.getMessage(), null));
+	    }
+	}
+	
+	@PostMapping("/forgotPassword/verifyAndReset")
+	public ResponseEntity<ApiResponse> verifyOtpAndResetPassword(
+	        @RequestParam String role,
+	        @RequestParam String mobileNo,
+	        @RequestParam String otp,
+	        @RequestParam String newPassword) {
+
+	    try {
+	        Role userRole = Role.valueOf(role.toUpperCase());
+	        String message = userService.verifyOtpAndResetPassword(mobileNo, otp, newPassword, userRole);
+	        return ResponseEntity.ok(new ApiResponse("success", message, null));
+	    } catch (RuntimeException e) {
+	        return ResponseEntity.badRequest()
+	                .body(new ApiResponse("error", e.getMessage(), null));
+	    }
+	}
+
+	@PostMapping("/verify-otp-for-registration")
+	public ResponseEntity<ApiResponse> verifyOtp(@RequestParam String mobileNo, @RequestParam String otp,
+			@RequestParam String role) {
 		try {
-			boolean isVerified = otpService.verifyOtp(mobileNo, otp);
-
-			if (isVerified) {
-				return ResponseEntity.ok(new ApiResponse("SUCCESS", "OTP Verify Success", null));
-			} else {
-				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-						.body(new ApiResponse("ERROR", "Invalid or Expired OTP", null));
+			Role selectedRole;
+			try {
+				selectedRole = Role.valueOf(role.toUpperCase());
+			} catch (IllegalArgumentException e) {
+				return ResponseEntity.badRequest().body(new ApiResponse("ERROR", "Invalid role: " + role, null));
 			}
+
+			// Double-check mobile isn’t already registered for this role
+			Optional<User> existingUser = userRepository.findByMobileNoAndRole(mobileNo, selectedRole);
+			if (existingUser.isPresent()) {
+				return ResponseEntity.status(HttpStatus.CONFLICT)
+						.body(new ApiResponse("ERROR", "Mobile number already registered as " + selectedRole, null));
+			}
+
+			// Verify OTP and mark mobile+role as verified
+			boolean isVerified = otpService.verifyOtp(mobileNo, otp, selectedRole);
+
+			return isVerified ? ResponseEntity.ok(new ApiResponse("SUCCESS", "OTP verified successfully", null))
+					: ResponseEntity.status(HttpStatus.BAD_REQUEST)
+							.body(new ApiResponse("ERROR", "Invalid or Expired OTP", null));
 
 		} catch (Exception e) {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -200,7 +444,7 @@ public class AuthController {
 			if (Role.CUSTOMER.equals(req.getRole()) && req.getMobileNo() != null && req.getOtp() != null) {
 
 				// 1) verify OTP
-				if (!otpService.verifyOtp(req.getMobileNo(), req.getOtp())) {
+				if (!otpService.verifyOtp(req.getMobileNo(), req.getOtp(), req.getRole())) {
 					return unauthorized("Invalid OTP");
 				}
 
@@ -269,14 +513,16 @@ public class AuthController {
 				return unauthorized("Invalid password");
 			}
 			// mobile + OTP
-			if (req.getMobileNo() != null && !otpService.verifyOtp(req.getMobileNo(), req.getOtp())) {
+			if (req.getMobileNo() != null && !otpService.verifyOtp(req.getMobileNo(), req.getOtp(), req.getRole())) {
 				return unauthorized("Invalid OTP");
 			}
 
 			String token = jwtUtil.generateToken(user.getUsername());
-			UserResponse body = buildUserResponse(user, token);
+			UserResponse response = buildUserResponse(user, token);
 
-			return ResponseEntity.ok(new ApiResponse("success", "Login successful", body));
+			populateMembershipStatus(response, user);			
+			return ResponseEntity.ok(new ApiResponse("success", "Login successful", response));
+
 
 		} catch (Exception ex) {
 			log.error("login failed", ex);
@@ -293,100 +539,62 @@ public class AuthController {
 		return userService.findByMobileNoAndRole(r.getMobileNo(), r.getRole()).filter(u -> !u.getId().equals(r.getId()))
 				.isPresent();
 	}
+	
+	
+	private void populateMembershipStatus(UserResponse response, User user) {
+	    Optional<UserMembership> optionalMembership =
+	            userMembershipRepository.findTopByUserIdAndRoleOrderByIdDesc(user.getId(), user.getRole());
 
-	/* ---------- create / update ---------- */
-	private User createNew(RegistrationRequest r) {
-		User u = new User();
-		u.setUsername(r.getUsername());
-		u.setPassword(passwordEncoder.encode(r.getPassword()));
-		u.setMobileNo(r.getMobileNo());
-		u.setRole(r.getRole());
-		userService.save(u);
-		upsertRoleDetails(r);
-		return u;
+	    
+	    if (optionalMembership.isPresent()) {
+	        log.info("Latest membership found for userId={} role={} -> id={}, freeTrial={}, endDate={}",
+	                user.getId(),
+	                user.getRole(),
+	                optionalMembership.get().getId(),
+	                optionalMembership.get().isFreeTrial(),
+	                optionalMembership.get().getEndDate());
+	    } else {
+	        log.info("No membership found for userId={} and role={}", user.getId(), user.getRole());
+	    }
+	    
+	    response.setMembershipType("NONE");
+	    response.setMembershipStatus("INACTIVE");
+	    response.setMessage("No active or trial membership found. Please subscribe.");
+
+	    if (!optionalMembership.isPresent()) {
+	        return;
+	    }
+
+	    UserMembership membership = optionalMembership.get();
+	    LocalDate today = LocalDate.now();
+
+	    if (membership.getEndDate() == null) {
+	        response.setMembershipType("UNKNOWN");
+	        response.setMembershipStatus("INACTIVE");
+	        response.setMessage("No valid membership end date found.");
+	        return;
+	    }
+
+	    boolean isFreeTrial = membership.isFreeTrial();
+	    LocalDate endDate = membership.getEndDate();
+
+	    response.setMembershipType(isFreeTrial ? "FREE_TRIAL" : "PAID");
+	    response.setMembershipEndDate(endDate);
+
+	    if (endDate.isAfter(today)) {
+	        response.setMembershipStatus("ACTIVE");
+	        response.setMessage(isFreeTrial
+	                ? "User is currently on a free trial until " + endDate
+	                : "User has an active paid membership until " + endDate);
+	    } else {
+	        response.setMembershipStatus("EXPIRED");
+	        response.setMessage("Membership expired on " + endDate + ". Please renew to continue premium benefits.");
+	    }
 	}
 
-	private User updateExisting(RegistrationRequest r) {
-		User u = userService.findById(r.getId()).orElseThrow(() -> new IllegalStateException("User not found"));
-		u.setUsername(r.getUsername());
-		u.setMobileNo(r.getMobileNo());
-		u.setRole(r.getRole());
 
-		if (r.getPassword() != null && !r.getPassword().isEmpty()) {
-			u.setPassword(passwordEncoder.encode(r.getPassword()));
-		}
-		userService.save(u);
-		upsertRoleDetails(r);
-		return u;
-	}
 
-	/* ---------- create / update role‑specific tables ---------- */
-	private void upsertRoleDetails(RegistrationRequest r) {
-		switch (r.getRole()) {
-		case CUSTOMER:
-			// Only update if customer exists
-			Customer c = customerService.findByUsername(r.getUsername()).orElse(new Customer());
-			c.setUsername(r.getUsername());
-			c.setName(r.getName());
-			c.setMobileNo(r.getMobileNo());
-			c.setAddress(r.getAddress());
-			c.setEmail(r.getEmail());
-			c.setFlag(true); // or keep as is from DB
-			customerService.save(c);
-			break;
 
-		case SERVICE_PROVIDER:
-			ServiceProvider sp = serviceProviderService.findByUsername(r.getUsername()).orElse(new ServiceProvider());
-			sp.setUsername(r.getUsername());
-			sp.setName(r.getName());
-			sp.setMobileNo(r.getMobileNo());
-			sp.setAddress(r.getAddress());
-			sp.setEmail(r.getEmail());
-			sp.setFlag(true);
-			sp.setTypeOfProfession(r.getTypeOfProfession());
-			sp.setModeOfService(r.getModeOfService());
-			sp.setTeamOf(r.getTeamOf());
-			sp.setGender(r.getGender());
-			sp.setProviderName(r.getProviderName());
-			sp.setAvailibility(r.getAvailibility());
-			sp.setLatitude(r.getLatitude());
-			sp.setLongitude(r.getLongitude());
-			serviceProviderService.save(sp);
-			break;
-
-		case SELLER:
-			Seller s = sellerService.findByUsername(r.getUsername()).orElse(new Seller());
-			s.setUsername(r.getUsername());
-			s.setName(r.getName());
-			s.setMobileNo(r.getMobileNo());
-			s.setEmail(r.getEmail());
-			s.setAddress(r.getAddress());
-			s.setFlag(true);
-			s.setSellerType(r.getSellerType());
-			s.setShopName(r.getShopName());
-			s.setShopOpenTime(r.getShopOpenTime());
-			s.setShopCloseTime(r.getShopCloseTime());
-			s.setLatitude(r.getLatitude());
-			s.setLongitude(r.getLongitude());
-			sellerService.save(s);
-			break;
-
-		case MANUFACTURER:
-			Manufacturer m = manufacturerService.findByUsername(r.getUsername()).orElse(new Manufacturer());
-			m.setUsername(r.getUsername());
-			m.setName(r.getName());
-			m.setMobileNo(r.getMobileNo());
-			m.setEmail(r.getEmail());
-			m.setAddress(r.getAddress());
-			m.setFlag(true);
-			manufacturerService.save(m);
-			break;
-
-		default:
-			// ADMIN or unknown role – no extra data to save
-			break;
-		}
-	}
 
 	/* ---------- build composite response ---------- */
 	private UserResponse buildUserResponse(User u, String token) {

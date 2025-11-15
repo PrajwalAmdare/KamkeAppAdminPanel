@@ -17,5 +17,7 @@ public interface ProductInfoTemplateRepository extends JpaRepository<ProductInfo
 	List<ProductInfoTemplate> findByBrandNameAndUsername(String brandName, String username);
 
 	boolean deleteProductById(Long productId);
+
+	void deleteByUsername(String username);
 	
 }

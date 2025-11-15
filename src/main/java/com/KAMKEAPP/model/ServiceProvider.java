@@ -38,10 +38,6 @@ public class ServiceProvider {
     @Column(nullable = true)
     private boolean flag;
     
-    
-    //
-    
-    
     @Column(nullable = true)
     private String typeOfProfession;
     

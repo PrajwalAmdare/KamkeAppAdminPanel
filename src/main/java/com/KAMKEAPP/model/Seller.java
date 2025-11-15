@@ -2,6 +2,8 @@ package com.KAMKEAPP.model;
 
 import java.time.LocalDateTime;
 import java.util.List;
+
+import javax.persistence.CascadeType;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.EntityListeners;
@@ -58,7 +60,7 @@ public class Seller {
     @Column(nullable = true)
     private String longitude;
 
-    @OneToMany(mappedBy = "seller")
+    @OneToMany(mappedBy = "seller", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore  // Prevent infinite recursion during serialization
     private List<SellerProduct> products;@CreatedDate
     @Column(nullable = false, updatable = false)

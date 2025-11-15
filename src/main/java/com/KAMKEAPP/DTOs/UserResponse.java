@@ -1,5 +1,7 @@
 package com.KAMKEAPP.DTOs;
 
+import java.time.LocalDate;
+
 import com.KAMKEAPP.model.Customer;
 import com.KAMKEAPP.model.Manufacturer;
 import com.KAMKEAPP.model.Role;
@@ -15,6 +17,12 @@ public class UserResponse {
 
     private boolean newUser;
     
+    private String membershipType; // FREE_TRIAL, PAID, NONE
+    private String membershipStatus; // ACTIVE, EXPIRED, INACTIVE
+    private LocalDate membershipEndDate;
+    private String message;
+
+    
     private Customer customer;
     private ServiceProvider serviceProvider;
     private Seller seller;
@@ -27,8 +35,58 @@ public class UserResponse {
         this.role = role;
         this.token = token;
     }
+    
+    
 
-    // Setters for role-specific objects
+    public String getMembershipType() {
+		return membershipType;
+	}
+
+
+
+	public void setMembershipType(String membershipType) {
+		this.membershipType = membershipType;
+	}
+
+
+
+	public String getMembershipStatus() {
+		return membershipStatus;
+	}
+
+
+
+	public void setMembershipStatus(String membershipStatus) {
+		this.membershipStatus = membershipStatus;
+	}
+
+
+
+	public LocalDate getMembershipEndDate() {
+		return membershipEndDate;
+	}
+
+
+
+	public void setMembershipEndDate(LocalDate membershipEndDate) {
+		this.membershipEndDate = membershipEndDate;
+	}
+
+
+
+	public String getMessage() {
+		return message;
+	}
+
+
+
+	public void setMessage(String message) {
+		this.message = message;
+	}
+
+
+
+	// Setters for role-specific objects
     public void setCustomer(Customer customer) {
         this.customer = customer;
     }

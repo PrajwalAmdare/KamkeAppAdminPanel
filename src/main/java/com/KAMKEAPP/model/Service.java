@@ -13,8 +13,7 @@ public class Service {
 
 	    private String providerFor;
 	    private String experiance;
-	    private String qualification;
-	    private String spRegMembership;
+	    
 	    private String providerRange;
 	    private String visitCharge;
 
@@ -25,14 +24,17 @@ public class Service {
 
 	    @ElementCollection
 	    private List<String> expertise;
+	    
+	    @ElementCollection
+	    private List<String> qualification;
+	    
+	    @ElementCollection
+	    private List<String> spRegMembership;
 
 	    @ManyToOne
 	    @JoinColumn(name = "service_provider_id")
 	    @JsonIgnore
 	    private ServiceProvider serviceProvider;
-	    
-	    private String latitude;
-	    private String longitude;
 
     // Getters and Setters
 
@@ -60,23 +62,23 @@ public class Service {
         this.experiance = experiance;
     }
 
-    public String getQualification() {
-        return qualification;
-    }
+    public List<String> getQualification() {
+		return qualification;
+	}
 
-    public void setQualification(String qualification) {
-        this.qualification = qualification;
-    }
+	public void setQualification(List<String> qualification) {
+		this.qualification = qualification;
+	}
 
-    public String getSpRegMembership() {
-        return spRegMembership;
-    }
+	public List<String> getSpRegMembership() {
+		return spRegMembership;
+	}
 
-    public void setSpRegMembership(String spRegMembership) {
-        this.spRegMembership = spRegMembership;
-    }
+	public void setSpRegMembership(List<String> spRegMembership) {
+		this.spRegMembership = spRegMembership;
+	}
 
-    public String getRateList() {
+	public String getRateList() {
         return rateList;
     }
 
@@ -124,20 +126,6 @@ public class Service {
         this.serviceProvider = serviceProvider;
     }
 
-	public String getLatitude() {
-		return latitude;
-	}
 
-	public void setLatitude(String latitude) {
-		this.latitude = latitude;
-	}
-
-	public String getLongitude() {
-		return longitude;
-	}
-
-	public void setLongitude(String longitude) {
-		this.longitude = longitude;
-	}
     
 }

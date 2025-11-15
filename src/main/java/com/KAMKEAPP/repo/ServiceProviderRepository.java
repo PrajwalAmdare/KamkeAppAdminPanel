@@ -3,6 +3,7 @@ package com.KAMKEAPP.repo;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import com.KAMKEAPP.DTOs.ServiceProviderStatsDTO;
 import com.KAMKEAPP.model.Service;
 import com.KAMKEAPP.model.ServiceProvider;
 import com.KAMKEAPP.model.User;
@@ -24,5 +25,8 @@ public interface ServiceProviderRepository extends JpaRepository<ServiceProvider
 	List<ServiceProvider> findAllByOrderByCreatedAtDesc();
 
 	boolean existsByMobileNo(String mobileNo);
+
+	boolean existsByMobileNoAndIdNot(String mobileNo, Long userId);
+
 	
 }

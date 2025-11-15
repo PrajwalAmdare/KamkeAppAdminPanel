@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.KAMKEAPP.DTOs.ApiResponse;
+import com.KAMKEAPP.DTOs.ManufacturerSellerStatsDTO;
 import com.KAMKEAPP.model.Brand;
 import com.KAMKEAPP.model.Manufacturer;
 import com.KAMKEAPP.model.ProductInfoTemplate;
@@ -99,7 +100,7 @@ public class ManufacturerController {
 	    List<Brand> brands = manufacturerService.getAllBrands();
 
 	    if (brands.isEmpty()) {
-	        return new ResponseEntity<>(new ApiResponse("error", "No brands found", null), HttpStatus.NOT_FOUND);
+	        return new ResponseEntity<>(new ApiResponse("success", "No brands found", null), HttpStatus.OK);
 	    }
 
 
@@ -112,15 +113,9 @@ public class ManufacturerController {
 	    try {
 	        List<Brand> brands = manufacturerService.getBrandsByUsername(username);
 	        if (brands.isEmpty()) {
-	            return new ResponseEntity<>(new ApiResponse("error", "No brands found for username: " + username, null),
-	                    HttpStatus.NOT_FOUND);
+	            return new ResponseEntity<>(new ApiResponse("success", "No brands found for username: " + username, null),
+	                    HttpStatus.OK);
 	        }
-
-			/*
-			 * // Add full logo URL for (Brand brand : brands) { String fullImagePath =
-			 * UrlUtils.getBaseImagePath(req);
-			 * brand.setBrandLogo(fullImagePath+"/"+brand.getBrandLogo()); }
-			 */
 
 	        return new ResponseEntity<>(new ApiResponse("success", "Brands fetched successfully", brands),
 	                HttpStatus.OK);
@@ -136,7 +131,7 @@ public class ManufacturerController {
 	    try {
 	        Optional<Brand> optionalBrand = manufacturerService.getBrandById(brandId);
 	        if (!optionalBrand.isPresent()) {
-	            return new ResponseEntity<>(new ApiResponse("error", "Brand not found", null), HttpStatus.NOT_FOUND);
+	            return new ResponseEntity<>(new ApiResponse("success", "Brand not found", null), HttpStatus.OK);
 	        }
 
 	        Brand brand = optionalBrand.get();
@@ -177,8 +172,8 @@ public class ManufacturerController {
 	        // Ensure manufacturer exists (Java 8 style)
 	        Optional<Manufacturer> manuOpt = manufacturerRepository.findByUsername(username);
 	        if (!manuOpt.isPresent()) {
-	            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(
-	                    new ApiResponse("error", "Manufacturer with username '" + username + "' not found", null));
+	            return ResponseEntity.status(HttpStatus.OK).body(
+	                    new ApiResponse("success", "Manufacturer with username '" + username + "' not found", null));
 	        }
 
 	        // Import products
@@ -189,7 +184,7 @@ public class ManufacturerController {
 	        return ResponseEntity.ok(new ApiResponse("success", msg, null));
 
 	    } catch (IOException io) {
-	        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+	        return ResponseEntity.status(HttpStatus.OK)
 	                .body(new ApiResponse("error", "File could not be read: " + io.getMessage(), null));
 
 	    } catch (Exception e) {
@@ -213,9 +208,9 @@ public class ManufacturerController {
 
 			if (products.isEmpty()) {
 				return new ResponseEntity<>(
-						new ApiResponse("error",
+						new ApiResponse("success",
 								"No products found for brand: " + brandName + " and username: " + username, null),
-						HttpStatus.NOT_FOUND);
+						HttpStatus.OK);
 			}
 
 			return new ResponseEntity<>(new ApiResponse("success", "Products fetched successfully", products),
@@ -231,8 +226,8 @@ public class ManufacturerController {
 		try {
 			List<ProductInfoTemplate> products = productInfoTemplateRepository.findByBrandName(brandName);
 			if (products.isEmpty()) {
-				return new ResponseEntity<>(new ApiResponse("error", "No products found for brand: " + brandName, null),
-						HttpStatus.NOT_FOUND);
+				return new ResponseEntity<>(new ApiResponse("success", "No products found for brand: " + brandName, null),
+						HttpStatus.OK);
 			}
 			return new ResponseEntity<>(new ApiResponse("success", "Products fetched successfully", products),
 					HttpStatus.OK);
@@ -250,8 +245,8 @@ public class ManufacturerController {
 				).orElse(Collections.emptyList());
 
 			if (products.isEmpty()) {
-				return new ResponseEntity<>(new ApiResponse("error", "No products found for user: " + username, null),
-						HttpStatus.NOT_FOUND);
+				return new ResponseEntity<>(new ApiResponse("success", "No products found for user: " + username, null),
+						HttpStatus.OK);
 			}
 			return new ResponseEntity<>(new ApiResponse("success", "Products fetched successfully", products),
 					HttpStatus.OK);
@@ -269,12 +264,21 @@ public class ManufacturerController {
 				return new ResponseEntity<>(new ApiResponse("success", "Product deleted successfully", null),
 						HttpStatus.OK);
 			} else {
-				return new ResponseEntity<>(new ApiResponse("error", "Product not found", null), HttpStatus.NOT_FOUND);
+				return new ResponseEntity<>(new ApiResponse("success", "Product not found", null), HttpStatus.OK);
 			}
 		} catch (Exception e) {
 			return new ResponseEntity<>(new ApiResponse("error", "Error deleting product", e.getMessage()),
 					HttpStatus.INTERNAL_SERVER_ERROR);
 		}
 	}
+	
+	@GetMapping("/manufacturer-stats/{manufacturerUsername}")
+	public ResponseEntity<ManufacturerSellerStatsDTO> getManufacturerSellerStats(
+	        @PathVariable String manufacturerUsername) {
+	    ManufacturerSellerStatsDTO dto = manufacturerService.getManufacturerSellerStats(manufacturerUsername);
+	    return ResponseEntity.ok(dto);
+	}
+
+
 
 }

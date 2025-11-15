@@ -17,4 +17,6 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
 	List<Customer> findAllByOrderByCreatedAtDesc();
 
 	boolean existsByMobileNo(String mobileNo);
+
+	boolean existsByMobileNoAndIdNot(String mobileNo, Long userId);
 }

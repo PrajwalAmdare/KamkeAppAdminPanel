@@ -3,24 +3,28 @@ package com.KAMKEAPP.service;
 import com.KAMKEAPP.DTOs.BrandDTO;
 import com.KAMKEAPP.DTOs.ProductDTO;
 import com.KAMKEAPP.DTOs.SellerDTO;
+import com.KAMKEAPP.DTOs.SellerFullAnalyticsDTO;
 import com.KAMKEAPP.DTOs.SpecificationDTO;
 import com.KAMKEAPP.model.Brand;
 import com.KAMKEAPP.model.Seller;
+import com.KAMKEAPP.model.SellerAnalyticsEvent.EventType;
 import com.KAMKEAPP.model.SellerProduct;
 import com.KAMKEAPP.repo.BrandRepository;
+import com.KAMKEAPP.repo.SellerAnalyticsEventRepository;
 import com.KAMKEAPP.repo.SellerProductRepository;
 import com.KAMKEAPP.repo.SellerRepository;
+import com.KAMKEAPP.model.SellerAnalyticsEvent;
 
-import java.util.ArrayList;
+import java.time.LocalDateTime;
 import java.util.*;
-import java.util.List;
-import java.util.Optional;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import javax.transaction.Transactional;
 
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -32,7 +36,13 @@ public class SellerService {
 	private SellerProductRepository sellerProductRepository;
 
 	@Autowired
-	BrandRepository brandRepository;
+	private CustomerService customerService;
+
+	@Autowired
+	private BrandRepository brandRepository;
+
+	@Autowired
+	private SellerAnalyticsEventRepository analyticsRepo;
 
 	public Seller registerSeller(Seller seller) {
 		if (this.sellerRepository.findByEmail(seller.getEmail()).isPresent())
@@ -197,35 +207,53 @@ public class SellerService {
 		return false;
 	}
 
-	public List<ProductDTO> getProductsWithSellerByBrand(String brand) {
+	public List<ProductDTO> getProductsWithSellerByCategory(String category, double userLat, double userLon) {
+		List<SellerProduct> products = sellerProductRepository.findByCategoryIgnoreCase(category);
+		return mapProductsToDTO(products, userLat, userLon);
+	}
+
+	public List<ProductDTO> getProductsWithSellerByBrand(String brand, double userLat, double userLon) {
 		List<SellerProduct> products = sellerProductRepository.findByBrandNameIgnoreCase(brand);
+		return mapProductsToDTO(products, userLat, userLon);
+	}
+
+	public List<Seller> findByFlagOrderByCreatedAtDesc(boolean flag) {
+		// TODO Auto-generated method stub
+		return sellerRepository.findByFlagOrderByCreatedAtDesc(flag);
+	}
+
+	public List<String> getSellerProductCategories() {
+		return sellerProductRepository.getSellerProductCategories();
+	}
+
+	private List<ProductDTO> mapProductsToDTO(List<SellerProduct> products, double userLat, double userLon) {
+		if (products == null || products.isEmpty()) {
+			return Collections.emptyList();
+		}
 
 		return products.stream().map(product -> {
-			Optional<Seller> optionalSeller = sellerRepository.findByUsername(product.getUsername());
-			List<Brand> brandList = brandRepository.findByBrandName(product.getBrandName());
+			ProductDTO dto = new ProductDTO();
+			dto.setId(product.getId());
+			dto.setUsername(product.getUsername());
+			dto.setBrandName(product.getBrandName());
+			dto.setProductName(product.getProductName());
+			dto.setModelNumber(product.getModelNumber());
+			dto.setProductUOM(product.getProductUOM());
+			dto.setServiceCategory(product.getServiceCategory());
+			dto.setCategory(product.getCategory());
+			dto.setSubCategory(product.getSubCategory());
+			dto.setProductType(product.getProductType());
+			dto.setProductUse(product.getProductUse());
+			dto.setProductDescription(product.getProductDescription());
+			dto.setFeatures(product.getFeatures());
+			dto.setSpecifications(product.getSpecifications());
+			dto.setWarranty(product.getWarranty());
+			dto.setImageUrl(product.getImageUrl());
+			dto.setPrice(product.getPrice());
+			dto.setUnits(product.getUnits());
 
-			ProductDTO productDTO = new ProductDTO();
-			productDTO.setId(product.getId());
-			productDTO.setUsername(product.getUsername());
-			productDTO.setBrandName(product.getBrandName());
-			productDTO.setProductName(product.getProductName());
-			productDTO.setModelNumber(product.getModelNumber());
-			productDTO.setProductUOM(product.getProductUOM());
-			productDTO.setServiceCategory(product.getServiceCategory());
-			productDTO.setCategory(product.getCategory());
-			productDTO.setSubCategory(product.getSubCategory());
-			productDTO.setProductType(product.getProductType());
-			productDTO.setProductUse(product.getProductUse());
-			productDTO.setProductDescription(product.getProductDescription());
-			productDTO.setFeatures(product.getFeatures());
-			productDTO.setSpecifications(product.getSpecifications());
-			productDTO.setWarranty(product.getWarranty());
-			productDTO.setImageUrl(product.getImageUrl());
-			productDTO.setPrice(product.getPrice());
-			productDTO.setUnits(product.getUnits());
-
-			// Set Seller details
-			optionalSeller.ifPresent(seller -> {
+			// ✅ Seller Info
+			sellerRepository.findByUsername(product.getUsername()).ifPresent(seller -> {
 				SellerDTO sellerDTO = new SellerDTO();
 				sellerDTO.setId(seller.getId());
 				sellerDTO.setUsername(seller.getUsername());
@@ -238,29 +266,145 @@ public class SellerService {
 				sellerDTO.setShopOpenTime(seller.getShopOpenTime());
 				sellerDTO.setShopCloseTime(seller.getShopCloseTime());
 				sellerDTO.setFlag(seller.isFlag());
+				sellerDTO.setLatitude(seller.getLatitude());
+				sellerDTO.setLongitude(seller.getLongitude());
+				dto.setSeller(sellerDTO);
 
-				productDTO.setSeller(sellerDTO);
+				// ✅ Distance
+				try {
+					if (seller.getLatitude() != null && seller.getLongitude() != null) {
+						double sellerLat = Double.parseDouble(seller.getLatitude());
+						double sellerLon = Double.parseDouble(seller.getLongitude());
+						dto.setDistance(customerService.getDistanceByFormula(userLat, userLon, sellerLat, sellerLon));
+					}
+				} catch (Exception e) {
+					dto.setDistance(Double.MAX_VALUE); // fallback
+				}
 			});
 
-			// Set Brand details (using first matching brand if available)
-			if (!brandList.isEmpty()) {
-				Brand brandEntity = brandList.get(0);
+			// ✅ Brand Info
+			brandRepository.findByBrandName(product.getBrandName()).stream().findFirst().ifPresent(brandEntity -> {
 				BrandDTO brandDTO = new BrandDTO();
 				brandDTO.setBrandName(brandEntity.getBrandName());
 				brandDTO.setBrandLogo(brandEntity.getBrandLogo());
 				brandDTO.setBrandDescription(brandEntity.getBrandDescription());
 				brandDTO.setTypeOfBrand(brandEntity.getTypeOfBrand());
+				dto.setBrandDetails(brandDTO);
+			});
 
-				productDTO.setBrandDetails(brandDTO);
-			}
-
-			return productDTO;
-		}).collect(Collectors.toList());
+			return dto;
+		})
+				// ✅ Filter within 500 km (if distance calculated)
+				.filter(dto -> dto.getDistance() > 0 && dto.getDistance() <= 500)
+				// ✅ Sort nearest first
+				.sorted(Comparator.comparingDouble(ProductDTO::getDistance)).collect(Collectors.toList());
 	}
 
-	public List<Seller> findByFlagOrderByCreatedAtDesc(boolean flag) {
-		// TODO Auto-generated method stub
-		return sellerRepository.findByFlagOrderByCreatedAtDesc(flag);
+
+	public void recordSellerProfileView(Long sellerId, Long customerId) {
+	    Seller seller = sellerRepository.findById(sellerId)
+	            .orElseThrow(() -> new RuntimeException("Seller not found"));
+
+	    SellerAnalyticsEvent event = new SellerAnalyticsEvent();
+	    event.setSeller(seller);
+	    event.setEventType(SellerAnalyticsEvent.EventType.PROFILE_VIEW);
+	    event.setTimestamp(LocalDateTime.now());
+	    event.setCustomerId(customerId);
+	    analyticsRepo.save(event);
 	}
+
+	public void recordProductView(Long sellerId, Long productId, Long customerId) {
+	    Seller seller = sellerRepository.findById(sellerId)
+	            .orElseThrow(() -> new RuntimeException("Seller not found"));
+	    SellerProduct product = sellerProductRepository.findById(productId)
+	            .orElseThrow(() -> new RuntimeException("Product not found"));
+
+	    SellerAnalyticsEvent event = new SellerAnalyticsEvent();
+	    event.setSeller(seller);
+	    event.setProduct(product);
+	    event.setEventType(SellerAnalyticsEvent.EventType.PRODUCT_SEARCH);
+	    event.setTimestamp(LocalDateTime.now());
+	    event.setCustomerId(customerId);
+	    analyticsRepo.save(event);
+	}
+
+	// Record seller appearance in search (search result shown)
+	public void recordSellerSearchAppearance(Long sellerId, Long customerId) {
+	    Seller seller = sellerRepository.findById(sellerId)
+	        .orElseThrow(() -> new RuntimeException("Seller not found"));
+	    SellerAnalyticsEvent event = new SellerAnalyticsEvent();
+	    event.setSeller(seller);
+	    event.setEventType(SellerAnalyticsEvent.EventType.SEARCH_RESULT);
+	    event.setTimestamp(LocalDateTime.now());
+	    event.setCustomerId(customerId);
+	    analyticsRepo.save(event);
+	}
+
+	
+	public Map<String, Long> getSellerProfileViewStats(Long sellerId) {
+	    Seller seller = sellerRepository.findById(sellerId)
+	            .orElseThrow(() -> new RuntimeException("Seller not found"));
+
+	    LocalDateTime now = LocalDateTime.now();
+	    Map<String, Long> stats = new HashMap<>();
+	    stats.put("lastWeek", analyticsRepo.countBySellerAndEventTypeAndTimestampBetween(
+	            seller, SellerAnalyticsEvent.EventType.PROFILE_VIEW, now.minusDays(7), now));
+	    stats.put("lastMonth", analyticsRepo.countBySellerAndEventTypeAndTimestampBetween(
+	            seller, SellerAnalyticsEvent.EventType.PROFILE_VIEW, now.minusDays(30), now));
+	    stats.put("last90Days", analyticsRepo.countBySellerAndEventTypeAndTimestampBetween(
+	            seller, SellerAnalyticsEvent.EventType.PROFILE_VIEW, now.minusDays(90), now));
+	    stats.put("total", analyticsRepo.countBySellerAndEventType(
+	            seller, SellerAnalyticsEvent.EventType.PROFILE_VIEW));
+	    return stats;
+	}
+
+	
+	
+	public List<SellerProduct> getTopViewedProducts(Long sellerId, int limit) {
+	    Seller seller = sellerRepository.findById(sellerId)
+	            .orElseThrow(() -> new RuntimeException("Seller not found"));
+	    LocalDateTime now = LocalDateTime.now();
+	    LocalDateTime periodStart = now.minusDays(90); // example period
+
+	    List<Object[]> results = analyticsRepo.findTopProductsByViews(
+	            seller, SellerAnalyticsEvent.EventType.PROFILE_VIEW, periodStart, now);
+
+	    return results.stream()
+	            .limit(limit)
+	            .map(r -> (SellerProduct) r[0])
+	            .collect(Collectors.toList());
+	}
+
+	public SellerProduct getMostSearchedProduct(Long sellerId) {
+	    List<Object[]> results = analyticsRepo.findTopSearchedProducts(
+	            sellerId, SellerAnalyticsEvent.EventType.PRODUCT_SEARCH);
+	    return (!results.isEmpty() && results.get(0)[0] instanceof SellerProduct)
+	            ? (SellerProduct) results.get(0)[0]
+	            : null;
+	}
+
+	public long getSearchAppearanceCount(Long sellerId) {
+	    Seller seller = sellerRepository.findById(sellerId)
+	        .orElseThrow(() -> new RuntimeException("Seller not found"));
+	    return analyticsRepo.countBySellerAndEventType(seller, SellerAnalyticsEvent.EventType.SEARCH_RESULT);
+	}
+
+
+	public long getUniqueCustomerProfileViews(Long sellerId) {
+	    return analyticsRepo.countDistinctProfileViewers(
+	            sellerId, SellerAnalyticsEvent.EventType.PROFILE_VIEW);
+	}
+
+	public SellerFullAnalyticsDTO getSellerFullAnalytics(Long sellerId, int limit) {
+	    Map<String, Long> profileViewStats = getSellerProfileViewStats(sellerId);
+	    List<SellerProduct> topProducts = getTopViewedProducts(sellerId, limit);
+	    SellerProduct mostSearchedProduct = getMostSearchedProduct(sellerId);
+	    long searchAppearanceCount = getSearchAppearanceCount(sellerId);
+	    long uniqueCustomerProfileViews = getUniqueCustomerProfileViews(sellerId);
+
+	    return new SellerFullAnalyticsDTO(profileViewStats, topProducts, mostSearchedProduct,
+	            searchAppearanceCount, uniqueCustomerProfileViews);
+	}
+
 
 }

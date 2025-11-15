@@ -4,6 +4,8 @@ import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import com.KAMKEAPP.model.Role;
+
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -16,6 +18,7 @@ public class OtpService {
     private final String entityId = "1701174435810055108";
     private final String templateId = "1707175023390923148";
     private final Map<String, String> otpStorage = new ConcurrentHashMap<>();
+    private final Set<String> verifiedMobiles = ConcurrentHashMap.newKeySet();
 
     public boolean sendOtp(String mobileNumber) {
     	String otp = String.format("%04d", new Random().nextInt(10000)); // Generate 4-digit OTP
@@ -63,15 +66,21 @@ public class OtpService {
     }
 
 
-
-
-
-    public boolean verifyOtp(String mobileNumber, String otp) {
+    public boolean verifyOtp(String mobileNumber, String otp, Role role) {
         String storedOtp = otpStorage.get(mobileNumber);
         if (storedOtp != null && storedOtp.equals(otp)) {
-            otpStorage.remove(mobileNumber); // one-time use
+            otpStorage.remove(mobileNumber);
+            verifiedMobiles.add(mobileNumber + "|" + role.name()); // ✅ mark verified for this role
             return true;
         }
         return false;
+    }
+    
+    public boolean isVerified(String mobileNumber, Role role) {
+        return verifiedMobiles.contains(mobileNumber + "|" + role.name());
+    }
+
+    public void clearVerified(String mobileNumber, Role role) {
+        verifiedMobiles.remove(mobileNumber + "|" + role.name());
     }
 }

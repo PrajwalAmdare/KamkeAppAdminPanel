@@ -24,8 +24,18 @@ public class ProductDTO {
 	private String units;
 	private SellerDTO seller; // Seller info in each product
 	private BrandDTO brandDetails;
-
+	private double distance;
 	
+	
+	
+	public double getDistance() {
+		return distance;
+	}
+
+	public void setDistance(double distance) {
+		this.distance = distance;
+	}
+
 	public Long getId() {
 		return id;
 	}

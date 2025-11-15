@@ -21,5 +21,7 @@ public interface ServiceRepository extends JpaRepository<Service, Long> {
 
 	List<Service> findByServiceProvider_Username(String username);
 
+	void deleteByServiceProviderId(Long id);
+
 
 }

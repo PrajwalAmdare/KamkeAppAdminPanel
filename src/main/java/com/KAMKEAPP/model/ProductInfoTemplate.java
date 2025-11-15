@@ -44,6 +44,8 @@ public class ProductInfoTemplate {
 
     private String warranty;
     
+    private String madeInCountry;
+    
     @Column(length = 1000)
     private String imageUrl;
 
@@ -174,6 +176,14 @@ public class ProductInfoTemplate {
 
 	public void setImageUrl(String imageUrl) {
 		this.imageUrl = imageUrl;
+	}
+
+	public String getMadeInCountry() {
+		return madeInCountry;
+	}
+
+	public void setMadeInCountry(String madeInCountry) {
+		this.madeInCountry = madeInCountry;
 	}
 
  

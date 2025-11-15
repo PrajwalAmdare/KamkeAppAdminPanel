@@ -160,7 +160,7 @@ $(document).on('click', '.delete-btn', function () {
 
     $.ajax({
         url: 'api/admin/deleteBannerImage',  // Ensure this matches your Spring Boot endpoint
-        type: 'POST',
+        type: 'DELETE',
         data: { id: bannerId },  // Sending ID as form data
         success: function (response) {
             console.log("Delete Response:", response);

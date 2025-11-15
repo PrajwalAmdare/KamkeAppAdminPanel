@@ -5,6 +5,7 @@ import java.util.List;
 public class ServiceProviderDetailsDTO {
 
 	private long id;
+    private long serviceId;
     private String username;
     private String name;
     private String mobileNo;
@@ -21,13 +22,34 @@ public class ServiceProviderDetailsDTO {
     private String availibility;
     private String providerFor;
     private String experiance;
-    private String qualification;
-    private String spRegMembership;
+    private List<String> qualification;
+    private List<String> spRegMembership;
 
     private List<String> skills;
     private List<String> expertise;
     private String latitude;
     private String longitude;
+    
+    private double distance; // in kilometers
+
+    
+    
+
+	public long getServiceId() {
+		return serviceId;
+	}
+
+	public void setServiceId(long serviceId) {
+		this.serviceId = serviceId;
+	}
+
+	public double getDistance() {
+        return distance;
+    }
+
+    public void setDistance(double distance) {
+        this.distance = distance;
+    }
     
     
 	public long getId() {
@@ -132,18 +154,23 @@ public class ServiceProviderDetailsDTO {
 	public void setExperiance(String experiance) {
 		this.experiance = experiance;
 	}
-	public String getQualification() {
+	
+	public List<String> getQualification() {
 		return qualification;
 	}
-	public void setQualification(String qualification) {
+
+	public void setQualification(List<String> qualification) {
 		this.qualification = qualification;
 	}
-	public String getSpRegMembership() {
+
+	public List<String> getSpRegMembership() {
 		return spRegMembership;
 	}
-	public void setSpRegMembership(String spRegMembership) {
+
+	public void setSpRegMembership(List<String> spRegMembership) {
 		this.spRegMembership = spRegMembership;
 	}
+
 	public List<String> getSkills() {
 		return skills;
 	}

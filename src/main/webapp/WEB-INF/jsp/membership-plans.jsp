@@ -35,7 +35,7 @@
 						<select id="planFor" required class="form-control selectField">
 							<option value="">Select Plan For</option>
 							<option value="Seller">Seller</option>
-							<option value="BO/Mfg">BO/Mfg</option>
+							<option value="BO/Mfg">BO/MFG</option>
 							<option value="Service Provider - Individual">Service
 								Provider - Individual</option>
 							<option value="Service Provider - Institute/Agency">Service
@@ -44,6 +44,10 @@
 								Individual</option>
 							<option value="Consultant - Institute/Agency">Consultant
 								- Institute/Agency</option>
+								<option value="MANUFACTURER">Free for BO/MFG</option>
+								<option value="SERVICE_PROVIDER">Free for SP/Con</option>
+								<option value="SELLER">free for Seller</option>
+								
 						</select>
 					</div>
 
