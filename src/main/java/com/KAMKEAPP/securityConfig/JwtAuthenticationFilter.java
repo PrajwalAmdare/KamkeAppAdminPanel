@@ -1,54 +1,66 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  javax.servlet.FilterChain
+ *  javax.servlet.ServletException
+ *  javax.servlet.ServletRequest
+ *  javax.servlet.ServletResponse
+ *  javax.servlet.http.HttpServletRequest
+ *  javax.servlet.http.HttpServletResponse
+ *  org.springframework.beans.factory.annotation.Autowired
+ *  org.springframework.security.authentication.UsernamePasswordAuthenticationToken
+ *  org.springframework.security.core.Authentication
+ *  org.springframework.security.core.context.SecurityContextHolder
+ *  org.springframework.security.core.userdetails.UserDetails
+ *  org.springframework.security.web.authentication.WebAuthenticationDetailsSource
+ *  org.springframework.stereotype.Component
+ *  org.springframework.web.filter.OncePerRequestFilter
+ */
 package com.KAMKEAPP.securityConfig;
-import java.io.IOException;
 
+import com.KAMKEAPP.securityConfig.JwtUtil;
+import com.KAMKEAPP.service.UserService;
+import java.io.IOException;
 import javax.servlet.FilterChain;
 import javax.servlet.ServletException;
+import javax.servlet.ServletRequest;
+import javax.servlet.ServletResponse;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import com.KAMKEAPP.service.UserService;
-
 @Component
-public class JwtAuthenticationFilter extends OncePerRequestFilter {
-
+public class JwtAuthenticationFilter
+extends OncePerRequestFilter {
     @Autowired
     private JwtUtil jwtUtil;
-
     @Autowired
     private UserService userDetailsService;
 
-    @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
-            throws ServletException, IOException {
-
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws ServletException, IOException {
+        UserDetails userDetails;
         String authHeader = request.getHeader("Authorization");
         String token = null;
         String username = null;
-
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             token = authHeader.substring(7);
-            username = jwtUtil.extractUsername(token);
+            username = this.jwtUtil.extractUsername(token);
         }
-
-        if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            UserDetails userDetails = userDetailsService.loadUserByUsername(username);
-
-            if (jwtUtil.validateToken(token, userDetails)) {
-                UsernamePasswordAuthenticationToken authToken =
-                        new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-                authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                SecurityContextHolder.getContext().setAuthentication(authToken);
-            }
+        if (username != null && SecurityContextHolder.getContext().getAuthentication() == null && this.jwtUtil.validateToken(token, userDetails = this.userDetailsService.loadUserByUsername(username))) {
+            UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+            authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+            SecurityContextHolder.getContext().setAuthentication((Authentication)authToken);
         }
-
-        chain.doFilter(request, response);
+        chain.doFilter((ServletRequest)request, (ServletResponse)response);
     }
 }
+
+

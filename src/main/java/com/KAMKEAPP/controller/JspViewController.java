@@ -1,118 +1,142 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  javax.servlet.http.HttpServletRequest
+ *  org.springframework.security.core.Authentication
+ *  org.springframework.security.core.GrantedAuthority
+ *  org.springframework.stereotype.Controller
+ *  org.springframework.ui.Model
+ *  org.springframework.web.bind.annotation.GetMapping
+ */
 package com.KAMKEAPP.controller;
 
-
+import javax.servlet.http.HttpServletRequest;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-
 
 @Controller
 public class JspViewController {
-
-    @GetMapping("/")
+    @GetMapping(value={"/"})
     public String getIndex() {
-        return "index";
+        return "adminLogin";
     }
-        
-    @GetMapping("/brand")
+
+    @GetMapping(value={"/login"})
+    public String getLogin() {
+        return "adminLogin";
+    }
+
+    @GetMapping(value={"/logout"})
+    public String logout(HttpServletRequest request) {
+        request.getSession().invalidate();
+        return "redirect:/login";
+    }
+
+    @GetMapping(value={"/brand"})
     public String getBrand() {
         return "brand";
     }
-    
-    @GetMapping("/index")
+
+    @GetMapping(value={"/index"})
     public String getindex() {
         return "index";
     }
 
-    @GetMapping("/dashboard")
+    @GetMapping(value={"/dashboard"})
     public String dashboard(Model model, Authentication authentication) {
-        String role = authentication.getAuthorities().iterator().next().getAuthority();
+        String role = ((GrantedAuthority)authentication.getAuthorities().iterator().next()).getAuthority();
         model.addAttribute("role", role);
         return "dashboard";
     }
-    
-    @GetMapping("/membership")
+
+    @GetMapping(value={"/membership"})
     public String membershipPage() {
-        return "membership-plans"; // Redirects to JSP page
+        return "membership-plans";
     }
-    
-    @GetMapping("/customerSettings")
+
+    @GetMapping(value={"/pushNotification"})
+    public String pushNotificationPage() {
+        return "pushNotification";
+    }
+
+    @GetMapping(value={"/customerSettings"})
     public String appsettino() {
         return "customerSettings";
     }
-    
-    @GetMapping("/serviceProviderSettings")
+
+    @GetMapping(value={"/serviceProviderSettings"})
     public String serviceDropdown() {
         return "serviceProviderSettings";
     }
-    
-    @GetMapping("/bannerImage")
+
+    @GetMapping(value={"/bannerImage"})
     public String bannerImage() {
         return "bannerImage";
     }
-    
-    @GetMapping("/listOfServiceProvider")
+
+    @GetMapping(value={"/listOfServiceProvider"})
     public String getListOfServiceProvider() {
         return "listOfServiceProvider";
     }
-    
-    @GetMapping("/listOfSeller")
+
+    @GetMapping(value={"/listOfSeller"})
     public String getListOfSeller() {
         return "listOfSeller";
     }
-    
-    @GetMapping("/listOfManufactuere")
+
+    @GetMapping(value={"/listOfManufactuere"})
     public String getListOfManufacturer() {
         return "listOfManufactuere";
     }
-    
-    @GetMapping("/listOfCustomer")
+
+    @GetMapping(value={"/listOfCustomer"})
     public String getListOfCustomer() {
         return "listOfCustomer";
-    }    
-    
-    @GetMapping("/verifiedServiceProvider")
+    }
+
+    @GetMapping(value={"/verifiedServiceProvider"})
     public String verifiedServiceProvider() {
         return "verifiedServiceProvider";
     }
-    
-    @GetMapping("/unverifiedServiceProvider")
+
+    @GetMapping(value={"/unverifiedServiceProvider"})
     public String unverifiedServiceProvider() {
         return "unverifiedServiceProvider";
     }
-    
-    @GetMapping("/verifiedBomfg")
+
+    @GetMapping(value={"/verifiedBomfg"})
     public String verifiedBomfg() {
         return "verifiedBomfg";
     }
-    
-    @GetMapping("/unverifiedBomfg")
+
+    @GetMapping(value={"/unverifiedBomfg"})
     public String unverifiedBomfg() {
         return "unverifiedBomfg";
     }
-    
-    @GetMapping("/verifiedSellers")
+
+    @GetMapping(value={"/verifiedSellers"})
     public String verifiedSellers() {
         return "verifiedSellers";
     }
-    
-    @GetMapping("/unverifiedSellers")
+
+    @GetMapping(value={"/unverifiedSellers"})
     public String unverifiedSellers() {
         return "unverifiedSellers";
     }
-    
-    @GetMapping("/otherMasterSetting")
+
+    @GetMapping(value={"/otherMasterSetting"})
     public String otherMasterSetting() {
         return "otherMasterSetting";
     }
-    
-    @GetMapping("/quoteRequestForm")
+
+    @GetMapping(value={"/quoteRequestForm"})
     public String quoteRequestForm() {
         return "quoteRequestForm";
     }
-    
-    
-    
 }
+
+

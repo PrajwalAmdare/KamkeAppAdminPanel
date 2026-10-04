@@ -1,41 +1,83 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  com.fasterxml.jackson.annotation.JsonBackReference
+ *  javax.persistence.Entity
+ *  javax.persistence.FetchType
+ *  javax.persistence.GeneratedValue
+ *  javax.persistence.GenerationType
+ *  javax.persistence.Id
+ *  javax.persistence.JoinColumn
+ *  javax.persistence.ManyToOne
+ */
 package com.KAMKEAPP.model;
 
-import javax.persistence.*;
-
+import com.KAMKEAPP.model.ServiceOrConsultantFor;
+import com.KAMKEAPP.model.TypeOfProfession;
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
 
 @Entity
 public class Skills {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Long id;
-
     private String skillName;
+    private String providerFor;
+    @ManyToOne(fetch=FetchType.LAZY)
+    @JoinColumn(name="typeOfProfession_id", referencedColumnName="id", nullable=false)
+    @JsonBackReference(value="profession-skills")
+    private TypeOfProfession typeOfProfession;
+    @ManyToOne(fetch=FetchType.LAZY)
+    @JoinColumn(name="service_id", referencedColumnName="id", nullable=false)
+    @JsonBackReference(value="service-skills")
+    private ServiceOrConsultantFor service;
 
-    private String providerFor; // Saving providerFor
+    public Long getId() {
+        return this.id;
+    }
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "typeOfProfession_id", referencedColumnName = "id", nullable = false)
-    @JsonBackReference("profession-skills")
-    private TypeOfProfession typeOfProfession; // Saving TypeOfProfession in Skills
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "service_id", referencedColumnName = "id", nullable = false)
-    @JsonBackReference("service-skills")
-    private ServiceOrConsultantFor service; // Linking Skills to Service
+    public String getSkillName() {
+        return this.skillName;
+    }
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public void setSkillName(String skillName) {
+        this.skillName = skillName;
+    }
 
-    public String getSkillName() { return skillName; }
-    public void setSkillName(String skillName) { this.skillName = skillName; }
+    public String getProviderFor() {
+        return this.providerFor;
+    }
 
-    public String getProviderFor() { return providerFor; }
-    public void setProviderFor(String providerFor) { this.providerFor = providerFor; }
+    public void setProviderFor(String providerFor) {
+        this.providerFor = providerFor;
+    }
 
-    public TypeOfProfession getTypeOfProfession() { return typeOfProfession; }
-    public void setTypeOfProfession(TypeOfProfession typeOfProfession) { this.typeOfProfession = typeOfProfession; }
+    public TypeOfProfession getTypeOfProfession() {
+        return this.typeOfProfession;
+    }
 
-    public ServiceOrConsultantFor getService() { return service; }
-    public void setService(ServiceOrConsultantFor service) { this.service = service; }
+    public void setTypeOfProfession(TypeOfProfession typeOfProfession) {
+        this.typeOfProfession = typeOfProfession;
+    }
+
+    public ServiceOrConsultantFor getService() {
+        return this.service;
+    }
+
+    public void setService(ServiceOrConsultantFor service) {
+        this.service = service;
+    }
 }
+

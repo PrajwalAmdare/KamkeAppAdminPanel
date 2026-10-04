@@ -1,16 +1,20 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  org.springframework.data.jpa.repository.JpaRepository
+ *  org.springframework.stereotype.Repository
+ */
 package com.KAMKEAPP.repo;
 
+import com.KAMKEAPP.model.ServiceOrConsultantFor;
 import java.util.List;
-
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import com.KAMKEAPP.model.ServiceOrConsultantFor;
-
 @Repository
-public interface ServiceOrConsultantForRepository extends JpaRepository<ServiceOrConsultantFor, Long> {
-
-	List<ServiceOrConsultantFor> findByTypeOfProfessionId(Long typeId);
-	
+public interface ServiceOrConsultantForRepository
+extends JpaRepository<ServiceOrConsultantFor, Long> {
+    public List<ServiceOrConsultantFor> findByTypeOfProfessionId(Long var1);
 }
 

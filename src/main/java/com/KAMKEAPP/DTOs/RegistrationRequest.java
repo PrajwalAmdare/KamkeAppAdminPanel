@@ -1,209 +1,253 @@
+/*
+ * Decompiled with CFR 0.152.
+ */
 package com.KAMKEAPP.DTOs;
-
-import org.springframework.web.multipart.MultipartFile;
 
 import com.KAMKEAPP.model.Role;
 
 public class RegistrationRequest {
-	// common
-	private long id;
-	private String username;
-	private String password;
-	private String name;
-	private String mobileNo;
-	private String email;
-	private String address;
-	private Role role;
-	private boolean flag;
-	private String latitude;
-	private String longitude;
+    private long id;
+    private String username;
+    private String password;
+    private String name;
+    private String mobileNo;
+    private String email;
+    private String address;
+    private Role role;
+    private boolean flag;
+    private String latitude;
+    private String longitude;
+    private String shopName;
+    private String shopOpenTime;
+    private String shopCloseTime;
+    private String sellerType;
+    private String typeOfProfession;
+    private String modeOfService;
+    private String teamOf;
+    private String gender;
+    private String providerName;
+    private String availibility;
+    private String facebook;
+    private String instagram;
+    private String linkedin;
+    private String whatsapp;
+    private String about;
+    private String referredByCode;
 
-	// Customer fields
-	// Same As Common
+    public long getId() {
+        return this.id;
+    }
 
-	// Seller fields
-	private String shopName;
-	private String shopOpenTime;
-	private String shopCloseTime;
-	private String sellerType;
+    public void setId(long id) {
+        this.id = id;
+    }
 
-	// Manufacturer fields
-	// Same As Common
+    public String getUsername() {
+        return this.username;
+    }
 
-	// Service Provider field
-	private String typeOfProfession;
-	private String modeOfService;
-	private String teamOf;
-	private String gender;
-	private String providerName;
-	private String availibility;
+    public void setUsername(String username) {
+        this.username = username;
+    }
 
-	public long getId() {
-		return id;
-	}
+    public String getPassword() {
+        return this.password;
+    }
 
-	public void setId(long id) {
-		this.id = id;
-	}
+    public void setPassword(String password) {
+        this.password = password;
+    }
 
-	public String getUsername() {
-		return username;
-	}
+    public String getName() {
+        return this.name;
+    }
 
-	public void setUsername(String username) {
-		this.username = username;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public String getPassword() {
-		return password;
-	}
+    public String getMobileNo() {
+        return this.mobileNo;
+    }
 
-	public void setPassword(String password) {
-		this.password = password;
-	}
+    public void setMobileNo(String mobileNo) {
+        this.mobileNo = mobileNo;
+    }
 
-	public String getName() {
-		return name;
-	}
+    public String getEmail() {
+        return this.email;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setEmail(String email) {
+        this.email = email;
+    }
 
-	public String getMobileNo() {
-		return mobileNo;
-	}
+    public String getAddress() {
+        return this.address;
+    }
 
-	public void setMobileNo(String mobileNo) {
-		this.mobileNo = mobileNo;
-	}
+    public void setAddress(String address) {
+        this.address = address;
+    }
 
-	public String getEmail() {
-		return email;
-	}
+    public Role getRole() {
+        return this.role;
+    }
 
-	public void setEmail(String email) {
-		this.email = email;
-	}
+    public void setRole(Role role) {
+        this.role = role;
+    }
 
-	public String getAddress() {
-		return address;
-	}
+    public boolean isFlag() {
+        return this.flag;
+    }
 
-	public void setAddress(String address) {
-		this.address = address;
-	}
+    public void setFlag(boolean flag) {
+        this.flag = flag;
+    }
 
-	public Role getRole() {
-		return role;
-	}
+    public String getShopName() {
+        return this.shopName;
+    }
 
-	public void setRole(Role role) {
-		this.role = role;
-	}
+    public void setShopName(String shopName) {
+        this.shopName = shopName;
+    }
 
-	public boolean isFlag() {
-		return flag;
-	}
+    public String getShopOpenTime() {
+        return this.shopOpenTime;
+    }
 
-	public void setFlag(boolean flag) {
-		this.flag = flag;
-	}
+    public void setShopOpenTime(String shopOpenTime) {
+        this.shopOpenTime = shopOpenTime;
+    }
 
-	public String getShopName() {
-		return shopName;
-	}
+    public String getShopCloseTime() {
+        return this.shopCloseTime;
+    }
 
-	public void setShopName(String shopName) {
-		this.shopName = shopName;
-	}
+    public void setShopCloseTime(String shopCloseTime) {
+        this.shopCloseTime = shopCloseTime;
+    }
 
-	public String getShopOpenTime() {
-		return shopOpenTime;
-	}
+    public String getSellerType() {
+        return this.sellerType;
+    }
 
-	public void setShopOpenTime(String shopOpenTime) {
-		this.shopOpenTime = shopOpenTime;
-	}
+    public void setSellerType(String sellerType) {
+        this.sellerType = sellerType;
+    }
 
-	public String getShopCloseTime() {
-		return shopCloseTime;
-	}
+    public String getTypeOfProfession() {
+        return this.typeOfProfession;
+    }
 
-	public void setShopCloseTime(String shopCloseTime) {
-		this.shopCloseTime = shopCloseTime;
-	}
+    public void setTypeOfProfession(String typeOfProfession) {
+        this.typeOfProfession = typeOfProfession;
+    }
 
-	public String getSellerType() {
-		return sellerType;
-	}
+    public String getModeOfService() {
+        return this.modeOfService;
+    }
 
-	public void setSellerType(String sellerType) {
-		this.sellerType = sellerType;
-	}
+    public void setModeOfService(String modeOfService) {
+        this.modeOfService = modeOfService;
+    }
 
-	public String getTypeOfProfession() {
-		return typeOfProfession;
-	}
+    public String getTeamOf() {
+        return this.teamOf;
+    }
 
-	public void setTypeOfProfession(String typeOfProfession) {
-		this.typeOfProfession = typeOfProfession;
-	}
+    public void setTeamOf(String teamOf) {
+        this.teamOf = teamOf;
+    }
 
-	public String getModeOfService() {
-		return modeOfService;
-	}
+    public String getGender() {
+        return this.gender;
+    }
 
-	public void setModeOfService(String modeOfService) {
-		this.modeOfService = modeOfService;
-	}
+    public void setGender(String gender) {
+        this.gender = gender;
+    }
 
-	public String getTeamOf() {
-		return teamOf;
-	}
+    public String getProviderName() {
+        return this.providerName;
+    }
 
-	public void setTeamOf(String teamOf) {
-		this.teamOf = teamOf;
-	}
+    public void setProviderName(String providerName) {
+        this.providerName = providerName;
+    }
 
-	public String getGender() {
-		return gender;
-	}
+    public String getAvailibility() {
+        return this.availibility;
+    }
 
-	public void setGender(String gender) {
-		this.gender = gender;
-	}
+    public void setAvailibility(String availibility) {
+        this.availibility = availibility;
+    }
 
-	public String getProviderName() {
-		return providerName;
-	}
+    public String getLatitude() {
+        return this.latitude;
+    }
 
-	public void setProviderName(String providerName) {
-		this.providerName = providerName;
-	}
+    public void setLatitude(String latitude) {
+        this.latitude = latitude;
+    }
 
-	public String getAvailibility() {
-		return availibility;
-	}
+    public String getLongitude() {
+        return this.longitude;
+    }
 
-	public void setAvailibility(String availibility) {
-		this.availibility = availibility;
-	}
+    public void setLongitude(String longitude) {
+        this.longitude = longitude;
+    }
 
-	public String getLatitude() {
-		return latitude;
-	}
+    public String getFacebook() {
+        return this.facebook;
+    }
 
-	public void setLatitude(String latitude) {
-		this.latitude = latitude;
-	}
+    public void setFacebook(String facebook) {
+        this.facebook = facebook;
+    }
 
-	public String getLongitude() {
-		return longitude;
-	}
+    public String getInstagram() {
+        return this.instagram;
+    }
 
-	public void setLongitude(String longitude) {
-		this.longitude = longitude;
-	}
+    public void setInstagram(String instagram) {
+        this.instagram = instagram;
+    }
 
+    public String getLinkedin() {
+        return this.linkedin;
+    }
+
+    public void setLinkedin(String linkedin) {
+        this.linkedin = linkedin;
+    }
+
+    public String getWhatsapp() {
+        return this.whatsapp;
+    }
+
+    public void setWhatsapp(String whatsapp) {
+        this.whatsapp = whatsapp;
+    }
+
+    public String getAbout() {
+        return this.about;
+    }
+
+    public void setAbout(String about) {
+        this.about = about;
+    }
+
+    public String getReferredByCode() {
+        return this.referredByCode;
+    }
+
+    public void setReferredByCode(String referredByCode) {
+        this.referredByCode = referredByCode;
+    }
 }
+

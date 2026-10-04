@@ -10,14 +10,18 @@ function fetchVerified(){
 }
 function populate(list){
  manufacturers=list;const tb=document.getElementById("tableBody");tb.innerHTML="";
- list.forEach((m,i)=>{
-  tb.innerHTML+=`
-   <tr>
-    <td>${i+1}</td><td>${m.username}</td><td>${m.name}</td>
-    <td>${m.mobileNo}</td><td>${m.email}</td><td>${m.address}</td>
-    <td><button class="action-btns" onclick="view(${m.id})"><i class="fa-solid fa-eye" style="color:green"></i></button></td>
-   </tr>`;
- });
+   list.forEach((m,i)=>{
+    let createdAt = m.createdAt || "";
+    let date = createdAt ? createdAt.split("T")[0] : "N/A";
+    let time = createdAt ? (createdAt.split("T")[1] ? createdAt.split("T")[1].split(".")[0] : "") : "";
+    let signupAt = date !== "N/A" ? date + " " + time : "N/A";
+    tb.innerHTML+=`
+     <tr>
+      <td>${i+1}</td><td>${m.username}</td><td>${m.name}</td>
+      <td>${m.mobileNo}</td><td>${m.email}</td><td>${m.address}</td><td>${signupAt}</td>
+      <td><button class="action-btns" onclick="view(${m.id})"><i class="fa-solid fa-eye" style="color:green"></i></button></td>
+     </tr>`;
+   });
 }
 function view(id){
  const m=manufacturers.find(x=>x.id===id);if(!m)return;

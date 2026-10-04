@@ -1,6 +1,10 @@
+/*
+ * Decompiled with CFR 0.152.
+ */
 package com.KAMKEAPP.util;
 
-public class FileStorageException extends RuntimeException {
+public class FileStorageException
+extends RuntimeException {
     public FileStorageException(String message) {
         super(message);
     }
@@ -9,3 +13,4 @@ public class FileStorageException extends RuntimeException {
         super(message, cause);
     }
 }
+

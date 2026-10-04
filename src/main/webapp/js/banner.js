@@ -132,7 +132,7 @@ $(document).ready(function(){
 
 	                    let row = `<tr>
 	                        <td>${image.id}</td>
-	                        <td><img src="uploads/${image.bannerImages}" width="100" height="50"></td>
+	                        <td><img src="uploads/${image.bannerImageUrl}" width="100" height="50"></td>
 	                        <td><button type="button" class="action-btns delete-btn" data-toggle="modal" style="border:none; outline:none; padding-left:20px; background-color:#fff;" data-id="${image.id}"><i class="fa-solid fa-trash" style="color: red; border:none; outline:none;"></i></button></td>
 							
 	                    </tr>`;

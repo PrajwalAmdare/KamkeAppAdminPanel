@@ -1,28 +1,35 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  org.springframework.data.jpa.repository.JpaRepository
+ *  org.springframework.stereotype.Repository
+ */
 package com.KAMKEAPP.repo;
 
+import com.KAMKEAPP.model.Manufacturer;
+import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import com.KAMKEAPP.model.Manufacturer;
-import com.KAMKEAPP.model.User;
-
-import java.util.List;
-import java.util.Optional;
 @Repository
-public interface ManufacturerRepository extends JpaRepository<Manufacturer, Long> {
-    Optional<Manufacturer> findByUsername(String username);
+public interface ManufacturerRepository
+extends JpaRepository<Manufacturer, Long> {
+    public Optional<Manufacturer> findByUsername(String var1);
 
-	Optional<Manufacturer> findByMobileNo(String mobileNumber);
+    public Optional<Manufacturer> findByMobileNo(String var1);
 
-	 long countByFlag(boolean flag);
+    public long countByFlag(boolean var1);
 
-	List<Manufacturer> findByFlag(boolean flag);
+    public List<Manufacturer> findByFlag(boolean var1);
 
-	List<Manufacturer> findByFlagOrderByCreatedAtDesc(boolean flag);
+    public List<Manufacturer> findByFlagOrderByCreatedAtDesc(boolean var1);
 
-	List<Manufacturer> findAllByOrderByCreatedAtDesc();
+    public List<Manufacturer> findAllByOrderByCreatedAtDesc();
 
-	boolean existsByMobileNo(String mobileNo);
+    public boolean existsByMobileNo(String var1);
 
-	boolean existsByMobileNoAndIdNot(String mobileNo, Long userId);
+    public boolean existsByMobileNoAndIdNot(String var1, Long var2);
 }
+

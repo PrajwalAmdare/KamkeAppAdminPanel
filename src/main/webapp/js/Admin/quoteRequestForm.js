@@ -1,45 +1,44 @@
 //Ayush
 $(document).ready(function() {
+	// Fetch professions dynamically to ensure correct DB IDs are used
+	$.ajax({
+		url: "api/admin/getAllTypeOfProfession",
+		type: "GET",
+		success: function(response) {
+			if (response.status === "success" && response.data) {
+				let serviceProviderId = null;
+				let consultantId = null;
+				response.data.forEach(p => {
+					if (p.typeOfProfession === "Service Provider") serviceProviderId = p.id;
+					if (p.typeOfProfession === "Consultant") consultantId = p.id;
+				});
+				
+				if (serviceProviderId) {
+					$("#workIsForProfession").html(`<option value="${serviceProviderId}">Service Provider</option>`);
+					$("#installationWorkProfession").html(`<option value="${serviceProviderId}">Service Provider</option>`);
+					$("#repairingWorkProfession").html(`<option value="${serviceProviderId}">Service Provider</option>`);
+				}
+				if (consultantId) {
+					$("#consultancyProfession").html(`<option value="${consultantId}">Consultant</option>`);
+				}
 
-	/*$("#workIsForProfession").on("change", function() {
-		let selectedProfessionId = $(this).val();
-		if (selectedProfessionId) {
-			populateServiceWorkIsFor(selectedProfessionId);
-		} else {
-			clearServiceWorkIsFor();
+				let selectedProfessionId = $("#workIsForProfession").val();
+				let consultancyProfessionId = $("#consultancyProfession").val();
+				
+				if (selectedProfessionId) {
+					populateServiceWorkIsFor(selectedProfessionId);
+					populateServiceInstallationWork(selectedProfessionId);
+					populateServiceRepairingWork(selectedProfessionId);
+				}
+				if (consultancyProfessionId) {
+					populateServiceConsultancy(consultancyProfessionId);
+				}
+			}
+		},
+		error: function() {
+			console.error("Failed to load professions");
 		}
 	});
-	$("#installationWorkProfession").on("change", function() {
-		let selectedProfessionId = $(this).val();
-		if (selectedProfessionId) {
-			populateServiceInstallationWork(selectedProfessionId);
-		} else {
-			clearServiceDropdowns();
-		}
-	});
-	$("#repairingWorkProfession").on("change", function() {
-		let selectedProfessionId = $(this).val();
-		if (selectedProfessionId) {
-			populateServiceRepairingWork(selectedProfessionId);
-		} else {
-			clearServiceDropdowns();
-		}
-	});
-	$("#consultancyProfession").on("change", function() {
-		let selectedProfessionId = $(this).val();
-		if (selectedProfessionId) {
-			populateServiceConsultancy(selectedProfessionId);
-		} else {
-			clearServiceDropdowns();
-		}
-	});*/
-	
-	let selectedProfessionId = $("#workIsForProfession").val();
-	let consultancyProfessionId = $("#consultancyProfession").val();
-	populateServiceWorkIsFor(selectedProfessionId);
-	populateServiceInstallationWork(selectedProfessionId);
-	populateServiceRepairingWork(selectedProfessionId);
-	populateServiceConsultancy(consultancyProfessionId);
 });
 
 //Ayush
@@ -238,7 +237,11 @@ function saveWorkIsFor() {
 	let providerFor = $("#workIsForProviderForName").val().trim();
 	let workIsForName = $("#workIsFor").val();
 	let serviceId = $("#workIsForProviderForId").val();
-	if (!providerFor) {
+	if (!typeOfProfession) {
+		alert("Please select a profession type.");
+		return;
+	}
+	if (!providerFor || !serviceId) {
 		alert("Please enter service or consultant details.");
 		return;
 	}
@@ -278,7 +281,7 @@ function saveInstallmentWork() {
 		alert("Please select a profession type.");
 		return;
 	}
-	if (!providerFor) {
+	if (!providerFor || !serviceId) {
 		alert("Please enter service or consultant details.");
 		return;
 	}
@@ -319,7 +322,7 @@ function saveRepairingWork() {
 		alert("Please select a profession type.");
 		return;
 	}
-	if (!providerFor) {
+	if (!providerFor || !serviceId) {
 		alert("Please enter service or consultant details.");
 		return;
 	}
@@ -360,7 +363,7 @@ function saveConsultancy() {
 		alert("Please select a profession type.");
 		return;
 	}
-	if (!providerFor) {
+	if (!providerFor || !serviceId) {
 		alert("Please enter service or consultant details.");
 		return;
 	}

@@ -21,4 +21,35 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         })
         .catch(error => console.error("Error fetching data:", error));
+    // Fetch Provider Analytics
+    fetch("providerAnalytics")
+        .then(response => response.json())
+        .then(data => {
+            const tbody = document.getElementById("providerAnalyticsBody");
+            tbody.innerHTML = "";
+            if (data && data.length > 0) {
+                data.forEach(item => {
+                    tbody.innerHTML += `<tr><td>${item.service || 'N/A'}</td><td>${item.count}</td></tr>`;
+                });
+            } else {
+                tbody.innerHTML = `<tr><td colspan="2" class="text-center">No data available</td></tr>`;
+            }
+        })
+        .catch(error => console.error("Error fetching provider analytics:", error));
+
+    // Fetch Seller Analytics
+    fetch("sellerAnalytics")
+        .then(response => response.json())
+        .then(data => {
+            const tbody = document.getElementById("sellerAnalyticsBody");
+            tbody.innerHTML = "";
+            if (data && data.length > 0) {
+                data.forEach(item => {
+                    tbody.innerHTML += `<tr><td>${item.brand || 'N/A'}</td><td>${item.count}</td></tr>`;
+                });
+            } else {
+                tbody.innerHTML = `<tr><td colspan="2" class="text-center">No data available</td></tr>`;
+            }
+        })
+        .catch(error => console.error("Error fetching seller analytics:", error));
 });

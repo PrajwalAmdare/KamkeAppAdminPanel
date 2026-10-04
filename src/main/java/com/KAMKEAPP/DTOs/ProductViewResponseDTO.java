@@ -1,8 +1,10 @@
+/*
+ * Decompiled with CFR 0.152.
+ */
 package com.KAMKEAPP.DTOs;
 
-import java.util.List;
-
 import com.KAMKEAPP.model.SellerProduct;
+import java.util.List;
 
 public class ProductViewResponseDTO {
     private String message;
@@ -13,10 +15,20 @@ public class ProductViewResponseDTO {
         this.topProducts = topProducts;
     }
 
-    public String getMessage() { return message; }
-    public void setMessage(String message) { this.message = message; }
+    public String getMessage() {
+        return this.message;
+    }
 
-    public List<SellerProduct> getTopProducts() { return topProducts; }
-    public void setTopProducts(List<SellerProduct> topProducts) { this.topProducts = topProducts; }
+    public void setMessage(String message) {
+        this.message = message;
+    }
+
+    public List<SellerProduct> getTopProducts() {
+        return this.topProducts;
+    }
+
+    public void setTopProducts(List<SellerProduct> topProducts) {
+        this.topProducts = topProducts;
+    }
 }
 

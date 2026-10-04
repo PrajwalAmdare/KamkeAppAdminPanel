@@ -1,24 +1,36 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  org.springframework.data.jpa.repository.JpaRepository
+ *  org.springframework.stereotype.Repository
+ */
 package com.KAMKEAPP.repo;
-
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
 
 import com.KAMKEAPP.model.Role;
 import com.KAMKEAPP.model.User;
-
+import java.util.List;
 import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
 @Repository
-public interface UserRepository extends JpaRepository<User, Long> {
-    Optional<User> findByUsername(String username);
+public interface UserRepository
+extends JpaRepository<User, Long> {
+    public Optional<User> findByUsername(String var1);
 
-	Optional<User> findByMobileNo(String mobileNumber);
+    public Optional<User> findByMobileNo(String var1);
 
-	Optional<User> findByUsernameAndRole(String username, Role role);
+    public Optional<User> findByUsernameAndRole(String var1, Role var2);
 
-	Optional<User> findByMobileNoAndRole(String mobileNo, Role role);
+    public Optional<User> findByMobileNoAndRole(String var1, Role var2);
 
-	Optional<User> deleteByUsernameAndRole(String username, Role role);
+    public Optional<User> deleteByUsernameAndRole(String var1, Role var2);
 
-	boolean existsByMobileNoAndRole(String mobileNo, Role role);
+    public boolean existsByMobileNoAndRole(String var1, Role var2);
 
+    public Optional<User> findByReferralCode(String var1);
+
+    public List<User> findByRole(Role var1);
 }
+

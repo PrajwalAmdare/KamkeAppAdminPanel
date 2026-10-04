@@ -106,13 +106,13 @@
 
 					<li><a href="verifiedServiceProvider"> <i
 							class="bi bi-circle"></i> <span
-							style="font-family: 'Poppins', sans-serif">Active
+							style="font-family: 'Poppins', sans-serif">Registered
 								Service Provider</span>
 					</a></li>
 
 					<li><a href="unverifiedServiceProvider"> <i
 							class="bi bi-circle"></i> <span
-							style="font-family: 'Poppins', sans-serif">Inactive
+							style="font-family: 'Poppins', sans-serif">Paid
 								Service Provider</span>
 					</a></li>
 
@@ -132,11 +132,11 @@
 
 
 					<li><a href="verifiedBomfg"> <i class="bi bi-circle"></i>
-							<span style="font-family: 'Poppins', sans-serif">Active
+							<span style="font-family: 'Poppins', sans-serif">Registered
 								BO/MFG</span>
 					</a></li>
 					<li><a href="unverifiedBomfg"> <i class="bi bi-circle"></i>
-							<span style="font-family: 'Poppins', sans-serif">Inactive
+							<span style="font-family: 'Poppins', sans-serif">Paid
 								BO/MFG</span>
 					</a></li>
 
@@ -170,13 +170,13 @@
 				<ul id="sellerr-nav" class="nav-content collapse"
 					data-bs-parent="#service-nav">
 					<li><a href="verifiedSellers"> <i class="bi bi-circle"></i>
-							<span style="font-family: 'Poppins', sans-serif">Active
+							<span style="font-family: 'Poppins', sans-serif">Registered
 								Seller</span>
 					</a></li>
 
 
 					<li><a href="unverifiedSellers"> <i class="bi bi-circle"></i>
-							<span style="font-family: 'Poppins', sans-serif">Inactive
+							<span style="font-family: 'Poppins', sans-serif">Paid
 								Seller</span>
 					</a></li>
 
@@ -215,6 +215,14 @@
 
 				</ul></li>
 
+			<li class="nav-item"><a class="nav-link collapsed"
+				href="pushNotification">
+					<div class="d-flex">
+						<i class="fa-solid fa-bell text-primary"></i> <span
+							style="font-family: 'Poppins', sans-serif">Push Notifications</span>
+					</div>
+			</a></li>
+
 			<li class="nav-item"><a href="#" onclick="confirmLogout(event)"
 				class="nav-link collapsed d-flex justify-content-start"> <i
 					class="fa-solid fa-arrow-right-from-bracket"
@@ -231,7 +239,7 @@
 			event.preventDefault(); // Stop immediate navigation
 
 			if (confirm("Are you sure you want to logout?")) {
-				window.location.href = "/KAMKEAPP/logout"; // Redirect if confirmed
+				window.location.href = "${pageContext.request.contextPath}/logout"; // Redirect to logout endpoint
 			}
 		}
 	</script>

@@ -4,12 +4,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Unverified Manufacturers</title>
+  <title>Paid BO/Mfg</title>
 
   <!-- Bootstrap CSS -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css">
   <!-- Font Awesome -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 
   <style>
     body {
@@ -38,44 +40,62 @@
   <jsp:include page="sidenav.jsp" />
   <jsp:include page="header.jsp" />
 
-  <main class="main">
+  <main id="main" class="main">
     <div class="pagetitle">
-      <h1>Unverified Manufacturers</h1>
+      <h1>Paid BO/Mfg</h1>
       <nav>
         <ol class="breadcrumb">
-          <li class="breadcrumb-item"><a href="index"><i class="fa-solid fa-industry" style="font-size: 25px;"></i></a></li>
-          <li class="breadcrumb-item">Unverified Manufacturers</li>
+          <li class="breadcrumb-item">
+            <a href="index"><i class="fa-solid fa-industry" style="font-size: 25px;"></i></a>
+          </li>
+          <li class="breadcrumb-item action">Paid BO/Mfg</li>
         </ol>
       </nav>
 
-      <div class="row mt-3">
+      <!-- Search (same layout as other pages) -->
+      <div class="row">
         <div class="col-lg-3">
-          <input type="text" id="searchBox" class="form-control" placeholder="Search Manufacturer..." onkeyup="searchTable()">
+          <div class="d-flex flex-column formFields">
+            <input type="text"
+                   id="searchBox"
+                   class="form-control"
+                   placeholder="Search Manufacturer..."
+                   onkeyup="searchTable()">
+          </div>
         </div>
       </div>
 
-      <div class="card mt-4">
-        <div class="card-body p-0" style="height: 500px; overflow-y: auto;">
-          <table class="table table-borderless datatable" id="unverifiedManufacturerTable">
-            <thead class="thead-light">
-              <tr>
-                <th>Sr. No</th>
-                <th>Username</th>
-                <th>Name</th>
-                <th>Mobile</th>
-                <th>Email</th>
-                <th>Address</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="tableBody">
-              <tr>
-                <td colspan="7" class="text-center">Loading data...</td>
-              </tr>
-            </tbody>
-          </table>
+      <!-- Table area wrapped in dashboard/card like other pages -->
+      <div class="dashboard mt-5">
+        <div class="row">
+          <div class="col-lg-12">
+            <div class="card recent-sales overflow-auto">
+              <div class="card-body p-0" style="height: 500px; width: 100%; overflow: auto;">
+                <table class="table table-borderless datatable" id="unverifiedManufacturerTable">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Sr. No</th>
+                      <th>User Name</th>
+                      <th>Name</th>
+                      <th>Mobile</th>
+                      <th>Email</th>
+                      <th>Address</th>
+                      <th style="min-width: 150px;">Signup At</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tableBody">
+                    <tr>
+                      <td colspan="7" class="text-center">Loading data...</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
+
     </div>
 
     <!-- Manufacturer Details Modal -->

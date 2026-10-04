@@ -1,23 +1,30 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  org.springframework.data.jpa.repository.JpaRepository
+ *  org.springframework.stereotype.Repository
+ */
 package com.KAMKEAPP.repo;
 
+import com.KAMKEAPP.model.ProductInfoTemplate;
 import java.util.List;
-
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import com.KAMKEAPP.model.ProductInfoTemplate;
 @Repository
-public interface ProductInfoTemplateRepository extends JpaRepository<ProductInfoTemplate, Long> {
+public interface ProductInfoTemplateRepository
+extends JpaRepository<ProductInfoTemplate, Long> {
+    public List<ProductInfoTemplate> findByUsername(String var1);
 
+    public List<ProductInfoTemplate> findByBrandName(String var1);
 
-	List<ProductInfoTemplate> findByUsername(String username);
+    public List<ProductInfoTemplate> findByBrandNameAndUsername(String var1, String var2);
 
-	List<ProductInfoTemplate> findByBrandName(String brandName);  //--Brand--
+    public boolean deleteProductById(Long var1);
 
-	List<ProductInfoTemplate> findByBrandNameAndUsername(String brandName, String username);
+    public void deleteByUsername(String var1);
 
-	boolean deleteProductById(Long productId);
-
-	void deleteByUsername(String username);
-	
+    public void deleteByBrandNameIgnoreCase(String var1);
 }
+

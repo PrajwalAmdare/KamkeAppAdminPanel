@@ -20,9 +20,11 @@ function populateTable(customers) {
 	tableBody.innerHTML = ""; // Clear previous entries
 
 	customers.forEach((customer, index) => {
+		let dateStr = customer.createdAt ? new Date(customer.createdAt).toLocaleString() : "N/A";
 		let row = `
             <tr>
                 <th scope="row">${index + 1}</th>
+                <td>${dateStr}</td>
                 <td>${customer.username}</td>
                 <td>${customer.name}</td>
                 <td>${customer.mobileNo}</td>

@@ -1,73 +1,108 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  com.razorpay.Order
+ *  org.json.JSONObject
+ *  org.springframework.beans.factory.annotation.Value
+ *  org.springframework.http.ResponseEntity
+ *  org.springframework.web.bind.annotation.PostMapping
+ *  org.springframework.web.bind.annotation.RequestBody
+ *  org.springframework.web.bind.annotation.RequestHeader
+ *  org.springframework.web.bind.annotation.RequestMapping
+ *  org.springframework.web.bind.annotation.RequestParam
+ *  org.springframework.web.bind.annotation.RestController
+ */
 package com.KAMKEAPP.controller;
 
 import com.KAMKEAPP.model.Role;
 import com.KAMKEAPP.service.PaymentService;
 import com.razorpay.Order;
+import java.util.HashMap;
+import java.util.Map;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import javax.xml.bind.DatatypeConverter;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
-import java.util.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/payment")
+@RequestMapping(value={"/api/payment"})
 public class PaymentController {
     private final PaymentService paymentService;
-    @Value("${razorpay.key_id}")
+    @Value(value="${razorpay.key_id}")
     private String keyId;
-
-    @Value("${razorpay.key_secret}")
+    @Value(value="${razorpay.key_secret}")
     private String keySecret;
-
-    @Value("${razorpay.webhook.secret}")
+    @Value(value="${razorpay.webhook.secret}")
     private String webhookSecret;
 
     public PaymentController(PaymentService paymentService) {
         this.paymentService = paymentService;
     }
 
-    @PostMapping("/create-order")
-    public ResponseEntity<Map<String,Object>> createOrder(@RequestParam Long planId, @RequestParam Long userId, @RequestParam Role role) throws Exception {
-        Order order = paymentService.createRazorpayOrder(planId, userId, role);
-        Map<String,Object> response = new HashMap<>();
+    @PostMapping(value={"/create-order"})
+    public ResponseEntity<Map<String, Object>> createOrder(@RequestParam Long planId, @RequestParam Long userId, @RequestParam Role role) throws Exception {
+        Order order = this.paymentService.createRazorpayOrder(planId, userId, role);
+        HashMap<String, Object> response = new HashMap<String, Object>();
         response.put("orderId", order.get("id"));
-        int a = order.get("amount");
-        response.put("amount", a/100);
+        int a = (Integer)order.get("amount");
+        response.put("amount", a / 100);
         response.put("currency", order.get("currency"));
-        response.put("key", keyId);
+        response.put("key", this.keyId);
         return ResponseEntity.ok(response);
     }
 
-    @PostMapping("/verifyPayment")
-    public ResponseEntity<Map<String,Object>> verifyPayment(@RequestParam String orderId,
-        @RequestParam String paymentId, @RequestParam String signature) throws Exception {
-        boolean verified = paymentService.verifyPayment(orderId, paymentId, signature);
-        Map<String,Object> res = new HashMap<>();
+    @PostMapping(value={"/pay-with-wallet"})
+    public ResponseEntity<Map<String, Object>> payWithWallet(@RequestParam Long planId, @RequestParam Long userId, @RequestParam Role role) {
+        boolean success = this.paymentService.payWithWallet(planId, userId, role);
+        HashMap<String, Object> response = new HashMap<String, Object>();
+        response.put("success", success);
+        if (success) {
+            response.put("message", "Payment successful using wallet.");
+        } else {
+            response.put("message", "Insufficient wallet balance or plan not found.");
+        }
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping(value={"/verifyPayment"})
+    public ResponseEntity<Map<String, Object>> verifyPayment(@RequestParam String orderId, @RequestParam String paymentId, @RequestParam String signature) throws Exception {
+        boolean verified = this.paymentService.verifyPayment(orderId, paymentId, signature);
+        Map<String, Object> res = new HashMap<>();
         res.put("verified", verified);
         return ResponseEntity.ok(res);
     }
 
-    @PostMapping("/webhook")
-    public ResponseEntity<String> handleWebhook(@RequestHeader("X-Razorpay-Signature") String sig,
-                                                @RequestBody String payload) {
+    @PostMapping(value={"/webhook"})
+    public ResponseEntity<String> handleWebhook(@RequestHeader(value="X-Razorpay-Signature") String sig, @RequestBody String payload) {
         try {
-            if (isValidWebhook(payload, sig)) {
-                paymentService.handleWebhook(new JSONObject(payload));
+            if (this.isValidWebhook(payload, sig)) {
+                this.paymentService.handleWebhook(new JSONObject(payload));
                 return ResponseEntity.ok("Processed");
-            } else return ResponseEntity.badRequest().body("Invalid Signature");
-        } catch(Exception e) {
-            return ResponseEntity.internalServerError().body("Webhook Error: " + e.getMessage());
+            }
+            return ResponseEntity.badRequest().body("Invalid Signature");
+        }
+        catch (Exception e) {
+            return ResponseEntity.internalServerError().body(("Webhook Error: " + e.getMessage()));
         }
     }
 
     private boolean isValidWebhook(String payload, String receivedSignature) throws Exception {
         Mac mac = Mac.getInstance("HmacSHA256");
-        SecretKeySpec secret = new SecretKeySpec(webhookSecret.getBytes(), "HmacSHA256");
+        SecretKeySpec secret = new SecretKeySpec(this.webhookSecret.getBytes(), "HmacSHA256");
         mac.init(secret);
         byte[] result = mac.doFinal(payload.getBytes());
-        String calculated = javax.xml.bind.DatatypeConverter.printHexBinary(result).toLowerCase();
+        String calculated = DatatypeConverter.printHexBinary(result).toLowerCase();
         return calculated.equals(receivedSignature);
     }
 }
+
+

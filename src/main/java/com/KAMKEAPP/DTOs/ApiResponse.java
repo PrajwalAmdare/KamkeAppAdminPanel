@@ -1,22 +1,21 @@
+/*
+ * Decompiled with CFR 0.152.
+ */
 package com.KAMKEAPP.DTOs;
 
-
 public class ApiResponse {
-    
     private String status;
     private String message;
     private Object data;
 
-    // Constructor
     public ApiResponse(String status, String message, Object data) {
         this.status = status;
         this.message = message;
         this.data = data;
     }
 
-    // Getters and Setters
     public String getStatus() {
-        return status;
+        return this.status;
     }
 
     public void setStatus(String status) {
@@ -24,7 +23,7 @@ public class ApiResponse {
     }
 
     public String getMessage() {
-        return message;
+        return this.message;
     }
 
     public void setMessage(String message) {
@@ -32,7 +31,7 @@ public class ApiResponse {
     }
 
     public Object getData() {
-        return data;
+        return this.data;
     }
 
     public void setData(Object data) {

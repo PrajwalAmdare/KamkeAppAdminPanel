@@ -1,65 +1,44 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  org.springframework.data.jpa.repository.JpaRepository
+ *  org.springframework.data.jpa.repository.Query
+ *  org.springframework.data.repository.query.Param
+ */
 package com.KAMKEAPP.repo;
 
+import com.KAMKEAPP.model.Seller;
+import com.KAMKEAPP.model.SellerAnalyticsEvent;
 import java.time.LocalDateTime;
 import java.util.List;
-
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import com.KAMKEAPP.model.Seller;
-import com.KAMKEAPP.model.SellerAnalyticsEvent;
-import com.KAMKEAPP.model.SellerProduct;
-import com.KAMKEAPP.model.ServiceProvider;
-import com.KAMKEAPP.model.ServiceProviderAnalyticsEvent;
-import com.KAMKEAPP.model.ServiceProviderAnalyticsEvent.EventType;
-public interface SellerAnalyticsEventRepository extends JpaRepository<SellerAnalyticsEvent, Long> {
+public interface SellerAnalyticsEventRepository
+extends JpaRepository<SellerAnalyticsEvent, Long> {
+    public long countBySellerAndEventTypeAndTimestampBetween(Seller var1, SellerAnalyticsEvent.EventType var2, LocalDateTime var3, LocalDateTime var4);
 
-    long countBySellerAndEventTypeAndTimestampBetween(
-        Seller seller, SellerAnalyticsEvent.EventType eventType, LocalDateTime start, LocalDateTime end
-    );
+    public long countBySellerAndEventType(Seller var1, SellerAnalyticsEvent.EventType var2);
 
-    long countBySellerAndEventType(
-        Seller seller, SellerAnalyticsEvent.EventType eventType
-    );
+    @Query(value="SELECT e.product, COUNT(e) as cnt FROM SellerAnalyticsEvent e WHERE e.seller = :seller AND e.eventType = :eventType AND e.timestamp BETWEEN :start AND :end GROUP BY e.product ORDER BY cnt DESC")
+    public List<Object[]> findTopProductsByViews(@Param(value="seller") Seller var1, @Param(value="eventType") SellerAnalyticsEvent.EventType var2, @Param(value="start") LocalDateTime var3, @Param(value="end") LocalDateTime var4);
 
-    // Query for top viewed products (product, count) in a period
-    @Query("SELECT e.product, COUNT(e) as cnt FROM SellerAnalyticsEvent e " +
-            "WHERE e.seller = :seller AND e.eventType = :eventType AND e.timestamp BETWEEN :start AND :end " +
-            "GROUP BY e.product ORDER BY cnt DESC")
-     List<Object[]> findTopProductsByViews(
-             @Param("seller") Seller seller,
-             @Param("eventType") SellerAnalyticsEvent.EventType eventType,
-             @Param("start") LocalDateTime start,
-             @Param("end") LocalDateTime end
-     );
+    @Query(value="SELECT e.product, COUNT(e) as cnt FROM SellerAnalyticsEvent e WHERE e.seller = :seller AND e.eventType = :eventType GROUP BY e.product ORDER BY cnt DESC")
+    public List<Object[]> findTopSearchedProduct(@Param(value="seller") Seller var1, @Param(value="eventType") SellerAnalyticsEvent.EventType var2);
 
-     @Query("SELECT e.product, COUNT(e) as cnt FROM SellerAnalyticsEvent e " +
-    	       "WHERE e.seller = :seller AND e.eventType = :eventType " +
-    	       "GROUP BY e.product ORDER BY cnt DESC")
-    	List<Object[]> findTopSearchedProduct(@Param("seller") Seller seller,
-    	                                      @Param("eventType") SellerAnalyticsEvent.EventType eventType);
+    @Query(value="SELECT COUNT(DISTINCT e.customerId) FROM SellerAnalyticsEvent e WHERE e.seller = :seller AND e.eventType = :eventType")
+    public long countDistinctProfileViewers(@Param(value="seller") Seller var1, @Param(value="eventType") SellerAnalyticsEvent.EventType var2);
 
-    	@Query("SELECT COUNT(DISTINCT e.customerId) FROM SellerAnalyticsEvent e " +
-    		       "WHERE e.seller = :seller AND e.eventType = :eventType")
-    		long countDistinctProfileViewers(@Param("seller") Seller seller,
-    		                                 @Param("eventType") SellerAnalyticsEvent.EventType eventType);
-    		// Use eventType = PROFILE_VIEW
+    @Query(value="SELECT e.product, COUNT(e) as cnt FROM SellerAnalyticsEvent e WHERE e.seller.id = :sellerId AND e.eventType = :eventType GROUP BY e.product ORDER BY cnt DESC")
+    public List<Object[]> findTopSearchedProducts(@Param(value="sellerId") Long var1, @Param(value="eventType") SellerAnalyticsEvent.EventType var2);
 
-    	@Query("SELECT e.product, COUNT(e) as cnt FROM SellerAnalyticsEvent e " +
-    		       "WHERE e.seller.id = :sellerId AND e.eventType = :eventType " +
-    		       "GROUP BY e.product ORDER BY cnt DESC")
-    		List<Object[]> findTopSearchedProducts(@Param("sellerId") Long sellerId,
-    		                                       @Param("eventType") SellerAnalyticsEvent.EventType eventType);
+    @Query(value="SELECT COUNT(DISTINCT e.customerId) FROM SellerAnalyticsEvent e WHERE e.seller.id = :sellerId AND e.eventType = :eventType")
+    public long countDistinctProfileViewers(@Param(value="sellerId") Long var1, @Param(value="eventType") SellerAnalyticsEvent.EventType var2);
 
-    		@Query("SELECT COUNT(DISTINCT e.customerId) FROM SellerAnalyticsEvent e " +
-    			       "WHERE e.seller.id = :sellerId AND e.eventType = :eventType")
-    			long countDistinctProfileViewers(@Param("sellerId") Long sellerId,
-    			                                @Param("eventType") SellerAnalyticsEvent.EventType eventType);
+    public void deleteBySellerId(Long var1);
 
-
-
-
-
+    public void deleteByProductSellerId(Long var1);
 }
+

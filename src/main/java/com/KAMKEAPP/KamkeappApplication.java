@@ -1,35 +1,118 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  org.springframework.beans.factory.annotation.Value
+ *  org.springframework.boot.CommandLineRunner
+ *  org.springframework.boot.SpringApplication
+ *  org.springframework.boot.autoconfigure.SpringBootApplication
+ *  org.springframework.context.annotation.Bean
+ *  org.springframework.scheduling.annotation.EnableScheduling
+ *  org.springframework.security.crypto.password.PasswordEncoder
+ *  org.springframework.web.servlet.config.annotation.CorsRegistry
+ *  org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry
+ *  org.springframework.web.servlet.config.annotation.WebMvcConfigurer
+ */
 package com.KAMKEAPP;
 
+import com.KAMKEAPP.model.Brand;
+import com.KAMKEAPP.model.MembershipPlan;
+import com.KAMKEAPP.model.Role;
+import com.KAMKEAPP.model.User;
+import com.KAMKEAPP.repo.BrandRepository;
+import com.KAMKEAPP.repo.MembershipPlanRepository;
+import com.KAMKEAPP.repo.UserRepository;
+import java.nio.file.Paths;
+import java.util.Arrays;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-import com.KAMKEAPP.util.FileStorageProperties;
-
-
-
 @SpringBootApplication
-@EnableConfigurationProperties(FileStorageProperties.class)
 @EnableScheduling
 public class KamkeappApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(KamkeappApplication.class, (String[])args);
+    }
 
-	public static void main(String[] args) {
-		SpringApplication.run(KamkeappApplication.class, args);
-	}
+    @Bean
+    public WebMvcConfigurer corsConfigurer(final @Value(value="${file.upload-dir}") String uploadDir) {
+        return new WebMvcConfigurer(){
 
-	@Bean
-	public WebMvcConfigurer corsConfigurer() {
-		return new WebMvcConfigurer() {
-			@Override
-			public void addCorsMappings(CorsRegistry registry) {
-				registry.addMapping("/**").allowedOrigins("*").allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
-						.allowedHeaders("*");
-			}
-		};
-	}
+            public void addCorsMappings(CorsRegistry registry) {
+                registry.addMapping("/**").allowedOrigins(new String[]{"*"}).allowedMethods(new String[]{"GET", "POST", "PUT", "DELETE", "OPTIONS"}).allowedHeaders(new String[]{"*"});
+            }
 
+            public void addResourceHandlers(ResourceHandlerRegistry registry) {
+                String path = Paths.get(uploadDir, new String[0]).toAbsolutePath().normalize().toString().replace("\\", "/");
+                if (!path.endsWith("/")) {
+                    path = path + "/";
+                }
+                registry.addResourceHandler(new String[]{"/uploads/**"}).addResourceLocations(new String[]{"file:" + path});
+            }
+        };
+    }
+
+    @Bean
+    public CommandLineRunner initData(UserRepository userRepository, BrandRepository brandRepository, MembershipPlanRepository planRepository, PasswordEncoder passwordEncoder) {
+        return args -> {
+            try {
+                List<String> dummyBrands = Arrays.asList("puma", "adidas", "nike", "reebok");
+                for (String dummy : dummyBrands) {
+                    List<Brand> brands = brandRepository.findByBrandName(dummy);
+                    brandRepository.deleteAll(brands);
+                }
+                if (!userRepository.findByUsername("admin").isPresent()) {
+                    User admin = new User();
+                    admin.setUsername("admin");
+                    admin.setPassword(passwordEncoder.encode((CharSequence)"admin"));
+                    admin.setRole(Role.ADMIN);
+                    admin.setEnabled(true);
+                    userRepository.save(admin);
+                }
+                List<MembershipPlan> existingPlans = planRepository.findAll();
+                List<String> validPlans = Arrays.asList("Free Membership", "Active Membership");
+                for (MembershipPlan plan : existingPlans) {
+                    if (validPlans.contains(plan.getPlanName())) continue;
+                    try {
+                        planRepository.delete(plan);
+                        planRepository.flush();
+                    }
+                    catch (Exception e) {
+                        System.err.println("Could not delete plan " + plan.getPlanName() + " due to foreign key constraints.");
+                    }
+                }
+                if (!planRepository.findFirstByPlanName("Free Membership").isPresent()) {
+                    MembershipPlan freePlan = new MembershipPlan();
+                    freePlan.setPlanName("Free Membership");
+                    freePlan.setPlanFor("ALL");
+                    freePlan.setPrice(0.0);
+                    freePlan.setDurationInDays(36500);
+                    freePlan.setDescription("Free access to platform");
+                    planRepository.save(freePlan);
+                }
+                if (!planRepository.findFirstByPlanName("Active Membership").isPresent()) {
+                    MembershipPlan activePlan = new MembershipPlan();
+                    activePlan.setPlanName("Active Membership");
+                    activePlan.setPlanFor("SERVICE_PROVIDER");
+                    activePlan.setPrice(150.0);
+                    activePlan.setDurationInDays(30);
+                    activePlan.setDescription("Promotional Partner benefits");
+                    planRepository.save(activePlan);
+                }
+            }
+            catch (Exception e) {
+                System.err.println("Error initializing data: " + e.getMessage());
+            }
+        };
+    }
 }
+

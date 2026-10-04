@@ -1,3 +1,6 @@
+/*
+ * Decompiled with CFR 0.152.
+ */
 package com.KAMKEAPP.DTOs;
 
 public class BrandDTO {
@@ -7,30 +10,35 @@ public class BrandDTO {
     private String typeOfBrand;
 
     public String getBrandName() {
-        return brandName;
+        return this.brandName;
     }
+
     public void setBrandName(String brandName) {
         this.brandName = brandName;
     }
 
     public String getBrandLogo() {
-        return brandLogo;
+        return this.brandLogo;
     }
+
     public void setBrandLogo(String brandLogo) {
         this.brandLogo = brandLogo;
     }
 
     public String getBrandDescription() {
-        return brandDescription;
+        return this.brandDescription;
     }
+
     public void setBrandDescription(String brandDescription) {
         this.brandDescription = brandDescription;
     }
 
     public String getTypeOfBrand() {
-        return typeOfBrand;
+        return this.typeOfBrand;
     }
+
     public void setTypeOfBrand(String typeOfBrand) {
         this.typeOfBrand = typeOfBrand;
     }
 }
+

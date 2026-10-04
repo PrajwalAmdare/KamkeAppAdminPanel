@@ -1,3 +1,6 @@
+/*
+ * Decompiled with CFR 0.152.
+ */
 package com.KAMKEAPP.DTOs;
 
 import java.util.List;
@@ -13,13 +16,28 @@ public class TypeOfProfessionDTO {
         this.serviceNames = serviceNames;
     }
 
-    // Getters and Setters
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public Long getId() {
+        return this.id;
+    }
 
-    public String getTypeOfProfession() { return typeOfProfession; }
-    public void setTypeOfProfession(String typeOfProfession) { this.typeOfProfession = typeOfProfession; }
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-    public List<String> getServiceNames() { return serviceNames; }
-    public void setServiceNames(List<String> serviceNames) { this.serviceNames = serviceNames; }
+    public String getTypeOfProfession() {
+        return this.typeOfProfession;
+    }
+
+    public void setTypeOfProfession(String typeOfProfession) {
+        this.typeOfProfession = typeOfProfession;
+    }
+
+    public List<String> getServiceNames() {
+        return this.serviceNames;
+    }
+
+    public void setServiceNames(List<String> serviceNames) {
+        this.serviceNames = serviceNames;
+    }
 }
+

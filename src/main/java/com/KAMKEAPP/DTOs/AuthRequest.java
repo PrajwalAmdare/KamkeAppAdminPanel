@@ -1,67 +1,60 @@
+/*
+ * Decompiled with CFR 0.152.
+ */
 package com.KAMKEAPP.DTOs;
 
 import com.KAMKEAPP.model.Role;
 
 public class AuthRequest {
-	private String username; // for username-password login
-	private String password; // for username-password login
+    private String username;
+    private String password;
+    private String mobileNo;
+    private String otp;
+    private Role role;
 
-	private String mobileNo; // for mobile-otp login
-	private String otp; // for mobile-otp login
+    public String toString() {
+        return "AuthRequest{username='" + this.username + '\'' + ", password='*****', mobileNo='" + this.mobileNo + '\'' + ", otp='" + this.otp + '\'' + ", role=" + (this.role) + '}';
+    }
 
-	private Role role; // required in both
-	
-	
-	@Override
-	public String toString() {
-	    return "AuthRequest{" +
-	            "username='" + username + '\'' +
-	            ", password='*****'" + // Hide password
-	            ", mobileNo='" + mobileNo + '\'' +
-	            ", otp='" + otp + '\'' +
-	            ", role=" + role +
-	            '}';
-	}
+    public String getOtp() {
+        return this.otp;
+    }
 
+    public void setOtp(String otp) {
+        this.otp = otp;
+    }
 
-	public String getOtp() {
-		return otp;
-	}
+    public String getMobileNo() {
+        return this.mobileNo;
+    }
 
-	public void setOtp(String otp) {
-		this.otp = otp;
-	}
+    public void setMobileNo(String mobileNo) {
+        this.mobileNo = mobileNo;
+    }
 
-	public String getMobileNo() {
-		return mobileNo;
-	}
+    public String getUsername() {
+        return this.username;
+    }
 
-	public void setMobileNo(String mobileNo) {
-		this.mobileNo = mobileNo;
-	}
+    public void setUsername(String username) {
+        this.username = username;
+    }
 
-	public String getUsername() {
-		return username;
-	}
+    public String getPassword() {
+        return this.password;
+    }
 
-	public void setUsername(String username) {
-		this.username = username;
-	}
+    public void setPassword(String password) {
+        this.password = password;
+    }
 
-	public String getPassword() {
-		return password;
-	}
+    public Role getRole() {
+        return this.role;
+    }
 
-	public void setPassword(String password) {
-		this.password = password;
-	}
-
-	public Role getRole() {
-		return role;
-	}
-
-	public void setRole(Role role) {
-		this.role = role;
-	}
-
+    public void setRole(Role role) {
+        this.role = role;
+    }
 }
+
+

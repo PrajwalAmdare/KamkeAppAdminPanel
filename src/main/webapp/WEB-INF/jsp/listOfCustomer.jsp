@@ -49,8 +49,8 @@
 									id="customer">
 									<thead class="table-light"
 										style="position: sticky; top: 0; left: 0">
-										<tr style="font-family: 'Poppins', sans-serif">
 											<th>Sr.no</th>
+											<th>Date and Time</th>
 											<th>User Name</th>
 											<th>Name</th>
 											<th>Mobile No</th>

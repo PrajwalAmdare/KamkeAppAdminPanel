@@ -1,15 +1,21 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  javax.persistence.Embeddable
+ */
 package com.KAMKEAPP.model;
 
 import javax.persistence.Embeddable;
 
 @Embeddable
 public class WorkDetail {
+    private String name;
+    private String unit;
+    private Double price;
 
-    private String name;   // e.g., "Fan Installation"
-    private String unit;   // e.g., "per unit", "per sq.ft"
-    private Double price;  // e.g., 500.0
-
-    public WorkDetail() {}
+    public WorkDetail() {
+    }
 
     public WorkDetail(String name, String unit, Double price) {
         this.name = name;
@@ -17,12 +23,28 @@ public class WorkDetail {
         this.price = price;
     }
 
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
+    public String getName() {
+        return this.name;
+    }
 
-    public String getUnit() { return unit; }
-    public void setUnit(String unit) { this.unit = unit; }
+    public void setName(String name) {
+        this.name = name;
+    }
 
-    public Double getPrice() { return price; }
-    public void setPrice(Double price) { this.price = price; }
+    public String getUnit() {
+        return this.unit;
+    }
+
+    public void setUnit(String unit) {
+        this.unit = unit;
+    }
+
+    public Double getPrice() {
+        return this.price;
+    }
+
+    public void setPrice(Double price) {
+        this.price = price;
+    }
 }
+

@@ -1,80 +1,90 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  org.springframework.beans.factory.annotation.Autowired
+ *  org.springframework.scheduling.annotation.Scheduled
+ *  org.springframework.stereotype.Service
+ */
 package com.KAMKEAPP.service;
 
-import com.KAMKEAPP.model.UserMembership;
 import com.KAMKEAPP.model.Role;
-import com.KAMKEAPP.repo.*;
+import com.KAMKEAPP.model.UserMembership;
+import com.KAMKEAPP.repo.ManufacturerRepository;
+import com.KAMKEAPP.repo.SellerRepository;
+import com.KAMKEAPP.repo.ServiceProviderRepository;
+import com.KAMKEAPP.repo.UserMembershipRepository;
+import com.KAMKEAPP.repo.UserRepository;
+import java.time.LocalDate;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import java.time.LocalDate;
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class MembershipExpiryService {
-
     @Autowired
     private UserMembershipRepository userMembershipRepository;
-
     @Autowired
     private SellerRepository sellerRepository;
-
     @Autowired
     private ManufacturerRepository manufacturerRepository;
-
     @Autowired
     private ServiceProviderRepository serviceProviderRepository;
+    @Autowired
+    private UserRepository userRepository;
 
-    // Runs every day at midnight
-    @Scheduled(cron = "0 0 0 * * *")  // Every day at 00:00
+    @Scheduled(cron="0 0 0 * * *")
     public void checkAndExpireMemberships() {
         LocalDate today = LocalDate.now();
-
-        // Get all expired memberships
-     
-        List<UserMembership> expiredMemberships =
-            userMembershipRepository.findAll().stream()
-                .filter(m -> "ACTIVE".equalsIgnoreCase(m.getStatus()) && m.getEndDate().isBefore(today))
-                .collect(Collectors.toList());
-
-
+        List<UserMembership> expiredMemberships = this.userMembershipRepository.findByStatusIgnoreCaseAndEndDateBefore("ACTIVE", today);
         for (UserMembership membership : expiredMemberships) {
             membership.setStatus("EXPIRED");
-            userMembershipRepository.save(membership);
-            disableUserByRole(membership);
+            this.userMembershipRepository.save(membership);
+            this.disableUserByRole(membership);
         }
     }
 
     private void disableUserByRole(UserMembership membership) {
         Role role = Role.valueOf(membership.getPlanFor().toUpperCase());
+        if (Role.SERVICE_PROVIDER.equals(role)) {
+            return;
+        }
         Long userId = membership.getUserId();
-
+        Long roleEntityId = membership.getRoleEntityId();
+        if (userId != null) {
+            this.userRepository.findById(userId).ifPresent(u -> {
+                u.setEnabled(false);
+                this.userRepository.save(u);
+            });
+        }
+        if (roleEntityId == null) {
+            return;
+        }
         switch (role) {
-            case SELLER:
-                sellerRepository.findById(userId).ifPresent(s -> {
+            case SELLER: {
+                this.sellerRepository.findById(roleEntityId).ifPresent(s -> {
                     s.setFlag(false);
-                    sellerRepository.save(s);
+                    this.sellerRepository.save(s);
                 });
                 break;
-
-            case MANUFACTURER:
-                manufacturerRepository.findById(userId).ifPresent(m -> {
+            }
+            case MANUFACTURER: {
+                this.manufacturerRepository.findById(roleEntityId).ifPresent(m -> {
                     m.setFlag(false);
-                    manufacturerRepository.save(m);
+                    this.manufacturerRepository.save(m);
                 });
                 break;
-
-            case SERVICE_PROVIDER:
-                serviceProviderRepository.findById(userId).ifPresent(sp -> {
+            }
+            case SERVICE_PROVIDER: {
+                this.serviceProviderRepository.findById(roleEntityId).ifPresent(sp -> {
                     sp.setFlag(false);
-                    serviceProviderRepository.save(sp);
+                    this.serviceProviderRepository.save(sp);
                 });
                 break;
-
-            default:
-                // No action for other roles
-                break;
+            }
         }
     }
-
 }
+
+

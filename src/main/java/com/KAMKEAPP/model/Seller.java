@@ -1,8 +1,25 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  com.fasterxml.jackson.annotation.JsonIgnore
+ *  javax.persistence.CascadeType
+ *  javax.persistence.Column
+ *  javax.persistence.Entity
+ *  javax.persistence.EntityListeners
+ *  javax.persistence.GeneratedValue
+ *  javax.persistence.GenerationType
+ *  javax.persistence.Id
+ *  javax.persistence.OneToMany
+ *  org.springframework.data.annotation.CreatedDate
+ *  org.springframework.data.jpa.domain.support.AuditingEntityListener
+ */
 package com.KAMKEAPP.model;
 
+import com.KAMKEAPP.model.SellerProduct;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.time.LocalDateTime;
 import java.util.List;
-
 import javax.persistence.CascadeType;
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -11,73 +28,56 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.OneToMany;
-
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-
 @Entity
-@EntityListeners(AuditingEntityListener.class)
+@EntityListeners(value={AuditingEntityListener.class})
 public class Seller {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Long id;
-
-    @Column(nullable = true)
+    @Column(nullable=true)
     private String username;
-
-    @Column(nullable = true)
+    @Column(nullable=true)
     private String name;
-
-    @Column(nullable = true)
+    @Column(nullable=true)
     private String mobileNo;
-
-    @Column(nullable = true)
+    @Column(nullable=true)
     private String email;
-
-    @Column(nullable = true)
+    @Column(nullable=true)
     private String address;
-
-    @Column(nullable = true)
+    @Column(nullable=true)
     private boolean flag;
-
-    @Column(nullable = true)
+    @Column(nullable=true)
     private String sellerType;
-
-    @Column(nullable = true)
+    @Column(nullable=true)
     private String shopOpenTime;
-
-    @Column(nullable = true)
+    @Column(nullable=true)
     private String shopCloseTime;
-
-    @Column(nullable = true)
+    @Column(nullable=true)
     private String shopName;
-    
-    @Column(nullable = true)
+    @Column(nullable=true)
     private String latitude;
-    
-    @Column(nullable = true)
+    @Column(nullable=true)
     private String longitude;
-
-    @OneToMany(mappedBy = "seller", cascade = CascadeType.ALL, orphanRemoval = true)
-    @JsonIgnore  // Prevent infinite recursion during serialization
-    private List<SellerProduct> products;@CreatedDate
-    @Column(nullable = false, updatable = false)
+    @OneToMany(mappedBy="seller", cascade={CascadeType.ALL}, orphanRemoval=true)
+    @JsonIgnore
+    private List<SellerProduct> products;
+    @CreatedDate
+    @Column(nullable=false, updatable=false)
     private LocalDateTime createdAt;
 
-	public LocalDateTime getCreatedAt() {
-		return createdAt;
-	}
+    public LocalDateTime getCreatedAt() {
+        return this.createdAt;
+    }
 
-	public void setCreatedAt(LocalDateTime createdAt) {
-		this.createdAt = createdAt;
-	}
-
-    // Getters and setters...
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
 
     public List<SellerProduct> getProducts() {
-        return products;
+        return this.products;
     }
 
     public void setProducts(List<SellerProduct> products) {
@@ -172,23 +172,20 @@ public class Seller {
         this.flag = flag;
     }
 
-	public String getLatitude() {
-		return latitude;
-	}
+    public String getLatitude() {
+        return this.latitude;
+    }
 
-	public void setLatitude(String latitude) {
-		this.latitude = latitude;
-	}
+    public void setLatitude(String latitude) {
+        this.latitude = latitude;
+    }
 
-	public String getLongitude() {
-		return longitude;
-	}
+    public String getLongitude() {
+        return this.longitude;
+    }
 
-	public void setLongitude(String longitude) {
-		this.longitude = longitude;
-	}
-    
-    
-    
-    
+    public void setLongitude(String longitude) {
+        this.longitude = longitude;
+    }
 }
+

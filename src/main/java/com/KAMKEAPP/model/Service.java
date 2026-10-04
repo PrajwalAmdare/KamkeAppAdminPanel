@@ -1,45 +1,63 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  com.fasterxml.jackson.annotation.JsonIgnore
+ *  javax.persistence.ElementCollection
+ *  javax.persistence.Entity
+ *  javax.persistence.GeneratedValue
+ *  javax.persistence.GenerationType
+ *  javax.persistence.Id
+ *  javax.persistence.JoinColumn
+ *  javax.persistence.ManyToOne
+ */
 package com.KAMKEAPP.model;
 
-import javax.persistence.*;
-import java.util.List;
+import com.KAMKEAPP.model.ServiceProvider;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import java.util.List;
+import javax.persistence.ElementCollection;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
 
 @Entity
 public class Service {
+    @Id
+    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    private Long id;
+    private String providerFor;
+    private String experiance;
+    private String providerRange;
+    private String visitCharge;
+    private String rateList;
+    private String serviceImage;
+    @ElementCollection
+    private List<String> skills;
+    @ElementCollection
+    private List<String> expertise;
+    @ElementCollection
+    private List<String> qualification;
+    @ElementCollection
+    private List<String> spRegMembership;
+    @ManyToOne
+    @JoinColumn(name="service_provider_id")
+    @JsonIgnore
+    private ServiceProvider serviceProvider;
 
-	  @Id
-	    @GeneratedValue(strategy = GenerationType.IDENTITY)
-	    private Long id;
+    public String getServiceImage() {
+        return this.serviceImage;
+    }
 
-	    private String providerFor;
-	    private String experiance;
-	    
-	    private String providerRange;
-	    private String visitCharge;
-
-	    private String rateList; // This will store the file name
-
-	    @ElementCollection
-	    private List<String> skills;
-
-	    @ElementCollection
-	    private List<String> expertise;
-	    
-	    @ElementCollection
-	    private List<String> qualification;
-	    
-	    @ElementCollection
-	    private List<String> spRegMembership;
-
-	    @ManyToOne
-	    @JoinColumn(name = "service_provider_id")
-	    @JsonIgnore
-	    private ServiceProvider serviceProvider;
-
-    // Getters and Setters
+    public void setServiceImage(String serviceImage) {
+        this.serviceImage = serviceImage;
+    }
 
     public Long getId() {
-        return id;
+        return this.id;
     }
 
     public void setId(Long id) {
@@ -47,7 +65,7 @@ public class Service {
     }
 
     public String getProviderFor() {
-        return providerFor;
+        return this.providerFor;
     }
 
     public void setProviderFor(String providerFor) {
@@ -55,7 +73,7 @@ public class Service {
     }
 
     public String getExperiance() {
-        return experiance;
+        return this.experiance;
     }
 
     public void setExperiance(String experiance) {
@@ -63,23 +81,23 @@ public class Service {
     }
 
     public List<String> getQualification() {
-		return qualification;
-	}
+        return this.qualification;
+    }
 
-	public void setQualification(List<String> qualification) {
-		this.qualification = qualification;
-	}
+    public void setQualification(List<String> qualification) {
+        this.qualification = qualification;
+    }
 
-	public List<String> getSpRegMembership() {
-		return spRegMembership;
-	}
+    public List<String> getSpRegMembership() {
+        return this.spRegMembership;
+    }
 
-	public void setSpRegMembership(List<String> spRegMembership) {
-		this.spRegMembership = spRegMembership;
-	}
+    public void setSpRegMembership(List<String> spRegMembership) {
+        this.spRegMembership = spRegMembership;
+    }
 
-	public String getRateList() {
-        return rateList;
+    public String getRateList() {
+        return this.rateList;
     }
 
     public void setRateList(String rateList) {
@@ -87,7 +105,7 @@ public class Service {
     }
 
     public String getProviderRange() {
-        return providerRange;
+        return this.providerRange;
     }
 
     public void setProviderRange(String providerRange) {
@@ -95,7 +113,7 @@ public class Service {
     }
 
     public String getVisitCharge() {
-        return visitCharge;
+        return this.visitCharge;
     }
 
     public void setVisitCharge(String visitCharge) {
@@ -103,7 +121,7 @@ public class Service {
     }
 
     public List<String> getSkills() {
-        return skills;
+        return this.skills;
     }
 
     public void setSkills(List<String> skills) {
@@ -111,7 +129,7 @@ public class Service {
     }
 
     public List<String> getExpertise() {
-        return expertise;
+        return this.expertise;
     }
 
     public void setExpertise(List<String> expertise) {
@@ -119,13 +137,11 @@ public class Service {
     }
 
     public ServiceProvider getServiceProvider() {
-        return serviceProvider;
+        return this.serviceProvider;
     }
 
     public void setServiceProvider(ServiceProvider serviceProvider) {
         this.serviceProvider = serviceProvider;
     }
-
-
-    
 }
+

@@ -14,10 +14,14 @@ function populate(list){
  const tbody=document.getElementById("tableBody");
  tbody.innerHTML="";
  list.forEach((s,i)=>{
+    let createdAt = s.createdAt || "";
+    let date = createdAt ? createdAt.split("T")[0] : "N/A";
+    let time = createdAt ? (createdAt.split("T")[1] ? createdAt.split("T")[1].split(".")[0] : "") : "";
+    let signupAt = date !== "N/A" ? date + " " + time : "N/A";
   tbody.innerHTML+=`
    <tr>
      <td>${i+1}</td><td>${s.username}</td><td>${s.name}</td><td>${s.mobileNo}</td>
-     <td>${s.email}</td><td>${s.address}</td>
+     <td>${s.email}</td><td>${s.address}</td><td>${signupAt}</td>
      <td>
        <button class="action-btns" onclick="openModal(${s.id})"><i class="fa-solid fa-eye" style="color:green"></i></button>
      </td>

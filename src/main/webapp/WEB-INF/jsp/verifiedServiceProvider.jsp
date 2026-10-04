@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Active Service Providers</title>
+<title>Registered Service Provider</title>
 <link rel="stylesheet"
 	href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css">
 <link rel="stylesheet"
@@ -39,12 +39,12 @@ body {
 
 	<main id="main" class="main">
 		<div class="pagetitle">
-			<h1>Active Service Providers</h1>
+			<h1>Registered Service Provider</h1>
 			<nav>
 				<ol class="breadcrumb">
 					<li class="breadcrumb-item"><a href="index"><i
 							class="fa-brands fa-servicestack" style="font-size: 25px;"></i></a></li>
-					<li class="breadcrumb-item action">Active Service Providers</li>
+					<li class="breadcrumb-item action">Registered Service Provider</li>
 				</ol>
 			</nav>
 
@@ -69,12 +69,14 @@ body {
 										style="position: sticky; top: 0; left: 0">
 										<tr>
 											<th>Sr. No</th>
+											<th>Type Of Profession</th>
 											<th>User Name</th>
 											<th>Name</th>
 											<th>Mobile No</th>
 											<th>Email</th>
 											<th>Address</th>
-											<th>SingUp At.</th>
+											<th>SignUp At.</th>
+											<th>Membership</th>
 											<th>Actions</th>
 										</tr>
 									</thead>
@@ -117,6 +119,78 @@ body {
 								</div>
 								<div class="col-md-6">
 									<label>Email:</label><input type="email" id="email"
+										class="form-control" disabled>
+								</div>
+								<div class="col-md-6">
+									<label>Gender:</label><input type="text" id="gender"
+										class="form-control" disabled>
+								</div>
+								<div class="col-md-6">
+									<label>Type Of Profession:</label><input type="text" id="typeOfProfession"
+										class="form-control" disabled>
+								</div>
+								<div class="col-md-6">
+									<label>Mode Of Service:</label><input type="text" id="modeOfService"
+										class="form-control" disabled>
+								</div>
+								<div class="col-md-6">
+									<label>Team Of:</label><input type="text" id="teamOf"
+										class="form-control" disabled>
+								</div>
+								<div class="col-md-6">
+									<label>Availability:</label><input type="text" id="availibility"
+										class="form-control" disabled>
+								</div>
+								<div class="col-md-6">
+									<label>Provider Name:</label><input type="text" id="providerName"
+										class="form-control" disabled>
+								</div>
+								<div class="col-md-6">
+									<label>Provider For:</label><input type="text" id="providerFor"
+										class="form-control" disabled>
+								</div>
+								<div class="col-md-6">
+									<label>Provider Range (km):</label><input type="text" id="providerRange"
+										class="form-control" disabled>
+								</div>
+								<div class="col-md-6">
+									<label>Visit Charge:</label><input type="text" id="visitCharge"
+										class="form-control" disabled>
+								</div>
+								<div class="col-md-6">
+									<label>Experience:</label><input type="text" id="experience"
+										class="form-control" disabled>
+								</div>
+								<div class="col-md-6">
+									<label>Work Photo (Optional):</label><input type="text" id="rateList"
+										class="form-control" disabled>
+								</div>
+								<div class="col-md-6">
+									<label>Membership Status:</label><input type="text" id="spRegMembership"
+										class="form-control" disabled>
+								</div>
+								<div class="col-md-6">
+									<label>Qualification:</label><input type="text" id="qualification"
+										class="form-control" disabled>
+								</div>
+								<div class="col-md-6">
+									<label>Skills:</label><input type="text" id="skills"
+										class="form-control" disabled>
+								</div>
+								<div class="col-md-6">
+									<label>Expertise:</label><input type="text" id="expertise"
+										class="form-control" disabled>
+								</div>
+								<div class="col-md-6">
+									<label>Facebook:</label><input type="text" id="facebook"
+										class="form-control" disabled>
+								</div>
+								<div class="col-md-6">
+									<label>Instagram:</label><input type="text" id="instagram"
+										class="form-control" disabled>
+								</div>
+								<div class="col-md-6">
+									<label>LinkedIn:</label><input type="text" id="linkedin"
 										class="form-control" disabled>
 								</div>
 								<div class="col-md-12">

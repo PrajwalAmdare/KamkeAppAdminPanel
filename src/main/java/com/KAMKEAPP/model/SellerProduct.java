@@ -1,8 +1,28 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  com.fasterxml.jackson.annotation.JsonIgnore
+ *  javax.persistence.CascadeType
+ *  javax.persistence.CollectionTable
+ *  javax.persistence.Column
+ *  javax.persistence.ElementCollection
+ *  javax.persistence.Entity
+ *  javax.persistence.GeneratedValue
+ *  javax.persistence.GenerationType
+ *  javax.persistence.Id
+ *  javax.persistence.JoinColumn
+ *  javax.persistence.ManyToOne
+ *  javax.persistence.OneToMany
+ */
 package com.KAMKEAPP.model;
 
+import com.KAMKEAPP.model.Seller;
+import com.KAMKEAPP.model.SellerAnalyticsEvent;
+import com.KAMKEAPP.model.Specification;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.util.ArrayList;
 import java.util.List;
-
 import javax.persistence.CascadeType;
 import javax.persistence.CollectionTable;
 import javax.persistence.Column;
@@ -15,239 +35,232 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.OneToMany;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-
 @Entity
 public class SellerProduct {
-	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Long id;
+    @Id
+    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    private Long id;
+    @Column(nullable=false)
+    private String username;
+    private String brandName;
+    private String productName;
+    private String modelNumber;
+    private String productUOM;
+    private String serviceCategory;
+    private String category;
+    private String subCategory;
+    private String productType;
+    @Column(columnDefinition="TEXT")
+    private String productDescription;
+    @ElementCollection
+    @CollectionTable(name="seller_product_use", joinColumns={@JoinColumn(name="seller_product_id")})
+    @Column(name="use_case")
+    private List<String> productUse = new ArrayList<String>();
+    @ElementCollection
+    @CollectionTable(name="seller_product_features", joinColumns={@JoinColumn(name="seller_product_id")})
+    @Column(name="feature", columnDefinition="TEXT")
+    private List<String> features;
+    @ElementCollection
+    @CollectionTable(name="seller_product_specifications", joinColumns={@JoinColumn(name="seller_product_id")})
+    private List<Specification> specifications;
+    private String warranty;
+    private String madeInCountry;
+    @Column(length=1000)
+    private String imageUrl;
+    private String price;
+    private String units;
+    private String msq;
+    private String sellerType;
+    @ManyToOne
+    @JoinColumn(name="seller_id")
+    @JsonIgnore
+    private Seller seller;
+    @OneToMany(mappedBy="product", cascade={CascadeType.ALL}, orphanRemoval=true)
+    @JsonIgnore
+    private List<SellerAnalyticsEvent> analyticsEvents;
 
-	@Column(nullable = false)
-	private String username;
+    public String getMadeInCountry() {
+        return this.madeInCountry;
+    }
 
-	private String brandName;
+    public void setMadeInCountry(String madeInCountry) {
+        this.madeInCountry = madeInCountry;
+    }
 
-	private String productName;
+    public List<SellerAnalyticsEvent> getAnalyticsEvents() {
+        return this.analyticsEvents;
+    }
 
-	private String modelNumber;
+    public void setAnalyticsEvents(List<SellerAnalyticsEvent> analyticsEvents) {
+        this.analyticsEvents = analyticsEvents;
+    }
 
-	private String productUOM;
+    public String getSellerType() {
+        return this.sellerType;
+    }
 
-	private String serviceCategory;
+    public void setSellerType(String sellerType) {
+        this.sellerType = sellerType;
+    }
 
-	private String category;
+    public Long getId() {
+        return this.id;
+    }
 
-	private String subCategory;
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-	private String productType;
+    public String getUsername() {
+        return this.username;
+    }
 
-	@Column(columnDefinition = "TEXT")
-	private String productDescription;
+    public String getMsq() {
+        return this.msq;
+    }
 
-	@ElementCollection
-	@CollectionTable(name = "seller_product_use", joinColumns = @JoinColumn(name = "seller_product_id"))
-	@Column(name = "use_case")
-	private List<String> productUse = new ArrayList<>();
+    public void setMsq(String msq) {
+        this.msq = msq;
+    }
 
-	@ElementCollection
-	@CollectionTable(name = "seller_product_features", joinColumns = { @JoinColumn(name = "seller_product_id") })
-	@Column(name = "feature", columnDefinition = "TEXT")
-	private List<String> features;
+    public void setUsername(String username) {
+        this.username = username;
+    }
 
-	@ElementCollection
-	@CollectionTable(name = "seller_product_specifications", joinColumns = { @JoinColumn(name = "seller_product_id") })
-	private List<Specification> specifications;
+    public String getBrandName() {
+        return this.brandName;
+    }
 
-	private String warranty;
+    public void setBrandName(String brandName) {
+        this.brandName = brandName;
+    }
 
-	@Column(length = 1000)
-	private String imageUrl;
+    public String getProductName() {
+        return this.productName;
+    }
 
-	private String price;
+    public void setProductName(String productName) {
+        this.productName = productName;
+    }
 
-	private String units;
-	
-	private String msq;
+    public String getModelNumber() {
+        return this.modelNumber;
+    }
 
-	private String sellerType;
+    public void setModelNumber(String modelNumber) {
+        this.modelNumber = modelNumber;
+    }
 
-	@ManyToOne
-	@JoinColumn(name = "seller_id")
-	@JsonIgnore // Prevent infinite recursion during serialization
-	private Seller seller;
-	
-	@OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
-	@JsonIgnore
-	private List<SellerAnalyticsEvent> analyticsEvents;
+    public String getProductUOM() {
+        return this.productUOM;
+    }
 
+    public void setProductUOM(String productUOM) {
+        this.productUOM = productUOM;
+    }
 
-	public String getSellerType() {
-		return sellerType;
-	}
+    public String getServiceCategory() {
+        return this.serviceCategory;
+    }
 
-	public void setSellerType(String sellerType) {
-		this.sellerType = sellerType;
-	}
+    public void setServiceCategory(String serviceCategory) {
+        this.serviceCategory = serviceCategory;
+    }
 
-	public Long getId() {
-		return id;
-	}
+    public String getCategory() {
+        return this.category;
+    }
 
-	public void setId(Long id) {
-		this.id = id;
-	}
+    public void setCategory(String category) {
+        this.category = category;
+    }
 
-	public String getUsername() {
-		return username;
-	}
+    public String getSubCategory() {
+        return this.subCategory;
+    }
 
-	public String getMsq() {
-		return msq;
-	}
+    public void setSubCategory(String subCategory) {
+        this.subCategory = subCategory;
+    }
 
-	public void setMsq(String msq) {
-		this.msq = msq;
-	}
+    public String getProductType() {
+        return this.productType;
+    }
 
-	public void setUsername(String username) {
-		this.username = username;
-	}
+    public void setProductType(String productType) {
+        this.productType = productType;
+    }
 
-	public String getBrandName() {
-		return brandName;
-	}
+    public String getProductDescription() {
+        return this.productDescription;
+    }
 
-	public void setBrandName(String brandName) {
-		this.brandName = brandName;
-	}
+    public void setProductDescription(String productDescription) {
+        this.productDescription = productDescription;
+    }
 
-	public String getProductName() {
-		return productName;
-	}
+    public List<String> getProductUse() {
+        return this.productUse;
+    }
 
-	public void setProductName(String productName) {
-		this.productName = productName;
-	}
+    public void setProductUse(List<String> productUse) {
+        this.productUse = productUse;
+    }
 
-	public String getModelNumber() {
-		return modelNumber;
-	}
+    public List<String> getFeatures() {
+        return this.features;
+    }
 
-	public void setModelNumber(String modelNumber) {
-		this.modelNumber = modelNumber;
-	}
+    public void setFeatures(List<String> features) {
+        this.features = features;
+    }
 
-	public String getProductUOM() {
-		return productUOM;
-	}
+    public List<Specification> getSpecifications() {
+        return this.specifications;
+    }
 
-	public void setProductUOM(String productUOM) {
-		this.productUOM = productUOM;
-	}
+    public void setSpecifications(List<Specification> specifications) {
+        this.specifications = specifications;
+    }
 
-	public String getServiceCategory() {
-		return serviceCategory;
-	}
+    public String getWarranty() {
+        return this.warranty;
+    }
 
-	public void setServiceCategory(String serviceCategory) {
-		this.serviceCategory = serviceCategory;
-	}
+    public void setWarranty(String warranty) {
+        this.warranty = warranty;
+    }
 
-	public String getCategory() {
-		return category;
-	}
+    public String getImageUrl() {
+        return this.imageUrl;
+    }
 
-	public void setCategory(String category) {
-		this.category = category;
-	}
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
 
-	public String getSubCategory() {
-		return subCategory;
-	}
+    public String getPrice() {
+        return this.price;
+    }
 
-	public void setSubCategory(String subCategory) {
-		this.subCategory = subCategory;
-	}
+    public void setPrice(String price) {
+        this.price = price;
+    }
 
-	public String getProductType() {
-		return productType;
-	}
+    public String getUnits() {
+        return this.units;
+    }
 
-	public void setProductType(String productType) {
-		this.productType = productType;
-	}
+    public void setUnits(String units) {
+        this.units = units;
+    }
 
-	public String getProductDescription() {
-		return productDescription;
-	}
+    public Seller getSeller() {
+        return this.seller;
+    }
 
-	public void setProductDescription(String productDescription) {
-		this.productDescription = productDescription;
-	}
-
-	public List<String> getProductUse() {
-		return productUse;
-	}
-
-	public void setProductUse(List<String> productUse) {
-		this.productUse = productUse;
-	}
-
-	public List<String> getFeatures() {
-		return features;
-	}
-
-	public void setFeatures(List<String> features) {
-		this.features = features;
-	}
-
-	public List<Specification> getSpecifications() {
-		return specifications;
-	}
-
-	public void setSpecifications(List<Specification> specifications) {
-		this.specifications = specifications;
-	}
-
-	public String getWarranty() {
-		return warranty;
-	}
-
-	public void setWarranty(String warranty) {
-		this.warranty = warranty;
-	}
-
-	public String getImageUrl() {
-		return imageUrl;
-	}
-
-	public void setImageUrl(String imageUrl) {
-		this.imageUrl = imageUrl;
-	}
-
-	public String getPrice() {
-		return price;
-	}
-
-	public void setPrice(String price) {
-		this.price = price;
-	}
-
-	public String getUnits() {
-		return units;
-	}
-
-	public void setUnits(String units) {
-		this.units = units;
-	}
-
-	public Seller getSeller() {
-		return seller;
-	}
-
-	public void setSeller(Seller seller) {
-		this.seller = seller;
-	}
-
+    public void setSeller(Seller seller) {
+        this.seller = seller;
+    }
 }
+

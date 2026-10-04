@@ -1,3 +1,9 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  javax.servlet.http.HttpServletRequest
+ */
 package com.KAMKEAPP.util;
 
 import javax.servlet.http.HttpServletRequest;
@@ -9,3 +15,4 @@ public class UrlUtils {
         return base + "/images";
     }
 }
+

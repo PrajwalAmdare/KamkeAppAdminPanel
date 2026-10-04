@@ -1,41 +1,83 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  com.fasterxml.jackson.annotation.JsonBackReference
+ *  javax.persistence.Entity
+ *  javax.persistence.FetchType
+ *  javax.persistence.GeneratedValue
+ *  javax.persistence.GenerationType
+ *  javax.persistence.Id
+ *  javax.persistence.JoinColumn
+ *  javax.persistence.ManyToOne
+ */
 package com.KAMKEAPP.model;
 
-import javax.persistence.*;
-
+import com.KAMKEAPP.model.ServiceOrConsultantFor;
+import com.KAMKEAPP.model.TypeOfProfession;
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
 
 @Entity
 public class Expertise {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Long id;
-
     private String expertiseName;
+    private String providerFor;
+    @ManyToOne(fetch=FetchType.LAZY)
+    @JoinColumn(name="typeOfProfession_id", referencedColumnName="id", nullable=false)
+    @JsonBackReference(value="profession-expertise")
+    private TypeOfProfession typeOfProfession;
+    @ManyToOne(fetch=FetchType.LAZY)
+    @JoinColumn(name="service_id", referencedColumnName="id", nullable=false)
+    @JsonBackReference(value="service-expertise")
+    private ServiceOrConsultantFor service;
 
-    private String providerFor; // Saving providerFor
+    public Long getId() {
+        return this.id;
+    }
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "typeOfProfession_id", referencedColumnName = "id", nullable = false)
-    @JsonBackReference("profession-expertise")
-    private TypeOfProfession typeOfProfession; // Saving TypeOfProfession in Expertise
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "service_id", referencedColumnName = "id", nullable = false)
-    @JsonBackReference("service-expertise")
-    private ServiceOrConsultantFor service; // Linking Expertise to Service
+    public String getExpertiseName() {
+        return this.expertiseName;
+    }
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public void setExpertiseName(String expertiseName) {
+        this.expertiseName = expertiseName;
+    }
 
-    public String getExpertiseName() { return expertiseName; }
-    public void setExpertiseName(String expertiseName) { this.expertiseName = expertiseName; }
+    public String getProviderFor() {
+        return this.providerFor;
+    }
 
-    public String getProviderFor() { return providerFor; }
-    public void setProviderFor(String providerFor) { this.providerFor = providerFor; }
+    public void setProviderFor(String providerFor) {
+        this.providerFor = providerFor;
+    }
 
-    public TypeOfProfession getTypeOfProfession() { return typeOfProfession; }
-    public void setTypeOfProfession(TypeOfProfession typeOfProfession) { this.typeOfProfession = typeOfProfession; }
+    public TypeOfProfession getTypeOfProfession() {
+        return this.typeOfProfession;
+    }
 
-    public ServiceOrConsultantFor getService() { return service; }
-    public void setService(ServiceOrConsultantFor service) { this.service = service; }
+    public void setTypeOfProfession(TypeOfProfession typeOfProfession) {
+        this.typeOfProfession = typeOfProfession;
+    }
+
+    public ServiceOrConsultantFor getService() {
+        return this.service;
+    }
+
+    public void setService(ServiceOrConsultantFor service) {
+        this.service = service;
+    }
 }
+

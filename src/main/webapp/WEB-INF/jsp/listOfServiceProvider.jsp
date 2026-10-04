@@ -85,32 +85,18 @@ body {
 										style="position: sticky; top: 0; left: 0">
 										<tr style="font-family: 'Poppins', sans-serif">
 											<th>Sr.no</th>
+											<th>Type Of Profession</th>
+											<th>Username</th>
 											<th>Provider name</th>
-											<th>Business type</th>
-											<th>Location</th>
+											<th>Mobile No</th>
 											<th>Email</th>
-											<th>Services Offered</th>
-											<th>Experience</th>
+											<th>Address</th>
+											<th>Date Joined</th>
+											<th>Membership</th>
 											<th>Actions</th>
 										</tr>
 									</thead>
 									<tbody id="tableBody">
-										<tr>
-											<th scope="row">1</th>
-											<td>Mark</td>
-											<td>Otto</td>
-											<td>@mdo</td>
-											<td>Mark</td>
-											<td>Otto</td>
-											<td>@mdo</td>
-
-											<td class="action-button">
-												<button type="button" data-toggle="modal"
-													class="action-btns" data-target=".bd-example-modal-lg" style="margin-left:15px;">
-													<i class="fa-solid fa-eye" style="color: green;"></i>
-												</button>
-											</td>
-										</tr>
 										<!-- Data will be loaded dynamically -->
 									</tbody>
 								</table>
@@ -119,168 +105,128 @@ body {
 					</div>
 				</div>
 			</div>
-			<!-- Button trigger modal -->
 
-			<div class="modal fade bd-example-modal-lg" tabindex="-1"
-				role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
-				<div class="modal-dialog modal-lg">
+			<!-- Modal for Viewing Service Provider Details -->
+			<div class="modal fade" id="providerModal" tabindex="-1"
+				role="dialog">
+				<div class="modal-dialog modal-lg" role="document">
 					<div class="modal-content">
-						<h2 style="margin: auto; margin-top: 20px; margin-bottom: 20px;">Service
-							Provider Form</h2>
-
-						<div class="data-container">
-							<div class="row plan-header" style="padding: 20px;">
-								<div class="col-lg-4">
-									<div class="d-flex flex-column formFields">
-										<label>Name</label> <input type="text" placeholder="Name"
-											disabled />
-									</div>
+						<div class="modal-header">
+							<h5 class="modal-title">Service Provider Details</h5>
+							<button type="button" class="close" data-dismiss="modal"
+								onclick="closeModal()">&times;</button>
+						</div>
+						<div class="modal-body">
+							<div class="row">
+								<div class="col-md-6">
+									<label>Username:</label><input type="text" id="username"
+										class="form-control" disabled>
 								</div>
-
-								<div class="col-lg-4">
-									<div class="d-flex flex-column formFields">
-										<label>Middle name</label> <input type="text"
-											placeholder="Middle name" disabled />
-									</div>
+								<div class="col-md-6">
+									<label>Name:</label><input type="text" id="name"
+										class="form-control" disabled>
 								</div>
-
-								<div class="col-lg-4">
-									<div class="d-flex flex-column formFields">
-										<label>Last name</label> <input type="text"
-											placeholder="Last name" disabled />
-									</div>
+								<div class="col-md-6">
+									<label>Mobile No:</label><input type="text" id="mobileNo"
+										class="form-control" disabled>
 								</div>
-
-								<div class="col-lg-4">
-									<div class="d-flex flex-column formFields">
-										<label>Gender</label> <input type="text"
-											placeholder="Gender" disabled />
-									</div>
+								<div class="col-md-6">
+									<label>Email:</label><input type="email" id="email"
+										class="form-control" disabled>
 								</div>
-
-
-								<div class="col-lg-4">
-									<div class="d-flex flex-column formFields">
-										<label>Contact no</label> <input type="text"
-											placeholder="Contact no" disabled />
-									</div>
+								<div class="col-md-6">
+									<label>Gender:</label><input type="text" id="gender"
+										class="form-control" disabled>
 								</div>
-
-								<div class="col-lg-4">
-									<div class="d-flex flex-column formFields">
-										<label>Email</label> <input type="email" placeholder="Email"
-											disabled />
-									</div>
+								<div class="col-md-6">
+									<label>Type Of Profession:</label><input type="text" id="typeOfProfession"
+										class="form-control" disabled>
 								</div>
-
-								<div class="col-lg-4">
-									<div class="d-flex flex-column formFields">
-										<label>Address</label>
-										<textarea type="text" placeholder="Address" disabled> </textarea>
-									</div>
+								<div class="col-md-6">
+									<label>Mode Of Service:</label><input type="text" id="modeOfService"
+										class="form-control" disabled>
 								</div>
-
-								<div class="col-lg-4">
-									<div class="d-flex flex-column formFields">
-										<label>Skills</label> <input type="text"
-											placeholder="Skills" disabled />
-									</div>
+								<div class="col-md-6">
+									<label>Team Of:</label><input type="text" id="teamOf"
+										class="form-control" disabled>
 								</div>
-
-								<div class="col-lg-4">
-									<div class="d-flex flex-column formFields">
-										<label>Qualification</label> <input type="text"
-											placeholder="Skills" disabled />
-									</div>
+								<div class="col-md-6">
+									<label>Availability:</label><input type="text" id="availibility"
+										class="form-control" disabled>
 								</div>
-
-							</div>
-
-
-							<div class="row plan-header"
-								style="padding: 20px; margin-top: -5px;">
-								<div class="col-lg-4">
-									<div class="d-flex flex-column formFields">
-										<label>Membership Certification</label> <input type="text"
-											placeholder="Membership Certification" disabled />
-									</div>
+								<div class="col-md-6">
+									<label>Provider Name:</label><input type="text" id="providerName"
+										class="form-control" disabled>
 								</div>
-
-								<div class="col-lg-4">
-									<div class="d-flex flex-column formFields">
-										<label>Range of Service</label> <input type="text"
-											placeholder="Range of Service" disabled />
-									</div>
+								<div class="col-md-6">
+									<label>Provider For:</label><input type="text" id="providerFor"
+										class="form-control" disabled>
 								</div>
-
-								<div class="col-lg-4">
-									<div class="d-flex flex-column formFields">
-										<label>Visit Charge</label> <input type="text"
-											placeholder="Visit Charge" disabled />
-									</div>
+								<div class="col-md-6">
+									<label>Provider Range (km):</label><input type="text" id="providerRange"
+										class="form-control" disabled>
 								</div>
-
-								<div class="col-lg-4">
-									<div class="d-flex flex-column formFields">
-										<label>Service</label> <input type="text"
-											placeholder="Service" disabled />
-									</div>
+								<div class="col-md-6">
+									<label>Visit Charge:</label><input type="text" id="visitCharge"
+										class="form-control" disabled>
 								</div>
-
-								<div class="col-lg-4">
-									<div class="d-flex flex-column formFields">
-										<label>Team of</label> <input type="text"
-											placeholder="Team of" disabled />
-									</div>
+								<div class="col-md-6">
+									<label>Experience:</label><input type="text" id="experience"
+										class="form-control" disabled>
 								</div>
-
-								<div class="col-lg-4">
-									<div class="d-flex flex-column formFields">
-										<label>Consultant for</label> <input type="text"
-											placeholder="Consultant for" disabled />
-									</div>
+								<div class="col-md-6">
+									<label>Work Photo (Optional):</label><input type="text" id="rateList"
+										class="form-control" disabled>
 								</div>
-
-								<div class="col-lg-4">
-									<div class="d-flex flex-column formFields">
-										<label>Proprietor name</label> <input type="text"
-											placeholder="Proprietor name" disabled />
-									</div>
+								<div class="col-md-6">
+									<label>Membership Status:</label><input type="text" id="spRegMembership"
+										class="form-control" disabled>
 								</div>
-
-								<div class="col-lg-4">
-									<div class="d-flex flex-column formFields">
-										<label>Expertise in</label> <input type="text"
-											placeholder="Expertise in" disabled />
-									</div>
+								<div class="col-md-6">
+									<label>Qualification:</label><input type="text" id="qualification"
+										class="form-control" disabled>
 								</div>
-
-								<div class="col-lg-4">
-									<div class="d-flex flex-column formFields">
-										<label>Experience in</label> <input type="text"
-											placeholder="Experience in" disabled />
-									</div>
+								<div class="col-md-6">
+									<label>Skills:</label><input type="text" id="skills"
+										class="form-control" disabled>
 								</div>
-
-							</div>
-							<div class="row" style="margin-top: -20px; margin-bottom: 10px;">
-								<div class="col-12 text-center">
-									<button type="submit" onclick="" class="btnStyle bg-primary">Approve</button>
-									<button type="submit" onclick="" class="btnStyle bg-danger">&nbsp; Reject &nbsp;</button>
+								<div class="col-md-6">
+									<label>Expertise:</label><input type="text" id="expertise"
+										class="form-control" disabled>
+								</div>
+								<div class="col-md-6">
+									<label>Facebook:</label><input type="text" id="facebook"
+										class="form-control" disabled>
+								</div>
+								<div class="col-md-6">
+									<label>Instagram:</label><input type="text" id="instagram"
+										class="form-control" disabled>
+								</div>
+								<div class="col-md-6">
+									<label>LinkedIn:</label><input type="text" id="linkedin"
+										class="form-control" disabled>
+								</div>
+								<div class="col-md-12">
+									<label>Address:</label>
+									<textarea id="address" class="form-control" rows="2" disabled></textarea>
 								</div>
 							</div>
 						</div>
-
+						<div class="modal-footer">
+							<button id="rejectBtn" class="btn btn-danger">Delete</button>
+							<button class="btn btn-secondary" onclick="closeModal()">Close</button>
+						</div>
 					</div>
 				</div>
 			</div>
 
-
-
-
 		</div>
 	</main>
 
-
+	<!-- JS Scripts -->
+	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+	<script
+		src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.bundle.min.js"></script>
+	<script src="js/Admin/listOfServiceProvider.js"></script>
 </body>
 </html>

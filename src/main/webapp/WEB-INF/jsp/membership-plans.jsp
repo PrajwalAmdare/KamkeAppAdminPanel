@@ -7,7 +7,7 @@
 <head>
 <title>Membership Plans</title>
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<link rel="stylesheet" type="text/css" href="/css/admin.css">
+<link rel="stylesheet" type="text/css" href="css/admin.css">
 <style type="text/css">
 </style>
 </head>
@@ -34,26 +34,19 @@
 					<div class="col col-lg-3">
 						<select id="planFor" required class="form-control selectField">
 							<option value="">Select Plan For</option>
-							<option value="Seller">Seller</option>
-							<option value="BO/Mfg">BO/MFG</option>
-							<option value="Service Provider - Individual">Service
-								Provider - Individual</option>
-							<option value="Service Provider - Institute/Agency">Service
-								Provider - Institute/Agency</option>
-							<option value="Consultant - Individual">Consultant -
-								Individual</option>
-							<option value="Consultant - Institute/Agency">Consultant
-								- Institute/Agency</option>
-								<option value="MANUFACTURER">Free for BO/MFG</option>
-								<option value="SERVICE_PROVIDER">Free for SP/Con</option>
-								<option value="SELLER">free for Seller</option>
-								
+							<option value="SELLER">Seller</option>
+							<option value="MANUFACTURER">BO/Mfg (Manufacturer)</option>
+							<option value="SERVICE_PROVIDER">Service Provider / Consultant</option>
 						</select>
 					</div>
 
 					<div class="col-lg-3">
 						<div class="d-flex flex-column formFields">
-							<input type="text" id="planName" placeholder="Plan Name" required />
+							<select id="planName" required class="form-control selectField">
+								<option value="">Select Plan Name</option>
+								<option value="Free Membership">Free Membership</option>
+								<option value="Active Membership">Active Membership</option>
+							</select>
 						</div>
 					</div>
 

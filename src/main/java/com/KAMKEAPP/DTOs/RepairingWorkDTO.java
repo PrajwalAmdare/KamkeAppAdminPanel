@@ -1,12 +1,14 @@
+/*
+ * Decompiled with CFR 0.152.
+ */
 package com.KAMKEAPP.DTOs;
 
 import com.KAMKEAPP.model.RepairingWork;
-import com.KAMKEAPP.model.WorkIsFor;
 
 public class RepairingWorkDTO {
-	private Long id;
+    private Long id;
     private String repairingWorkName;
-    private String providerFor; 
+    private String providerFor;
     private String typeOfProfession;
 
     public RepairingWorkDTO(RepairingWork repairingwork) {
@@ -16,37 +18,36 @@ public class RepairingWorkDTO {
         this.typeOfProfession = repairingwork.getTypeOfProfession().getTypeOfProfession();
     }
 
-	public Long getId() {
-		return id;
-	}
+    public Long getId() {
+        return this.id;
+    }
 
-	public void setId(Long id) {
-		this.id = id;
-	}
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-	public String getRepairingWorkName() {
-		return repairingWorkName;
-	}
+    public String getRepairingWorkName() {
+        return this.repairingWorkName;
+    }
 
-	public void setRepairingWorkName(String repairingWorkName) {
-		this.repairingWorkName = repairingWorkName;
-	}
+    public void setRepairingWorkName(String repairingWorkName) {
+        this.repairingWorkName = repairingWorkName;
+    }
 
-	public String getProviderFor() {
-		return providerFor;
-	}
+    public String getProviderFor() {
+        return this.providerFor;
+    }
 
-	public void setProviderFor(String providerFor) {
-		this.providerFor = providerFor;
-	}
+    public void setProviderFor(String providerFor) {
+        this.providerFor = providerFor;
+    }
 
-	public String getTypeOfProfession() {
-		return typeOfProfession;
-	}
+    public String getTypeOfProfession() {
+        return this.typeOfProfession;
+    }
 
-	public void setTypeOfProfession(String typeOfProfession) {
-		this.typeOfProfession = typeOfProfession;
-	}
-
-
+    public void setTypeOfProfession(String typeOfProfession) {
+        this.typeOfProfession = typeOfProfession;
+    }
 }
+

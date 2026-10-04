@@ -1,43 +1,44 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  org.springframework.data.jpa.repository.JpaRepository
+ *  org.springframework.data.jpa.repository.Query
+ *  org.springframework.data.repository.query.Param
+ *  org.springframework.stereotype.Repository
+ */
 package com.KAMKEAPP.repo;
 
+import com.KAMKEAPP.model.Seller;
+import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import com.KAMKEAPP.model.Seller;
-import com.KAMKEAPP.model.User;
-
-import java.util.List;
-import java.util.Optional;
 @Repository
-public interface SellerRepository extends JpaRepository<Seller, Long> {
-    Optional<Seller> findByUsername(String username);
+public interface SellerRepository
+extends JpaRepository<Seller, Long> {
+    public Optional<Seller> findByUsername(String var1);
 
-	Optional<Seller> findByMobileNo(String mobileNumber);
+    public Optional<Seller> findByMobileNo(String var1);
 
-	 long countByFlag(boolean flag);
+    public long countByFlag(boolean var1);
 
-	Optional<Seller> findByEmail(String email);
+    public Optional<Seller> findByEmail(String var1);
 
-	List<Seller> findByFlag(boolean flag);
+    public List<Seller> findByFlag(boolean var1);
 
-	List<Seller> findByFlagOrderByCreatedAtDesc(boolean flag);
+    public List<Seller> findByFlagOrderByCreatedAtDesc(boolean var1);
 
-	List<Seller> findAllByOrderByCreatedAtDesc();
+    public List<Seller> findAllByOrderByCreatedAtDesc();
 
-	boolean existsByMobileNo(String mobileNo);
+    public boolean existsByMobileNo(String var1);
 
-	boolean existsByMobileNoAndIdNot(String newMobileNo, Long sellerId);
+    public boolean existsByMobileNoAndIdNot(String var1, Long var2);
 
-	@Query("SELECT s.address, COUNT(DISTINCT s.id) AS sellerCount " +
-		       "FROM Seller s " +
-		       "JOIN s.products sp " +
-		       "WHERE sp.modelNumber IN (" +
-		       "  SELECT pit.modelNumber FROM ProductInfoTemplate pit WHERE pit.username = :manufacturerUsername" +
-		       ") " +
-		       "GROUP BY s.address " +
-		       "ORDER BY sellerCount ASC")
-		List<Object[]> findAreasWithSellerCountForManufacturer(@Param("manufacturerUsername") String manufacturerUsername);
-
+    @Query(value="SELECT s.address, COUNT(DISTINCT s.id) AS sellerCount FROM Seller s JOIN s.products sp WHERE sp.modelNumber IN (  SELECT pit.modelNumber FROM ProductInfoTemplate pit WHERE pit.username = :manufacturerUsername) GROUP BY s.address ORDER BY sellerCount ASC")
+    public List<Object[]> findAreasWithSellerCountForManufacturer(@Param(value="manufacturerUsername") String var1);
 }
+

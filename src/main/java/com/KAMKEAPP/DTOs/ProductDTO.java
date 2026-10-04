@@ -1,201 +1,220 @@
+/*
+ * Decompiled with CFR 0.152.
+ */
 package com.KAMKEAPP.DTOs;
 
+import com.KAMKEAPP.DTOs.BrandDTO;
+import com.KAMKEAPP.DTOs.SellerDTO;
+import com.KAMKEAPP.model.Specification;
 import java.util.List;
 
-
 public class ProductDTO {
-	private Long id;
-	private String username;
-	private String brandName;
-	private String productName;
-	private String modelNumber;
-	private String productUOM;
-	private String serviceCategory;
-	private String category;
-	private String subCategory;
-	private String productType;
-	private List<String> productUse;
-	private String productDescription;
-	private List<String> features;
-	private List<com.KAMKEAPP.model.Specification> specifications;
-	private String warranty;
-	private String imageUrl;
-	private String price;
-	private String units;
-	private SellerDTO seller; // Seller info in each product
-	private BrandDTO brandDetails;
-	private double distance;
-	
-	
-	
-	public double getDistance() {
-		return distance;
-	}
+    private Long id;
+    private String username;
+    private String brandName;
+    private String productName;
+    private String modelNumber;
+    private String productUOM;
+    private String serviceCategory;
+    private String category;
+    private String subCategory;
+    private String productType;
+    private List<String> productUse;
+    private String productDescription;
+    private List<String> features;
+    private List<Specification> specifications;
+    private String warranty;
+    private String imageUrl;
+    private String price;
+    private String units;
+    private SellerDTO seller;
+    private BrandDTO brandDetails;
+    private double distance;
+    private String msq;
+    private String madeInCountry;
 
-	public void setDistance(double distance) {
-		this.distance = distance;
-	}
+    public String getMsq() {
+        return this.msq;
+    }
 
-	public Long getId() {
-		return id;
-	}
+    public void setMsq(String msq) {
+        this.msq = msq;
+    }
 
-	public void setId(Long id) {
-		this.id = id;
-	}
+    public String getMadeInCountry() {
+        return this.madeInCountry;
+    }
 
-	public String getUsername() {
-		return username;
-	}
+    public void setMadeInCountry(String madeInCountry) {
+        this.madeInCountry = madeInCountry;
+    }
 
-	public void setUsername(String username) {
-		this.username = username;
-	}
+    public double getDistance() {
+        return this.distance;
+    }
 
-	public String getBrandName() {
-		return brandName;
-	}
+    public void setDistance(double distance) {
+        this.distance = distance;
+    }
 
-	public void setBrandName(String brandName) {
-		this.brandName = brandName;
-	}
+    public Long getId() {
+        return this.id;
+    }
 
-	public String getProductName() {
-		return productName;
-	}
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-	public void setProductName(String productName) {
-		this.productName = productName;
-	}
+    public String getUsername() {
+        return this.username;
+    }
 
-	public String getModelNumber() {
-		return modelNumber;
-	}
+    public void setUsername(String username) {
+        this.username = username;
+    }
 
-	public void setModelNumber(String modelNumber) {
-		this.modelNumber = modelNumber;
-	}
+    public String getBrandName() {
+        return this.brandName;
+    }
 
-	public String getProductUOM() {
-		return productUOM;
-	}
+    public void setBrandName(String brandName) {
+        this.brandName = brandName;
+    }
 
-	public void setProductUOM(String productUOM) {
-		this.productUOM = productUOM;
-	}
+    public String getProductName() {
+        return this.productName;
+    }
 
-	public String getServiceCategory() {
-		return serviceCategory;
-	}
+    public void setProductName(String productName) {
+        this.productName = productName;
+    }
 
-	public void setServiceCategory(String serviceCategory) {
-		this.serviceCategory = serviceCategory;
-	}
+    public String getModelNumber() {
+        return this.modelNumber;
+    }
 
-	public String getCategory() {
-		return category;
-	}
+    public void setModelNumber(String modelNumber) {
+        this.modelNumber = modelNumber;
+    }
 
-	public void setCategory(String category) {
-		this.category = category;
-	}
+    public String getProductUOM() {
+        return this.productUOM;
+    }
 
-	public String getSubCategory() {
-		return subCategory;
-	}
+    public void setProductUOM(String productUOM) {
+        this.productUOM = productUOM;
+    }
 
-	public void setSubCategory(String subCategory) {
-		this.subCategory = subCategory;
-	}
+    public String getServiceCategory() {
+        return this.serviceCategory;
+    }
 
-	public String getProductType() {
-		return productType;
-	}
+    public void setServiceCategory(String serviceCategory) {
+        this.serviceCategory = serviceCategory;
+    }
 
-	public void setProductType(String productType) {
-		this.productType = productType;
-	}
-	
-	public List<String> getProductUse() {
-		return productUse;
-	}
+    public String getCategory() {
+        return this.category;
+    }
 
-	public void setProductUse(List<String> productUse) {
-		this.productUse = productUse;
-	}
+    public void setCategory(String category) {
+        this.category = category;
+    }
 
-	public String getProductDescription() {
-		return productDescription;
-	}
+    public String getSubCategory() {
+        return this.subCategory;
+    }
 
-	public void setProductDescription(String productDescription) {
-		this.productDescription = productDescription;
-	}
+    public void setSubCategory(String subCategory) {
+        this.subCategory = subCategory;
+    }
 
-	public List<String> getFeatures() {
-		return features;
-	}
+    public String getProductType() {
+        return this.productType;
+    }
 
-	public void setFeatures(List<String> features) {
-		this.features = features;
-	}
+    public void setProductType(String productType) {
+        this.productType = productType;
+    }
 
-	public List<com.KAMKEAPP.model.Specification> getSpecifications() {
-		return specifications;
-	}
+    public List<String> getProductUse() {
+        return this.productUse;
+    }
 
-	public void setSpecifications(List<com.KAMKEAPP.model.Specification> specifications) {
-		this.specifications = specifications;
-	}
+    public void setProductUse(List<String> productUse) {
+        this.productUse = productUse;
+    }
 
-	public String getWarranty() {
-		return warranty;
-	}
+    public String getProductDescription() {
+        return this.productDescription;
+    }
 
-	public void setWarranty(String warranty) {
-		this.warranty = warranty;
-	}
+    public void setProductDescription(String productDescription) {
+        this.productDescription = productDescription;
+    }
 
-	public String getImageUrl() {
-		return imageUrl;
-	}
+    public List<String> getFeatures() {
+        return this.features;
+    }
 
-	public void setImageUrl(String imageUrl) {
-		this.imageUrl = imageUrl;
-	}
+    public void setFeatures(List<String> features) {
+        this.features = features;
+    }
 
-	public String getPrice() {
-		return price;
-	}
+    public List<Specification> getSpecifications() {
+        return this.specifications;
+    }
 
-	public void setPrice(String price) {
-		this.price = price;
-	}
+    public void setSpecifications(List<Specification> specifications) {
+        this.specifications = specifications;
+    }
 
-	public String getUnits() {
-		return units;
-	}
+    public String getWarranty() {
+        return this.warranty;
+    }
 
-	public void setUnits(String units) {
-		this.units = units;
-	}
+    public void setWarranty(String warranty) {
+        this.warranty = warranty;
+    }
 
-	public SellerDTO getSeller() {
-		return seller;
-	}
+    public String getImageUrl() {
+        return this.imageUrl;
+    }
 
-	public void setSeller(SellerDTO seller) {
-		this.seller = seller;
-	}
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
 
-	public BrandDTO getBrandDetails() {
-		return brandDetails;
-	}
+    public String getPrice() {
+        return this.price;
+    }
 
-	public void setBrandDetails(BrandDTO brandDetails) {
-		this.brandDetails = brandDetails;
-	}
+    public void setPrice(String price) {
+        this.price = price;
+    }
 
-	// Getters and setters
+    public String getUnits() {
+        return this.units;
+    }
 
+    public void setUnits(String units) {
+        this.units = units;
+    }
+
+    public SellerDTO getSeller() {
+        return this.seller;
+    }
+
+    public void setSeller(SellerDTO seller) {
+        this.seller = seller;
+    }
+
+    public BrandDTO getBrandDetails() {
+        return this.brandDetails;
+    }
+
+    public void setBrandDetails(BrandDTO brandDetails) {
+        this.brandDetails = brandDetails;
+    }
 }
+

@@ -430,6 +430,46 @@ body {
 				</div>
 			</div>
 
+			<!-- Analytics Section -->
+			<div class="row mt-4">
+				<div class="col-md-6">
+					<div class="card">
+						<div class="card-body">
+							<h5 class="card-title">Providers by Service</h5>
+							<table class="table table-bordered">
+								<thead>
+									<tr>
+										<th>Service</th>
+										<th>Count</th>
+									</tr>
+								</thead>
+								<tbody id="providerAnalyticsBody">
+									<tr><td colspan="2" class="text-center">Loading...</td></tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-6">
+					<div class="card">
+						<div class="card-body">
+							<h5 class="card-title">Sellers by Brand</h5>
+							<table class="table table-bordered">
+								<thead>
+									<tr>
+										<th>Brand</th>
+										<th>Count</th>
+									</tr>
+								</thead>
+								<tbody id="sellerAnalyticsBody">
+									<tr><td colspan="2" class="text-center">Loading...</td></tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+			</div>
+
 		</div>
 
 

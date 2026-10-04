@@ -1,26 +1,25 @@
+/*
+ * Decompiled with CFR 0.152.
+ */
 package com.KAMKEAPP.DTOs;
 
+import com.KAMKEAPP.DTOs.RequestStatus;
 import com.KAMKEAPP.model.Customer;
 import com.KAMKEAPP.model.QuoteRequest;
 import com.KAMKEAPP.model.Service;
 import com.KAMKEAPP.model.ServiceProvider;
 import com.KAMKEAPP.model.WorkDetail;
-
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
 public class QuoteRequestFullDTO {
-
-    // --- Customer info ---
     private Long customerId;
     private String customerName;
     private String customerMobileNo;
     private String customerEmail;
     private String customerAddress;
-
-    // --- Service provider info ---
     private Long providerId;
     private String propritername;
     private String providerName;
@@ -31,8 +30,6 @@ public class QuoteRequestFullDTO {
     private String modeOfService;
     private String teamOf;
     private String availibility;
-
-    // --- Service info ---
     private Long serviceId;
     private String serviceName;
     private String experiance;
@@ -41,32 +38,27 @@ public class QuoteRequestFullDTO {
     private String providerRange;
     private String serviceVisitCharge;
     private String rateList;
-
     private List<String> skills;
     private List<String> expertise;
-
-    // --- Quotation-related work details ---
     private Long quotationId;
     private List<WorkDetail> workIsFor;
     private List<WorkDetail> installationWork;
     private List<WorkDetail> repairingOrMaintenanceWork;
     private List<WorkDetail> consultantRequiredFor;
     private List<WorkDetail> extraCharges;
-
     private Double providerQuotedPrice;
     private Double quotationVisitChagre;
-    
-     private LocalDateTime createdAt;
-     
-     private LocalDateTime updatedAt;
-    
- // Convert Entity → DTO with all nested fields populated
+    private RequestStatus status;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+
     public static QuoteRequestFullDTO toDTO(QuoteRequest entity) {
-        if (entity == null) return null;
-
+        Service service;
+        ServiceProvider sp;
+        if (entity == null) {
+            return null;
+        }
         QuoteRequestFullDTO dto = new QuoteRequestFullDTO();
-
-        // --- Customer info ---
         Customer cust = entity.getCustomer();
         if (cust != null) {
             dto.setCustomerId(cust.getId());
@@ -75,10 +67,7 @@ public class QuoteRequestFullDTO {
             dto.setCustomerEmail(cust.getEmail());
             dto.setCustomerAddress(cust.getAddress());
         }
-
-        // --- Service provider info ---
-        ServiceProvider sp = entity.getServiceProvider();
-        if (sp != null) {
+        if ((sp = entity.getServiceProvider()) != null) {
             dto.setProviderId(sp.getId());
             dto.setPropritername(sp.getName());
             dto.setProviderName(sp.getProviderName());
@@ -90,10 +79,7 @@ public class QuoteRequestFullDTO {
             dto.setTeamOf(sp.getTeamOf());
             dto.setAvailibility(sp.getAvailibility());
         }
-
-        // --- Service info ---
-        Service service = entity.getService();
-        if (service != null) {
+        if ((service = entity.getService()) != null) {
             dto.setServiceId(service.getId());
             dto.setServiceName(service.getProviderFor());
             dto.setExperiance(service.getExperiance());
@@ -105,61 +91,61 @@ public class QuoteRequestFullDTO {
             dto.setSkills(service.getSkills());
             dto.setExpertise(service.getExpertise());
         }
-
-        // --- Quotation related ---
         dto.setQuotationId(entity.getId());
-        dto.setWorkIsFor(copyWorkDetails(entity.getWorkIsFor()));
-        dto.setInstallationWork(copyWorkDetails(entity.getInstallationWork()));
-        dto.setRepairingOrMaintenanceWork(copyWorkDetails(entity.getRepairingOrMaintenanceWork()));
-        dto.setConsultantRequiredFor(copyWorkDetails(entity.getConsultantRequiredFor()));
+        dto.setWorkIsFor(QuoteRequestFullDTO.copyWorkDetails(entity.getWorkIsFor()));
+        dto.setInstallationWork(QuoteRequestFullDTO.copyWorkDetails(entity.getInstallationWork()));
+        dto.setRepairingOrMaintenanceWork(QuoteRequestFullDTO.copyWorkDetails(entity.getRepairingOrMaintenanceWork()));
+        dto.setConsultantRequiredFor(QuoteRequestFullDTO.copyWorkDetails(entity.getConsultantRequiredFor()));
         dto.setExtraCharges(entity.getExtraCharges());
         dto.setProviderQuotedPrice(entity.getProviderQuotedPrice());
         dto.setQuotationVisitChagre(entity.getVisitCharge());
-        
         dto.setCreatedAt(entity.getCreatedAt());
         dto.setUpdatedAt(entity.getUpdatedAt());
-
+        dto.setStatus(entity.getStatus());
         return dto;
     }
 
-    // Utility method to safely copy embedded work details to prevent nulls
     private static List<WorkDetail> copyWorkDetails(List<WorkDetail> source) {
-        if (source == null) return Collections.emptyList();
-        return source.stream()
-                .map(w -> new WorkDetail(w.getName(), w.getUnit(), w.getPrice()))
-                .collect(Collectors.toList());
+        if (source == null) {
+            return Collections.emptyList();
+        }
+        return source.stream().map(w -> new WorkDetail(w.getName(), w.getUnit(), w.getPrice())).collect(Collectors.toList());
     }
 
-    // Getters and setters for all fields
-    
-    
-
     public Long getCustomerId() {
-        return customerId;
+        return this.customerId;
+    }
+
+    public RequestStatus getStatus() {
+        return this.status;
+    }
+
+    public void setStatus(RequestStatus status) {
+        this.status = status;
     }
 
     public List<String> getQualification() {
-		return qualification;
-	}
+        return this.qualification;
+    }
 
-	public void setQualification(List<String> qualification) {
-		this.qualification = qualification;
-	}
+    public void setQualification(List<String> qualification) {
+        this.qualification = qualification;
+    }
 
-	public List<String> getSpRegMembership() {
-		return spRegMembership;
-	}
+    public List<String> getSpRegMembership() {
+        return this.spRegMembership;
+    }
 
-	public void setSpRegMembership(List<String> spRegMembership) {
-		this.spRegMembership = spRegMembership;
-	}
+    public void setSpRegMembership(List<String> spRegMembership) {
+        this.spRegMembership = spRegMembership;
+    }
 
-	public void setCustomerId(Long customerId) {
+    public void setCustomerId(Long customerId) {
         this.customerId = customerId;
     }
 
     public String getCustomerName() {
-        return customerName;
+        return this.customerName;
     }
 
     public void setCustomerName(String customerName) {
@@ -167,7 +153,7 @@ public class QuoteRequestFullDTO {
     }
 
     public String getCustomerMobileNo() {
-        return customerMobileNo;
+        return this.customerMobileNo;
     }
 
     public void setCustomerMobileNo(String customerMobileNo) {
@@ -175,7 +161,7 @@ public class QuoteRequestFullDTO {
     }
 
     public String getCustomerEmail() {
-        return customerEmail;
+        return this.customerEmail;
     }
 
     public void setCustomerEmail(String customerEmail) {
@@ -183,7 +169,7 @@ public class QuoteRequestFullDTO {
     }
 
     public String getCustomerAddress() {
-        return customerAddress;
+        return this.customerAddress;
     }
 
     public void setCustomerAddress(String customerAddress) {
@@ -191,7 +177,7 @@ public class QuoteRequestFullDTO {
     }
 
     public Long getProviderId() {
-        return providerId;
+        return this.providerId;
     }
 
     public void setProviderId(Long providerId) {
@@ -199,7 +185,7 @@ public class QuoteRequestFullDTO {
     }
 
     public String getPropritername() {
-        return propritername;
+        return this.propritername;
     }
 
     public void setPropritername(String propritername) {
@@ -207,7 +193,7 @@ public class QuoteRequestFullDTO {
     }
 
     public String getProviderName() {
-        return providerName;
+        return this.providerName;
     }
 
     public void setProviderName(String providerName) {
@@ -215,7 +201,7 @@ public class QuoteRequestFullDTO {
     }
 
     public String getMobileNo() {
-        return mobileNo;
+        return this.mobileNo;
     }
 
     public void setMobileNo(String mobileNo) {
@@ -223,7 +209,7 @@ public class QuoteRequestFullDTO {
     }
 
     public String getEmail() {
-        return email;
+        return this.email;
     }
 
     public void setEmail(String email) {
@@ -231,7 +217,7 @@ public class QuoteRequestFullDTO {
     }
 
     public String getAddress() {
-        return address;
+        return this.address;
     }
 
     public void setAddress(String address) {
@@ -239,7 +225,7 @@ public class QuoteRequestFullDTO {
     }
 
     public String getTypeOfProfession() {
-        return typeOfProfession;
+        return this.typeOfProfession;
     }
 
     public void setTypeOfProfession(String typeOfProfession) {
@@ -247,7 +233,7 @@ public class QuoteRequestFullDTO {
     }
 
     public String getModeOfService() {
-        return modeOfService;
+        return this.modeOfService;
     }
 
     public void setModeOfService(String modeOfService) {
@@ -255,7 +241,7 @@ public class QuoteRequestFullDTO {
     }
 
     public String getTeamOf() {
-        return teamOf;
+        return this.teamOf;
     }
 
     public void setTeamOf(String teamOf) {
@@ -263,7 +249,7 @@ public class QuoteRequestFullDTO {
     }
 
     public String getAvailibility() {
-        return availibility;
+        return this.availibility;
     }
 
     public void setAvailibility(String availibility) {
@@ -271,7 +257,7 @@ public class QuoteRequestFullDTO {
     }
 
     public Long getServiceId() {
-        return serviceId;
+        return this.serviceId;
     }
 
     public void setServiceId(Long serviceId) {
@@ -279,7 +265,7 @@ public class QuoteRequestFullDTO {
     }
 
     public String getServiceName() {
-        return serviceName;
+        return this.serviceName;
     }
 
     public void setServiceName(String serviceName) {
@@ -287,7 +273,7 @@ public class QuoteRequestFullDTO {
     }
 
     public String getExperiance() {
-        return experiance;
+        return this.experiance;
     }
 
     public void setExperiance(String experiance) {
@@ -295,7 +281,7 @@ public class QuoteRequestFullDTO {
     }
 
     public String getProviderRange() {
-        return providerRange;
+        return this.providerRange;
     }
 
     public void setProviderRange(String providerRange) {
@@ -303,7 +289,7 @@ public class QuoteRequestFullDTO {
     }
 
     public String getServiceVisitCharge() {
-        return serviceVisitCharge;
+        return this.serviceVisitCharge;
     }
 
     public void setServiceVisitCharge(String serviceVisitCharge) {
@@ -311,7 +297,7 @@ public class QuoteRequestFullDTO {
     }
 
     public String getRateList() {
-        return rateList;
+        return this.rateList;
     }
 
     public void setRateList(String rateList) {
@@ -319,7 +305,7 @@ public class QuoteRequestFullDTO {
     }
 
     public List<String> getSkills() {
-        return skills;
+        return this.skills;
     }
 
     public void setSkills(List<String> skills) {
@@ -327,7 +313,7 @@ public class QuoteRequestFullDTO {
     }
 
     public List<String> getExpertise() {
-        return expertise;
+        return this.expertise;
     }
 
     public void setExpertise(List<String> expertise) {
@@ -335,7 +321,7 @@ public class QuoteRequestFullDTO {
     }
 
     public Long getQuotationId() {
-        return quotationId;
+        return this.quotationId;
     }
 
     public void setQuotationId(Long quotationId) {
@@ -343,7 +329,7 @@ public class QuoteRequestFullDTO {
     }
 
     public List<WorkDetail> getWorkIsFor() {
-        return workIsFor;
+        return this.workIsFor;
     }
 
     public void setWorkIsFor(List<WorkDetail> workIsFor) {
@@ -351,7 +337,7 @@ public class QuoteRequestFullDTO {
     }
 
     public List<WorkDetail> getInstallationWork() {
-        return installationWork;
+        return this.installationWork;
     }
 
     public void setInstallationWork(List<WorkDetail> installationWork) {
@@ -359,7 +345,7 @@ public class QuoteRequestFullDTO {
     }
 
     public List<WorkDetail> getRepairingOrMaintenanceWork() {
-        return repairingOrMaintenanceWork;
+        return this.repairingOrMaintenanceWork;
     }
 
     public void setRepairingOrMaintenanceWork(List<WorkDetail> repairingOrMaintenanceWork) {
@@ -367,7 +353,7 @@ public class QuoteRequestFullDTO {
     }
 
     public List<WorkDetail> getConsultantRequiredFor() {
-        return consultantRequiredFor;
+        return this.consultantRequiredFor;
     }
 
     public void setConsultantRequiredFor(List<WorkDetail> consultantRequiredFor) {
@@ -375,7 +361,7 @@ public class QuoteRequestFullDTO {
     }
 
     public List<WorkDetail> getExtraCharges() {
-        return extraCharges;
+        return this.extraCharges;
     }
 
     public void setExtraCharges(List<WorkDetail> extraCharges) {
@@ -383,7 +369,7 @@ public class QuoteRequestFullDTO {
     }
 
     public Double getProviderQuotedPrice() {
-        return providerQuotedPrice;
+        return this.providerQuotedPrice;
     }
 
     public void setProviderQuotedPrice(Double providerQuotedPrice) {
@@ -391,28 +377,27 @@ public class QuoteRequestFullDTO {
     }
 
     public Double getQuotationVisitChagre() {
-        return quotationVisitChagre;
+        return this.quotationVisitChagre;
     }
 
     public void setQuotationVisitChagre(Double quotationVisitChagre) {
         this.quotationVisitChagre = quotationVisitChagre;
     }
 
-	public LocalDateTime getCreatedAt() {
-		return createdAt;
-	}
+    public LocalDateTime getCreatedAt() {
+        return this.createdAt;
+    }
 
-	public void setCreatedAt(LocalDateTime createdAt) {
-		this.createdAt = createdAt;
-	}
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
 
-	public LocalDateTime getUpdatedAt() {
-		return updatedAt;
-	}
+    public LocalDateTime getUpdatedAt() {
+        return this.updatedAt;
+    }
 
-	public void setUpdatedAt(LocalDateTime updatedAt) {
-		this.updatedAt = updatedAt;
-	}
-    
-    
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
+    }
 }
+

@@ -1,135 +1,165 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  javax.persistence.Column
+ *  javax.persistence.Entity
+ *  javax.persistence.EnumType
+ *  javax.persistence.Enumerated
+ *  javax.persistence.GeneratedValue
+ *  javax.persistence.GenerationType
+ *  javax.persistence.Id
+ *  javax.persistence.JoinColumn
+ *  javax.persistence.ManyToOne
+ */
 package com.KAMKEAPP.model;
 
-import javax.persistence.*;
+import com.KAMKEAPP.model.MembershipPlan;
+import com.KAMKEAPP.model.Role;
 import java.time.LocalDate;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.EnumType;
+import javax.persistence.Enumerated;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
 
 @Entity
 public class UserMembership {
+    @Id
+    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    private Long id;
+    private Long userId;
+    private Long roleEntityId;
+    private String planFor;
+    private String mobileNo;
+    @Enumerated(value=EnumType.STRING)
+    @Column(nullable=true)
+    private Role role;
+    private String orderId;
+    private String paymentId;
+    private String status;
+    private double amountPaid;
+    private LocalDate startDate;
+    private LocalDate endDate;
+    private boolean freeTrial;
+    @ManyToOne
+    @JoinColumn(name="plan_id", nullable=false)
+    private MembershipPlan plan;
 
-	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Long id;
+    public Long getRoleEntityId() {
+        return this.roleEntityId;
+    }
 
-	private Long userId;
-	private String planFor;
-	
-	@Enumerated(EnumType.STRING)
-    @Column(nullable = true)
-    private Role role; 
-	
-	private String orderId;
-	private String paymentId;
-	private String status;
-	private double amountPaid;
+    public void setRoleEntityId(Long roleEntityId) {
+        this.roleEntityId = roleEntityId;
+    }
 
-	private LocalDate startDate;
-	private LocalDate endDate;
-	private boolean freeTrial;
+    public String getMobileNo() {
+        return this.mobileNo;
+    }
 
-	@ManyToOne
-	@JoinColumn(name = "plan_id", nullable = false)
-	private MembershipPlan plan;
+    public void setMobileNo(String mobileNo) {
+        this.mobileNo = mobileNo;
+    }
 
-	public UserMembership() {
-	}
+    public Long getId() {
+        return this.id;
+    }
 
-	// Getters & Setters
-	public Long getId() {
-		return id;
-	}
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-	public void setId(Long id) {
-		this.id = id;
-	}
+    public Long getUserId() {
+        return this.userId;
+    }
 
-	public Long getUserId() {
-		return userId;
-	}
+    public void setUserId(Long userId) {
+        this.userId = userId;
+    }
 
-	public void setUserId(Long userId) {
-		this.userId = userId;
-	}
+    public String getPlanFor() {
+        return this.planFor;
+    }
 
-	public String getPlanFor() {
-		return planFor;
-	}
+    public void setPlanFor(String role) {
+        this.planFor = role;
+    }
 
-	public void setPlanFor(String role) {
-		this.planFor = role;
-	}
+    public String getOrderId() {
+        return this.orderId;
+    }
 
-	public String getOrderId() {
-		return orderId;
-	}
+    public void setOrderId(String orderId) {
+        this.orderId = orderId;
+    }
 
-	public void setOrderId(String orderId) {
-		this.orderId = orderId;
-	}
+    public String getPaymentId() {
+        return this.paymentId;
+    }
 
-	public String getPaymentId() {
-		return paymentId;
-	}
+    public void setPaymentId(String paymentId) {
+        this.paymentId = paymentId;
+    }
 
-	public void setPaymentId(String paymentId) {
-		this.paymentId = paymentId;
-	}
+    public String getStatus() {
+        return this.status;
+    }
 
-	public String getStatus() {
-		return status;
-	}
+    public void setStatus(String status) {
+        this.status = status;
+    }
 
-	public void setStatus(String status) {
-		this.status = status;
-	}
+    public double getAmountPaid() {
+        return this.amountPaid;
+    }
 
-	public double getAmountPaid() {
-		return amountPaid;
-	}
+    public void setAmountPaid(double amountPaid) {
+        this.amountPaid = amountPaid;
+    }
 
-	public void setAmountPaid(double amountPaid) {
-		this.amountPaid = amountPaid;
-	}
+    public LocalDate getStartDate() {
+        return this.startDate;
+    }
 
-	public LocalDate getStartDate() {
-		return startDate;
-	}
+    public void setStartDate(LocalDate startDate) {
+        this.startDate = startDate;
+    }
 
-	public void setStartDate(LocalDate startDate) {
-		this.startDate = startDate;
-	}
+    public LocalDate getEndDate() {
+        return this.endDate;
+    }
 
-	public LocalDate getEndDate() {
-		return endDate;
-	}
+    public void setEndDate(LocalDate endDate) {
+        this.endDate = endDate;
+    }
 
-	public void setEndDate(LocalDate endDate) {
-		this.endDate = endDate;
-	}
+    public boolean isFreeTrial() {
+        return this.freeTrial;
+    }
 
-	public boolean isFreeTrial() {
-		return freeTrial;
-	}
+    public void setFreeTrial(boolean freeTrial) {
+        this.freeTrial = freeTrial;
+    }
 
-	public void setFreeTrial(boolean freeTrial) {
-		this.freeTrial = freeTrial;
-	}
+    public MembershipPlan getPlan() {
+        return this.plan;
+    }
 
-	public MembershipPlan getPlan() {
-		return plan;
-	}
+    public void setPlan(MembershipPlan plan) {
+        this.plan = plan;
+    }
 
-	public void setPlan(MembershipPlan plan) {
-		this.plan = plan;
-	}
+    public Role getRole() {
+        return this.role;
+    }
 
-	public Role getRole() {
-		return role;
-	}
-
-	public void setRole(Role role) {
-		this.role = role;
-	}
-
-	
-
+    public void setRole(Role role) {
+        this.role = role;
+    }
 }
+

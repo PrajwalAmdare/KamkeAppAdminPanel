@@ -1,77 +1,90 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  javax.servlet.Filter
+ *  javax.servlet.ServletException
+ *  javax.servlet.http.HttpServletRequest
+ *  javax.servlet.http.HttpServletResponse
+ *  org.springframework.beans.factory.annotation.Autowired
+ *  org.springframework.context.annotation.Bean
+ *  org.springframework.context.annotation.Configuration
+ *  org.springframework.security.authentication.AuthenticationManager
+ *  org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration
+ *  org.springframework.security.config.annotation.web.builders.HttpSecurity
+ *  org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl
+ *  org.springframework.security.config.annotation.web.configurers.FormLoginConfigurer
+ *  org.springframework.security.core.Authentication
+ *  org.springframework.security.core.authority.SimpleGrantedAuthority
+ *  org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
+ *  org.springframework.security.crypto.password.PasswordEncoder
+ *  org.springframework.security.web.SecurityFilterChain
+ *  org.springframework.security.web.authentication.AuthenticationSuccessHandler
+ *  org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter
+ *  org.springframework.security.web.util.matcher.AntPathRequestMatcher
+ *  org.springframework.security.web.util.matcher.RequestMatcher
+ */
 package com.KAMKEAPP.securityConfig;
 
+import com.KAMKEAPP.securityConfig.JwtAuthenticationFilter;
 import java.io.IOException;
-
+import javax.servlet.Filter;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
+import org.springframework.security.config.annotation.web.configurers.FormLoginConfigurer;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 
 @Configuration
 public class SecurityConfiguration {
+    @Autowired
+    private JwtAuthenticationFilter jwtAuthenticationFilter;
 
-	@Bean
-	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-		http.csrf().disable()
-				.authorizeHttpRequests(auth -> auth.antMatchers("/uploads/**","/**","/api/auth/**", "/api/admin/**","/api/service-provider/**","/api/customer/**","/api/manufacturer/**","/api/seller/**").permitAll()
-						/*
-						 * .antMatchers("/api/admin/**").hasAuthority("ADMIN") // Only ADMIN can access
-						 * /admin .antMatchers("/api/customer/**").hasAuthority("CUSTOMER") // Only
-						 * CUSTOMER can access /customer
-						 * .antMatchers("/api/seller/**").hasAuthority("SELLER") // Only SELLER can
-						 * access /seller
-						 * .antMatchers("/api/service-provider/**").hasAuthority("SERVICE_PROVIDER") //
-						 * Only SELLER can
-						 * .antMatchers("/api/manufacturer/**").hasAuthority("MANUFACTURER") // Only
-						 * SELLER can access .antMatchers("/api/**").permitAll()
-						 */
-						.anyRequest().authenticated())
-				.formLogin(form -> form // Enable default login page
-						.permitAll())
-				.logout(logout -> logout.logoutUrl("/KAMKEAPP/logout")
-						.logoutSuccessUrl("/KAMKEAPP/login").invalidateHttpSession(true) // Clear session
-						.clearAuthentication(true) // Remove authentication
-						.deleteCookies("JSESSIONID") // Remove session cookie
-						.permitAll());
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        ((HttpSecurity)http.csrf().disable()).authorizeHttpRequests(auth -> ((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)auth.antMatchers(new String[]{"/uploads/**", "/**", "/api/auth/**", "/api/admin/**", "/api/service-provider/**", "/api/customer/**", "/api/manufacturer/**", "/api/seller/**"})).permitAll().anyRequest()).authenticated()).formLogin(form -> {
+            FormLoginConfigurer cfr_ignored_0 = (FormLoginConfigurer)form.loginPage("/login").permitAll();
+        }).logout(logout -> logout.logoutRequestMatcher((RequestMatcher)new AntPathRequestMatcher("/logout")).logoutSuccessUrl("/login").invalidateHttpSession(true).clearAuthentication(true).deleteCookies(new String[]{"JSESSIONID"}).permitAll()).addFilterBefore((Filter)this.jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+        return (SecurityFilterChain)http.build();
+    }
 
-		return http.build();
-	}
+    @Bean
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) throws Exception {
+        return authenticationConfiguration.getAuthenticationManager();
+    }
 
-	@Bean
-	public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration)
-			throws Exception {
-		return authenticationConfiguration.getAuthenticationManager();
-	}
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
 
-	@Bean
-	public PasswordEncoder passwordEncoder() {
-		return new BCryptPasswordEncoder(); // Secure password storage
-	}
+    @Bean
+    public AuthenticationSuccessHandler adminSuccessHandler() {
+        return new AuthenticationSuccessHandler(){
 
-	// Custom Success Handler - Allows only ADMIN to login
-	@Bean
-	public AuthenticationSuccessHandler adminSuccessHandler() {
-		return new AuthenticationSuccessHandler() {
-			@Override
-			public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
-					Authentication authentication) throws IOException, ServletException {
-				if (authentication.getAuthorities().contains(new SimpleGrantedAuthority("ADMIN"))) {
-					response.sendRedirect("/KAMKEAPP/"); // Allow admin to access
-				} else {
-					response.sendRedirect("/KAMKEAPP/login?error=not_admin"); // Redirect if not ADMIN
-				}
-			}
-		};
-	}
+            public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException, ServletException {
+                if (authentication.getAuthorities().contains(new SimpleGrantedAuthority("ADMIN"))) {
+                    response.sendRedirect("/KAMKEAPP/");
+                } else {
+                    response.sendRedirect("/KAMKEAPP/login?error=not_admin");
+                }
+            }
+        };
+    }
 }
+

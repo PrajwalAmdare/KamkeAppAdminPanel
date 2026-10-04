@@ -183,7 +183,7 @@ function fetchServices() {
 				let typeOfProfession = service.typeOfProfession ? service.typeOfProfession : "N/A";
 				let providerFor = service.providerFor ? service.providerFor : "Unknown";
 				let imageUrl = service.image
-					? `<img src="/KAMKEAPP${encodeURI(service.image)}" style="width:50px; height:50px;" onerror="this.onerror=null; this.src='/KAMKEAPP/uploads/default.jpg';">`
+					? `<img src="/KAMKEAPP/uploads/${encodeURI(service.image)}" style="width:50px; height:50px;" onerror="this.onerror=null; this.src='/KAMKEAPP/uploads/default.jpg';">`
 					: "No Image";
 
 
@@ -535,41 +535,44 @@ function deleteExpertise(id) {
 		}
 	});
 }
+
+
 function previewBannerImage() {
-	let fileInput = document.getElementById("bannerImages");
-	let file = fileInput.files[0];
-	let preview = $("#bannerImagesPreview");
+    let fileInput = document.getElementById("bannerImages");
+    let file = fileInput.files[0];
+    let preview = document.getElementById("bannerImagesPreview");
+    let container = document.getElementById("img-view");
 
-	if (!file) {
-		preview.attr("src", "").hide(); // Hide preview when no file is selected
-		return;
-	}
+    if (!file) {
+        preview.src = "uploads/upload.jpg";
+        container.classList.remove("has-image");
+        return;
+    }
 
-	// Allowed image types
-	let allowedTypes = ["image/jpeg", "image/png", "image/gif", "image/webp"];
-	if (!allowedTypes.includes(file.type)) {
-		alert("Invalid file type! Please select a JPG, PNG, GIF, or WebP image.");
-		fileInput.value = "";
-		preview.attr("src", "").hide();
-		return;
-	}
+    // Validation
+    let allowedTypes = ["image/jpeg", "image/png", "image/gif", "image/webp"];
+    if (!allowedTypes.includes(file.type)) {
+        alert("❌ Only JPG, PNG, GIF, WebP allowed!");
+        fileInput.value = "";
+        return;
+    }
 
-	// Max file size (5MB)
-	let maxSizeMB = 5;
-	if (file.size > maxSizeMB * 1024 * 1024) {
-		alert(`File size exceeds ${maxSizeMB}MB. Please choose a smaller image.`);
-		fileInput.value = "";
-		preview.attr("src", "").hide();
-		return;
-	}
+    let maxSizeMB = 5;
+    if (file.size > maxSizeMB * 1024 * 1024) {
+        alert(`❌ File too large! Max ${maxSizeMB}MB`);
+        fileInput.value = "";
+        return;
+    }
 
-	// Read and preview image
-	let reader = new FileReader();
-	reader.onload = function(e) {
-		preview.attr("src", e.target.result).show(); // Show preview
-	};
-	reader.readAsDataURL(file);
+    // Preview
+    let reader = new FileReader();
+    reader.onload = function(e) {
+        preview.src = e.target.result;
+        container.classList.add("has-image");
+    };
+    reader.readAsDataURL(file);
 }
+
 
 function saveMemberShip() {
 	let typeOfProfession = $("#memberShipProfession").val().trim();

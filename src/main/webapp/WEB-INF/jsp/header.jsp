@@ -32,7 +32,7 @@ pageEncoding="ISO-8859-1"%>
     <header id="header" class="header fixed-top d-flex align-items-center">
       <!-- Logo Section -->
       <div class="d-flex align-items-center justify-content-between">
-        <a href="/index" class="logo d-flex align-items-center">
+        <a href="index" class="logo d-flex align-items-center">
           <img src="uploads/kamkelogo.jpg"/>
         </a>
         <i class="bi bi-list toggle-sidebar-btn"></i>

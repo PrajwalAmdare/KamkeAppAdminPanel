@@ -1,32 +1,40 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  org.springframework.data.jpa.repository.JpaRepository
+ *  org.springframework.data.jpa.repository.Query
+ *  org.springframework.stereotype.Repository
+ */
 package com.KAMKEAPP.repo;
 
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
-
-import com.KAMKEAPP.DTOs.ServiceProviderStatsDTO;
-import com.KAMKEAPP.model.Service;
 import com.KAMKEAPP.model.ServiceProvider;
-import com.KAMKEAPP.model.User;
-
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
+
 @Repository
-public interface ServiceProviderRepository extends JpaRepository<ServiceProvider, Long> {
-    Optional<ServiceProvider> findByUsername(String username);
+public interface ServiceProviderRepository
+extends JpaRepository<ServiceProvider, Long> {
+    public Optional<ServiceProvider> findByUsername(String var1);
 
-	Optional<ServiceProvider> findByMobileNo(String mobileNumber);
+    public Optional<ServiceProvider> findByMobileNo(String var1);
 
-	List<ServiceProvider> findByFlag(boolean flag);
+    public List<ServiceProvider> findByFlag(boolean var1);
 
-	 long countByFlag(boolean flag);
+    public long countByFlag(boolean var1);
 
-	List<ServiceProvider> findByFlagOrderByCreatedAtDesc(boolean flag);
+    public List<ServiceProvider> findByFlagOrderByCreatedAtDesc(boolean var1);
 
-	List<ServiceProvider> findAllByOrderByCreatedAtDesc();
+    public List<ServiceProvider> findAllByOrderByCreatedAtDesc();
 
-	boolean existsByMobileNo(String mobileNo);
+    public boolean existsByMobileNo(String var1);
 
-	boolean existsByMobileNoAndIdNot(String mobileNo, Long userId);
+    public boolean existsByMobileNoAndIdNot(String var1, Long var2);
 
-	
+    @Query(value="SELECT s.typeOfProfession, COUNT(s.id) FROM ServiceProvider s WHERE s.typeOfProfession IS NOT NULL GROUP BY s.typeOfProfession")
+    public List<Object[]> countProvidersByService();
 }
+
