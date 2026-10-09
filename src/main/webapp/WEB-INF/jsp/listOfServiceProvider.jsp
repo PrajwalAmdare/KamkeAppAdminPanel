@@ -8,15 +8,10 @@
 	href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css"
 	integrity="sha384-TX8t27EcRE3e/ihU7zmQxVncDAy5uIKz4rEkgIXeMed4M0jlfIDPvg6uqKI2xXr2"
 	crossorigin="anonymous">
-<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"
-	integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj"
-	crossorigin="anonymous"></script>
+<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
 <script
 	src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.bundle.min.js"
 	integrity="sha384-ho+j7jyWK8fNQe+A12Hb8AhRq26LrZ/JpcUGGOn+Y7RsweNrtN/tE3MoK7ZeZDyx"
-	crossorigin="anonymous"></script>
-<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"
-	integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj"
 	crossorigin="anonymous"></script>
 <script
 	src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"
@@ -92,7 +87,8 @@ body {
 											<th>Email</th>
 											<th>Address</th>
 											<th>Date Joined</th>
-											<th>Membership</th>
+											<th>Partner Status</th>
+											<th>Referral Code</th>
 											<th>Actions</th>
 										</tr>
 									</thead>
@@ -179,7 +175,27 @@ body {
 										class="form-control" disabled>
 								</div>
 								<div class="col-md-6">
-									<label>Membership Status:</label><input type="text" id="spRegMembership"
+									<label>Professional Registration:</label><input type="text" id="spRegMembership"
+										class="form-control" disabled>
+								</div>
+								<div class="col-md-6">
+									<label>Membership Plan:</label><input type="text" id="membershipType"
+										class="form-control" disabled>
+								</div>
+								<div class="col-md-6">
+									<label>Membership Status:</label><input type="text" id="membershipStatus"
+										class="form-control" disabled>
+								</div>
+								<div class="col-md-6">
+									<label>Membership End Date:</label><input type="text" id="membershipEndDate"
+										class="form-control" disabled>
+								</div>
+								<div class="col-md-6">
+									<label>Referral Code:</label><input type="text" id="referralCode"
+										class="form-control" disabled>
+								</div>
+								<div class="col-md-6">
+									<label>Referred By:</label><input type="text" id="referredByCode"
 										class="form-control" disabled>
 								</div>
 								<div class="col-md-6">

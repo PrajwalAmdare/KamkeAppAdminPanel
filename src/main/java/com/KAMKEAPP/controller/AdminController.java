@@ -62,9 +62,11 @@ import com.KAMKEAPP.repo.ServiceProviderRepository;
 import com.KAMKEAPP.repo.ServiceRepository;
 import com.KAMKEAPP.repo.TypeOfProfessionRepository;
 import com.KAMKEAPP.repo.UserMembershipRepository;
+import com.KAMKEAPP.repo.BrandRepository;
 import com.KAMKEAPP.repo.UserRepository;
 import com.KAMKEAPP.repo.WithdrawalRequestRepository;
 import com.KAMKEAPP.service.CustomerService;
+import com.KAMKEAPP.service.AdminNotificationService;
 import com.KAMKEAPP.service.FileStorageService;
 import com.KAMKEAPP.service.ManufacturerService;
 import com.KAMKEAPP.service.SellerService;
@@ -83,6 +85,7 @@ import javax.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -136,6 +139,10 @@ public class AdminController {
     private UserRepository userRepository;
     @Autowired
     private UserMembershipRepository userMembershipRepository;
+    @Autowired
+    private AdminNotificationService adminNotificationService;
+    @Autowired
+    private BrandRepository brandRepository;
 
     @GetMapping(value={"/getAllWithdrawalRequests"})
     public ResponseEntity<ApiResponse> getAllWithdrawalRequests() {
@@ -173,10 +180,14 @@ public class AdminController {
 
     @GetMapping(value={"/getAllMembershipPlansByPlanFor"})
     public ResponseEntity<List<MembershipPlan>> getPlans(@RequestParam(required=false) String planFor) {
-        if (planFor != null) {
-            return ResponseEntity.ok(this.planRepo.findByPlanFor(planFor));
+        if (planFor == null || planFor.trim().isEmpty()) {
+            return ResponseEntity.ok(this.planRepo.findAll());
         }
-        return ResponseEntity.ok(this.planRepo.findAll());
+        List<MembershipPlan> plans = this.planRepo.findAll().stream()
+                .filter(plan -> planFor.equalsIgnoreCase(plan.getPlanFor())
+                        || "ALL".equalsIgnoreCase(plan.getPlanFor()))
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(plans);
     }
 
     @GetMapping(value={"/getAllMembershipPlans"})
@@ -869,23 +880,16 @@ public class AdminController {
     @PostMapping(value={"/saveWorkIsFor"})
     public ResponseEntity<ApiResponse> saveWorkIsFor(@RequestBody Map<String, Object> payload) {
         try {
-            ServiceOrConsultantFor s;
-            String idStr;
-            Map servMap;
-            TypeOfProfession top;
-            String idStr2;
             WorkIsFor workisfor = new WorkIsFor();
-            workisfor.setWorkIsForName((String)payload.get("workIsForName"));
-            workisfor.setProviderFor((String)payload.get("providerFor"));
-            Map topMap = (Map)payload.get("typeOfProfession");
-            if (!(topMap == null || topMap.get("id") == null || (idStr2 = topMap.get("id").toString()).isEmpty() || idStr2.equalsIgnoreCase("NaN") || idStr2.equalsIgnoreCase("null") || (top = this.userService.findTypeOfProfessionById(Long.valueOf(idStr2))) == null)) {
-                workisfor.setTypeOfProfession(top);
-            }
-            if (!((servMap = (Map)payload.get("service")) == null || servMap.get("id") == null || (idStr = servMap.get("id").toString()).isEmpty() || idStr.equalsIgnoreCase("NaN") || idStr.equalsIgnoreCase("null") || (s = this.userService.findServiceOrConsultantForById(Long.valueOf(idStr))) == null)) {
-                workisfor.setService(s);
-            }
-            WorkIsFor savedWorkIsFor = this.userService.saveWorkIsFor(workisfor);
+            workisfor.setWorkIsForName(requiredPayloadText(payload, "workIsForName"));
+            workisfor.setProviderFor(requiredPayloadText(payload, "providerFor"));
+            workisfor.setTypeOfProfession(requiredProfession(payload));
+            workisfor.setService(requiredService(payload));
+            this.userService.saveWorkIsFor(workisfor);
             return ResponseEntity.ok(new ApiResponse("success", "Work Is For saved successfully", null));
+        }
+        catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(new ApiResponse("error", e.getMessage(), null));
         }
         catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new ApiResponse("error", "Failed to save Work Is For: " + e.getMessage(), null));
@@ -926,23 +930,16 @@ public class AdminController {
     @PostMapping(value={"/saveInstallationWork"})
     public ResponseEntity<ApiResponse> saveInstallationWork(@RequestBody Map<String, Object> payload) {
         try {
-            ServiceOrConsultantFor s;
-            String idStr;
-            Map servMap;
-            TypeOfProfession top;
-            String idStr2;
             InstallationWork installationWork = new InstallationWork();
-            installationWork.setInstallationWorkName((String)payload.get("installationWorkName"));
-            installationWork.setProviderFor((String)payload.get("providerFor"));
-            Map topMap = (Map)payload.get("typeOfProfession");
-            if (!(topMap == null || topMap.get("id") == null || (idStr2 = topMap.get("id").toString()).isEmpty() || idStr2.equalsIgnoreCase("NaN") || idStr2.equalsIgnoreCase("null") || (top = this.userService.findTypeOfProfessionById(Long.valueOf(idStr2))) == null)) {
-                installationWork.setTypeOfProfession(top);
-            }
-            if (!((servMap = (Map)payload.get("service")) == null || servMap.get("id") == null || (idStr = servMap.get("id").toString()).isEmpty() || idStr.equalsIgnoreCase("NaN") || idStr.equalsIgnoreCase("null") || (s = this.userService.findServiceOrConsultantForById(Long.valueOf(idStr))) == null)) {
-                installationWork.setService(s);
-            }
-            InstallationWork savedInstallationWork = this.userService.saveInstallationWork(installationWork);
+            installationWork.setInstallationWorkName(requiredPayloadText(payload, "installationWorkName"));
+            installationWork.setProviderFor(requiredPayloadText(payload, "providerFor"));
+            installationWork.setTypeOfProfession(requiredProfession(payload));
+            installationWork.setService(requiredService(payload));
+            this.userService.saveInstallationWork(installationWork);
             return ResponseEntity.ok(new ApiResponse("success", "Installation Work saved successfully", null));
+        }
+        catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(new ApiResponse("error", e.getMessage(), null));
         }
         catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new ApiResponse("error", "Failed to save Installation Work: " + e.getMessage(), null));
@@ -983,23 +980,16 @@ public class AdminController {
     @PostMapping(value={"/saveRepairingWork"})
     public ResponseEntity<ApiResponse> saveRepairingWork(@RequestBody Map<String, Object> payload) {
         try {
-            ServiceOrConsultantFor s;
-            String idStr;
-            Map servMap;
-            TypeOfProfession top;
-            String idStr2;
             RepairingWork repairingWork = new RepairingWork();
-            repairingWork.setRepairingWorkName((String)payload.get("repairingWorkName"));
-            repairingWork.setProviderFor((String)payload.get("providerFor"));
-            Map topMap = (Map)payload.get("typeOfProfession");
-            if (!(topMap == null || topMap.get("id") == null || (idStr2 = topMap.get("id").toString()).isEmpty() || idStr2.equalsIgnoreCase("NaN") || idStr2.equalsIgnoreCase("null") || (top = this.userService.findTypeOfProfessionById(Long.valueOf(idStr2))) == null)) {
-                repairingWork.setTypeOfProfession(top);
-            }
-            if (!((servMap = (Map)payload.get("service")) == null || servMap.get("id") == null || (idStr = servMap.get("id").toString()).isEmpty() || idStr.equalsIgnoreCase("NaN") || idStr.equalsIgnoreCase("null") || (s = this.userService.findServiceOrConsultantForById(Long.valueOf(idStr))) == null)) {
-                repairingWork.setService(s);
-            }
-            RepairingWork savedRepairingWork = this.userService.saveRepairingWork(repairingWork);
+            repairingWork.setRepairingWorkName(requiredPayloadText(payload, "repairingWorkName"));
+            repairingWork.setProviderFor(requiredPayloadText(payload, "providerFor"));
+            repairingWork.setTypeOfProfession(requiredProfession(payload));
+            repairingWork.setService(requiredService(payload));
+            this.userService.saveRepairingWork(repairingWork);
             return ResponseEntity.ok(new ApiResponse("success", "Repairing Work saved successfully", null));
+        }
+        catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(new ApiResponse("error", e.getMessage(), null));
         }
         catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new ApiResponse("error", "Failed to save Repairing Work: " + e.getMessage(), null));
@@ -1040,23 +1030,16 @@ public class AdminController {
     @PostMapping(value={"/saveConsultancy"})
     public ResponseEntity<ApiResponse> saveConsultancy(@RequestBody Map<String, Object> payload) {
         try {
-            ServiceOrConsultantFor s;
-            String idStr;
-            Map servMap;
-            TypeOfProfession top;
-            String idStr2;
             Consultancy consultancy = new Consultancy();
-            consultancy.setConsultancyName((String)payload.get("consultancyName"));
-            consultancy.setProviderFor((String)payload.get("providerFor"));
-            Map topMap = (Map)payload.get("typeOfProfession");
-            if (!(topMap == null || topMap.get("id") == null || (idStr2 = topMap.get("id").toString()).isEmpty() || idStr2.equalsIgnoreCase("NaN") || idStr2.equalsIgnoreCase("null") || (top = this.userService.findTypeOfProfessionById(Long.valueOf(idStr2))) == null)) {
-                consultancy.setTypeOfProfession(top);
-            }
-            if (!((servMap = (Map)payload.get("service")) == null || servMap.get("id") == null || (idStr = servMap.get("id").toString()).isEmpty() || idStr.equalsIgnoreCase("NaN") || idStr.equalsIgnoreCase("null") || (s = this.userService.findServiceOrConsultantForById(Long.valueOf(idStr))) == null)) {
-                consultancy.setService(s);
-            }
-            Consultancy savedConsultancy = this.userService.saveConsultancy(consultancy);
+            consultancy.setConsultancyName(requiredPayloadText(payload, "consultancyName"));
+            consultancy.setProviderFor(requiredPayloadText(payload, "providerFor"));
+            consultancy.setTypeOfProfession(requiredProfession(payload));
+            consultancy.setService(requiredService(payload));
+            this.userService.saveConsultancy(consultancy);
             return ResponseEntity.ok(new ApiResponse("success", "Consultancy saved successfully", null));
+        }
+        catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(new ApiResponse("error", e.getMessage(), null));
         }
         catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new ApiResponse("error", "Failed to save Consultancy: " + e.getMessage(), null));
@@ -1116,9 +1099,21 @@ public class AdminController {
         map.put("linkedin", provider.getLinkedin());
         map.put("createdAt", provider.getCreatedAt());
         map.put("flag", provider.isFlag());
-        Optional<User> userOpt = this.userRepository.findByUsername(provider.getUsername());
+        map.put("membershipType", "Free Membership");
+        map.put("membershipStatus", "ACTIVE");
+        map.put("membershipEndDate", null);
+        Optional<User> userOpt = this.userRepository.findByUsernameAndRole(provider.getUsername(), Role.SERVICE_PROVIDER);
         if (userOpt.isPresent()) {
-            map.put("referralCode", userOpt.get().getReferralCode());
+            User user = userOpt.get();
+            map.put("referralCode", user.getReferralCode());
+            map.put("referredByCode", user.getReferredByCode());
+            this.userMembershipRepository.findTopByUserIdAndRoleOrderByIdDesc(user.getId(), Role.SERVICE_PROVIDER).ifPresent(membership -> {
+                if (membership.getPlan() != null) {
+                    map.put("membershipType", membership.getPlan().getPlanName());
+                }
+                map.put("membershipStatus", membership.getStatus());
+                map.put("membershipEndDate", membership.getEndDate());
+            });
         }
         if ((serviceOpt = this.serviceRepository.findByServiceProvider(provider)).isPresent()) {
             Service service = serviceOpt.get();
@@ -1150,25 +1145,67 @@ public class AdminController {
     }
 
     @GetMapping(value={"/sellerAnalytics"})
-    public ResponseEntity<List<Map<String, Object>>> getSellerAnalytics() {
-        List<Object[]> results = this.sellerProductRepository.countSellersByBrand();
-        ArrayList response = new ArrayList();
-        for (Object[] row : results) {
-            HashMap<String, Object> map = new HashMap<String, Object>();
-            map.put("brand", row[0]);
-            map.put("count", row[1]);
-            response.add(map);
+    public ResponseEntity<ApiResponse> getSellerAnalytics() {
+        Map<String, Map<String, Object>> brands = new java.util.TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        for (com.KAMKEAPP.model.Brand brand : this.brandRepository.findAll()) {
+            if (brand.getBrandName() == null || brand.getBrandName().trim().isEmpty()) {
+                continue;
+            }
+            Map<String, Object> analytics = brands.get(brand.getBrandName());
+            if (analytics == null) {
+                analytics = new HashMap<>();
+                analytics.put("brand", brand.getBrandName());
+                analytics.put("brandListings", 0L);
+                analytics.put("sellerCount", 0L);
+                brands.put(brand.getBrandName(), analytics);
+            }
+            analytics.put("brandListings", ((Long) analytics.get("brandListings")) + 1L);
         }
-        return ResponseEntity.ok(response);
+        Map<String, Long> sellersByBrand = new java.util.TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        for (Object[] row : this.sellerProductRepository.countSellersByBrand()) {
+            sellersByBrand.put(String.valueOf(row[0]), ((Number) row[1]).longValue());
+        }
+        for (Map.Entry<String, Map<String, Object>> entry : brands.entrySet()) {
+            entry.getValue().put("sellerCount", sellersByBrand.getOrDefault(entry.getKey(), 0L));
+        }
+        Map<String, Object> data = new HashMap<>();
+        data.put("totalBrands", brands.size());
+        data.put("brands", new ArrayList<>(brands.values()));
+        return ResponseEntity.ok(new ApiResponse("success", "Brand and seller analytics fetched", data));
     }
 
     @PostMapping(value={"/sendPushNotification"})
-    public ResponseEntity<ApiResponse> sendPushNotification(@RequestBody Map<String, String> payload) {
-        String target = payload.get("targetAudience");
-        String title = payload.get("title");
-        String message = payload.get("message");
-        System.out.println("Push Notification Sent to " + target + " | Title: " + title + " | Message: " + message);
-        return ResponseEntity.ok(new ApiResponse("success", "Push notification successfully sent to " + target + "!", null));
+    public ResponseEntity<ApiResponse> sendPushNotification(
+            @RequestBody Map<String, String> payload, Authentication authentication) {
+        boolean isAdmin = authentication != null && authentication.isAuthenticated()
+                && authentication.getAuthorities().stream()
+                        .anyMatch(authority -> "ADMIN".equals(authority.getAuthority()));
+        if (!isAdmin) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(new ApiResponse("error", "Only administrators can send push notifications.", null));
+        }
+        if (payload == null) {
+            return ResponseEntity.badRequest()
+                    .body(new ApiResponse("error", "A notification payload is required.", null));
+        }
+        try {
+            Map<String, Integer> delivery = this.adminNotificationService.send(
+                    payload.get("targetAudience"), payload.get("title"), payload.get("message"));
+            int failedDevices = delivery.get("failedDevices");
+            if (failedDevices > 0) {
+                return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                        .body(new ApiResponse("error", "Push delivery failed for some devices.", delivery));
+            }
+            return ResponseEntity.ok(new ApiResponse("success", "Push notification delivered.", delivery));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(new ApiResponse("error", e.getMessage(), null));
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                    .body(new ApiResponse("error", e.getMessage(), null));
+        } catch (com.google.firebase.messaging.FirebaseMessagingException e) {
+            return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                    .body(new ApiResponse("error", "Firebase push delivery failed: " + e.getMessage(), null));
+        }
     }
 
     @GetMapping(value={"/membersReport"})
@@ -1222,6 +1259,49 @@ public class AdminController {
             return ResponseEntity.badRequest().body(new ApiResponse("error", e.getMessage(), null));
         }
     }
+
+    private String requiredPayloadText(Map<String, Object> payload, String field) {
+        Object value = payload == null ? null : payload.get(field);
+        if (!(value instanceof String) || ((String) value).trim().isEmpty()) {
+            throw new IllegalArgumentException(field + " is required.");
+        }
+        return ((String) value).trim();
+    }
+
+    private TypeOfProfession requiredProfession(Map<String, Object> payload) {
+        Long id = requiredRelationId(payload, "typeOfProfession");
+        TypeOfProfession profession = this.userService.findTypeOfProfessionById(id);
+        if (profession == null) {
+            throw new IllegalArgumentException("typeOfProfession id " + id + " was not found.");
+        }
+        return profession;
+    }
+
+    private ServiceOrConsultantFor requiredService(Map<String, Object> payload) {
+        Long id = requiredRelationId(payload, "service");
+        ServiceOrConsultantFor service = this.userService.findServiceOrConsultantForById(id);
+        if (service == null) {
+            throw new IllegalArgumentException("service id " + id + " was not found.");
+        }
+        return service;
+    }
+
+    private Long requiredRelationId(Map<String, Object> payload, String relationName) {
+        Object relation = payload == null ? null : payload.get(relationName);
+        if (!(relation instanceof Map)) {
+            throw new IllegalArgumentException(relationName + ".id is required.");
+        }
+        Object rawId = ((Map<?, ?>) relation).get("id");
+        try {
+            if (rawId instanceof Number) {
+                return ((Number) rawId).longValue();
+            }
+            if (rawId instanceof String && !((String) rawId).trim().isEmpty()) {
+                return Long.valueOf(((String) rawId).trim());
+            }
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(relationName + ".id must be a valid integer.");
+        }
+        throw new IllegalArgumentException(relationName + ".id is required.");
+    }
 }
-
-

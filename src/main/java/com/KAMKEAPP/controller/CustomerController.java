@@ -53,6 +53,7 @@ import com.KAMKEAPP.service.ManufacturerService;
 import com.KAMKEAPP.service.SellerService;
 import com.KAMKEAPP.service.ServiceProviderService;
 import com.KAMKEAPP.util.FileNameUtils;
+import com.KAMKEAPP.util.ServiceAboutValidator;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.OpenOption;
@@ -115,11 +116,14 @@ public class CustomerController {
     private SellerRepository sellerRepository;
 
     @PostMapping(value={"/saveService"})
-    public ResponseEntity<ApiResponse> saveService(@RequestParam(value="providerFor") String providerFor, @RequestParam(value="experiance") String experiance, @RequestParam(value="qualification") List<String> qualification, @RequestParam(value="spRegMembership") List<String> spRegMembership, @RequestParam(value="providerRange") String providerRange, @RequestParam(value="visitCharge") String visitCharge, @RequestParam(value="skills") List<String> skills, @RequestParam(value="expertise") List<String> expertise, @RequestParam(value="rateList", required=false) MultipartFile rateListImage, @RequestParam(value="serviceImage", required=false) MultipartFile serviceImageFile, @RequestParam(value="serviceProviderId") Long serviceProviderId) {
+    public ResponseEntity<ApiResponse> saveService(@RequestParam(value="providerFor") String providerFor, @RequestParam(value="experiance") String experiance, @RequestParam(value="qualification") List<String> qualification, @RequestParam(value="spRegMembership") List<String> spRegMembership, @RequestParam(value="providerRange") String providerRange, @RequestParam(value="visitCharge") String visitCharge, @RequestParam(value="skills") List<String> skills, @RequestParam(value="expertise") List<String> expertise, @RequestParam(value="rateList", required=false) MultipartFile rateListImage, @RequestParam(value="serviceImage", required=false) MultipartFile serviceImageFile, @RequestParam(value="serviceProviderId") Long serviceProviderId, @RequestParam(value="about", required=false) String about, @RequestParam(value="linkedin", required=false) String linkedin, @RequestParam(value="instagram", required=false) String instagram, @RequestParam(value="facebook", required=false) String facebook, @RequestParam(value="whatsapp", required=false) String whatsapp) {
         try {
             Path filePath;
             String sanitizedFileName;
             String originalFileName;
+            if (!ServiceAboutValidator.isWithinWordLimit(about)) {
+                return ResponseEntity.badRequest().body(new ApiResponse("error", "about must not exceed 200 words", null));
+            }
             Optional<Service> existingService = this.serviceRepository.findByServiceProviderIdAndProviderFor(serviceProviderId, providerFor);
             if (existingService.isPresent()) {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("error", "Service already exists for this provider.", null));
@@ -133,6 +137,11 @@ public class CustomerController {
             service.setVisitCharge(visitCharge);
             service.setSkills(skills);
             service.setExpertise(expertise);
+            service.setAbout(about);
+            service.setLinkedin(linkedin);
+            service.setInstagram(instagram);
+            service.setFacebook(facebook);
+            service.setWhatsapp(whatsapp);
             if (rateListImage != null && !rateListImage.isEmpty()) {
                 originalFileName = rateListImage.getOriginalFilename();
                 sanitizedFileName = FileNameUtils.getUniqueFileName(originalFileName, this.uploadDirectory);
@@ -550,5 +559,4 @@ public class CustomerController {
         }
     }
 }
-
 

@@ -71,12 +71,17 @@ public class KamkeappApplication {
                     brandRepository.deleteAll(brands);
                 }
                 if (!userRepository.findByUsername("admin").isPresent()) {
-                    User admin = new User();
-                    admin.setUsername("admin");
-                    admin.setPassword(passwordEncoder.encode((CharSequence)"admin"));
-                    admin.setRole(Role.ADMIN);
-                    admin.setEnabled(true);
-                    userRepository.save(admin);
+                    String initialAdminPassword = System.getenv("ADMIN_INITIAL_PASSWORD");
+                    if (initialAdminPassword == null || initialAdminPassword.trim().isEmpty()) {
+                        System.err.println("ADMIN_INITIAL_PASSWORD is not set; the default admin account was not created.");
+                    } else {
+                        User admin = new User();
+                        admin.setUsername("admin");
+                        admin.setPassword(passwordEncoder.encode(initialAdminPassword));
+                        admin.setRole(Role.ADMIN);
+                        admin.setEnabled(true);
+                        userRepository.save(admin);
+                    }
                 }
                 List<MembershipPlan> existingPlans = planRepository.findAll();
                 List<String> validPlans = Arrays.asList("Free Membership", "Active Membership");
@@ -90,24 +95,23 @@ public class KamkeappApplication {
                         System.err.println("Could not delete plan " + plan.getPlanName() + " due to foreign key constraints.");
                     }
                 }
-                if (!planRepository.findFirstByPlanName("Free Membership").isPresent()) {
-                    MembershipPlan freePlan = new MembershipPlan();
-                    freePlan.setPlanName("Free Membership");
-                    freePlan.setPlanFor("ALL");
-                    freePlan.setPrice(0.0);
-                    freePlan.setDurationInDays(36500);
-                    freePlan.setDescription("Free access to platform");
-                    planRepository.save(freePlan);
-                }
-                if (!planRepository.findFirstByPlanName("Active Membership").isPresent()) {
-                    MembershipPlan activePlan = new MembershipPlan();
-                    activePlan.setPlanName("Active Membership");
-                    activePlan.setPlanFor("SERVICE_PROVIDER");
-                    activePlan.setPrice(150.0);
-                    activePlan.setDurationInDays(30);
-                    activePlan.setDescription("Promotional Partner benefits");
-                    planRepository.save(activePlan);
-                }
+                MembershipPlan freePlan = planRepository.findFirstByPlanName("Free Membership")
+                        .orElseGet(MembershipPlan::new);
+                freePlan.setPlanName("Free Membership");
+                freePlan.setPlanFor("ALL");
+                freePlan.setPrice(0.0);
+                freePlan.setDurationInDays(0);
+                freePlan.setDescription("Free platform access with no expiry");
+                planRepository.save(freePlan);
+
+                MembershipPlan activePlan = planRepository.findFirstByPlanName("Active Membership")
+                        .orElseGet(MembershipPlan::new);
+                activePlan.setPlanName("Active Membership");
+                activePlan.setPlanFor("SERVICE_PROVIDER");
+                activePlan.setPrice(150.0);
+                activePlan.setDurationInDays(30);
+                activePlan.setDescription("Promotional Partner benefits");
+                planRepository.save(activePlan);
             }
             catch (Exception e) {
                 System.err.println("Error initializing data: " + e.getMessage());
@@ -115,4 +119,3 @@ public class KamkeappApplication {
         };
     }
 }
-

@@ -52,6 +52,12 @@ public class PaymentService {
 
     public Order createRazorpayOrder(Long planId, Long userId, Role role) throws Exception {
         MembershipPlan plan = (MembershipPlan)this.planRepo.findById(planId).orElseThrow(() -> new RuntimeException("Plan not found"));
+        if (!isPlanAvailableForRole(plan, role)) {
+            throw new IllegalArgumentException("This membership plan is not available for the selected role.");
+        }
+        if (plan.getPrice() <= 0.0) {
+            throw new IllegalArgumentException("The free membership does not require a payment order.");
+        }
         RazorpayClient client = new RazorpayClient(this.keyId, this.keySecret);
         JSONObject orderReq = new JSONObject();
         orderReq.put("amount", (int)(plan.getPrice() * 100.0));
@@ -74,7 +80,7 @@ public class PaymentService {
     public boolean payWithWallet(Long planId, Long userId, Role role) {
         MembershipPlan plan = this.planRepo.findById(planId).orElse(null);
         User user = this.userRepo.findById(userId).orElse(null);
-        if (plan == null || user == null) {
+        if (plan == null || user == null || !isPlanAvailableForRole(plan, role) || plan.getPrice() <= 0.0) {
             return false;
         }
         if (user.getWalletBalance() != null && user.getWalletBalance() >= plan.getPrice()) {
@@ -97,11 +103,17 @@ public class PaymentService {
                 startDate = existingEnd;
             }
             um.setStartDate(startDate);
-            um.setEndDate(startDate.plusDays(plan.getDurationInDays()));
+            um.setEndDate(plan.getDurationInDays() > 0 ? startDate.plusDays(plan.getDurationInDays()) : null);
             this.membershipRepo.save(um);
             return true;
         }
         return false;
+    }
+
+    private boolean isPlanAvailableForRole(MembershipPlan plan, Role role) {
+        return plan.getPlanFor() != null
+                && role != null
+                && ("ALL".equalsIgnoreCase(plan.getPlanFor()) || role.name().equalsIgnoreCase(plan.getPlanFor()));
     }
 
     public boolean verifyPayment(String orderId, String paymentId, String signature) throws Exception {
@@ -124,7 +136,7 @@ public class PaymentService {
                 startDate = existingEnd;
             }
             um.setStartDate(startDate);
-            um.setEndDate(startDate.plusDays(plan.getDurationInDays()));
+            um.setEndDate(plan.getDurationInDays() > 0 ? startDate.plusDays(plan.getDurationInDays()) : null);
             this.membershipRepo.save(um);
             if (um.getRole() == Role.SERVICE_PROVIDER || um.getRole() == Role.SELLER || um.getRole() == Role.MANUFACTURER) {
                 this.userRepo.findById(um.getUserId()).ifPresent(user -> {
@@ -166,5 +178,3 @@ public class PaymentService {
         });
     }
 }
-
-

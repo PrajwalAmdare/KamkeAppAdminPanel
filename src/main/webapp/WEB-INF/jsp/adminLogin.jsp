@@ -33,7 +33,7 @@ body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); font-famil
     <!-- Admin Form -->
     <div class="form-section">
         <div class="mb-4">
-            <input type="text" id="username" class="form-control mb-3" placeholder="Username / Email / Mobile">
+            <input type="text" id="username" class="form-control mb-3" placeholder="Admin username">
         </div>
         
         <!-- Password Field (Always visible) -->
@@ -41,19 +41,30 @@ body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); font-famil
             <input type="password" id="password" class="form-control" placeholder=" Password">
         </div>
         
-        <!-- OTP Flow (Hidden by default) -->
-        <div id="otpSection" class="mb-3 hidden">
-            <input type="text" id="otpField" class="form-control" placeholder=" Enter 6-digit OTP" maxlength="6">
+        <div id="mfaSection" class="mb-3 hidden">
+            <p id="mfaInstructions"></p>
+            <div id="mfaSetup" class="alert alert-info hidden">
+                <p>Add this account to Google Authenticator, Microsoft Authenticator, or another TOTP app using the key below.</p>
+                <label for="mfaSecret"><strong>Authenticator setup key</strong></label>
+                <input type="text" id="mfaSecret" class="form-control" readonly>
+                <p class="mt-2 mb-0">Enter the current 6-digit code from your authenticator app.</p>
+            </div>
+            <input type="text" id="mfaCode" class="form-control" placeholder="Authenticator code or recovery code" autocomplete="one-time-code" maxlength="64">
+            <div id="recoveryCodesPanel" class="alert alert-warning mt-3 hidden">
+                <strong>Save these one-time recovery codes now.</strong>
+                <p>They are shown only once. Store them somewhere secure.</p>
+                <pre id="recoveryCodes"></pre>
+            </div>
+            <button type="button" id="verifyMfaBtn" class="btn-admin mt-3">Verify and continue</button>
         </div>
         
         <!-- Buttons -->
-        <div class="mb-3 d-flex gap-2">
-            <button id="loginBtn" class="btn-admin flex-fill"> Admin Login</button>
-            <button id="sendOtpBtn" class="btn-otp hidden"> Send OTP</button>
+        <div class="mb-3">
+            <button id="loginBtn" class="btn-admin">Admin Login</button>
         </div>
         
         <div class="text-center">
-            <small class="text-muted" id="helpText">Or use mobile + OTP</small>
+            <small class="text-muted" id="helpText">An authenticator code is required after password verification.</small>
         </div>
     </div>
 </div>
@@ -65,14 +76,17 @@ body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); font-famil
 
     const usernameInput = document.getElementById('username');
     const passwordInput = document.getElementById('password');
-    const otpField = document.getElementById('otpField');
     const loginBtn = document.getElementById('loginBtn');
-    const sendOtpBtn = document.getElementById('sendOtpBtn');
-    const otpSection = document.getElementById('otpSection');
+    const mfaSection = document.getElementById('mfaSection');
+    const mfaInstructions = document.getElementById('mfaInstructions');
+    const mfaSetup = document.getElementById('mfaSetup');
+    const mfaSecret = document.getElementById('mfaSecret');
+    const mfaCode = document.getElementById('mfaCode');
+    const verifyMfaBtn = document.getElementById('verifyMfaBtn');
+    const recoveryCodesPanel = document.getElementById('recoveryCodesPanel');
+    const recoveryCodes = document.getElementById('recoveryCodes');
     const loginSubtitle = document.getElementById('loginSubtitle');
-    const helpText = document.getElementById('helpText');
-    
-    let otpSent = false;
+    let mfaChallengeToken = null;
     
     // 1. PASSWORD LOGIN (Username/Email)
     loginBtn.onclick = async () => {
@@ -96,7 +110,18 @@ body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); font-famil
                 body: JSON.stringify(payload)
             });
             
-            await handleLoginResponse(res);
+            const data = await res.json();
+            if (!res.ok) {
+                throw new Error(data.message || `Login failed (${res.status})`);
+            }
+            if (data.status === 'mfa_setup_required' || data.status === 'mfa_required') {
+                beginMfaChallenge(data);
+                return;
+            }
+            if (data.status !== 'success') {
+                throw new Error(data.message || 'Login failed');
+            }
+            completeLogin(data.data);
         } catch(e) {
             alert('Login error: ' + e.message);
         } finally {
@@ -105,108 +130,94 @@ body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); font-famil
         }
     };
     
-    // 2. SEND OTP (Mobile only)
-    sendOtpBtn.onclick = async () => {
-        const mobile = usernameInput.value.trim().replace(/\D/g, '');
-        
-        if (mobile.length !== 10) {
-            alert('Enter exactly 10 digits mobile number');
-            usernameInput.focus();
-            return;
+    function beginMfaChallenge(response) {
+        const data = response.data || {};
+        mfaChallengeToken = data.challengeToken;
+        if (!mfaChallengeToken) {
+            throw new Error('The server did not return a valid MFA challenge.');
         }
-        
-        try {
-            sendOtpBtn.disabled = true;
-            sendOtpBtn.innerHTML = 'Sending...';
-            
-            console.log(` POST: ${API_BASE}/otpForCustomer?mobileNo=${mobile}`);
-            
-            const res = await fetch(`api/auth/otpForCustomer?mobileNo=${mobile}`, {
-                method: 'POST',
-                headers: { 
-                    'Content-Type': 'application/json'
-                } // Body for @RequestBody if needed
-            });
-            
-            if (!res.ok) {
-                alert(`Send OTP failed: ${res.status}`);
-                return;
-            }
-            
-            const data = await res.json();
-            if (data.status === 'SUCCESS') {
-                alert(` OTP sent to ${mobile}`);
-                otpSent = true;
-                passwordInput.style.display = 'none';
-                otpSection.classList.remove('hidden');
-                otpField.focus();
-                loginBtn.innerHTML = ' Verify OTP & Login';
-            }
-        } catch(e) {
-            alert('Send OTP error: ' + e.message);
-        } finally {
-            sendOtpBtn.disabled = false;
-            sendOtpBtn.innerHTML = ' Send OTP';
-        }
-    };
-    
-    // 3. OTP LOGIN
-    otpField.onkeypress = (e) => {
-        if (e.key === 'Enter' && otpField.value.length === 6) {
-            loginBtn.click();
-        }
-    };
-    
-    // Response handler (shared)
-    async function handleLoginResponse(res) {
-        if (!res.ok) {
-            const text = await res.text();
-            console.error('Login failed:', res.status, text.substring(0,200));
-            alert(`Login failed: ${res.status}`);
-            return;
-        }
-        
-        const data = await res.json();
-        if (data.status === 'success') {
-            localStorage.setItem('jwtToken', data.data.token);
-            localStorage.setItem('userRole', 'ADMIN');
-            localStorage.setItem('userId', data.data.id);
-            localStorage.setItem('loginTime', Date.now().toString());
-            
-            alert(` Welcome Admin!`);
-            setTimeout(() => window.location.href = 'index', 1000);
+        loginBtn.classList.add('hidden');
+        usernameInput.disabled = true;
+        passwordInput.disabled = true;
+        mfaSection.classList.remove('hidden');
+        if (data.mfaSetupRequired) {
+            mfaInstructions.textContent = 'Authenticator setup is required before admin access is enabled.';
+            mfaSetup.classList.remove('hidden');
+            mfaSecret.value = data.secret || '';
+            loginSubtitle.textContent = 'Set up administrator authenticator';
         } else {
-            alert(data.message || 'Login failed');
+            mfaInstructions.textContent = 'Enter the current code from your authenticator app. A one-time recovery code can be used if needed.';
+            loginSubtitle.textContent = 'Administrator verification';
         }
+        mfaCode.focus();
     }
-    
-    // Detect mobile number  Show OTP option
-    usernameInput.oninput = () => {
-        const value = usernameInput.value.trim().replace(/\D/g, '');
-        const isMobile = value.length === 10;
-        
-        if (isMobile && !otpSent) {
-            sendOtpBtn.classList.remove('hidden');
-            loginSubtitle.textContent = 'Mobile detected - Use OTP or Password';
-            helpText.textContent = 'Enter password above OR click Send OTP';
-        } else {
-            sendOtpBtn.classList.add('hidden');
-            loginSubtitle.textContent = 'Username/Email + Password';
-            helpText.textContent = 'Or use mobile + OTP';
+
+    verifyMfaBtn.onclick = async () => {
+        if (!mfaChallengeToken || !mfaCode.value.trim()) {
+            alert('Enter an authenticator or recovery code.');
+            return;
+        }
+        verifyMfaBtn.disabled = true;
+        verifyMfaBtn.textContent = 'Verifying...';
+        try {
+            const res = await fetch(`${API_BASE}/admin/mfa/verify`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    challengeToken: mfaChallengeToken,
+                    code: mfaCode.value.trim()
+                })
+            });
+            const data = await res.json();
+            if (!res.ok || data.status !== 'success') {
+                throw new Error(data.message || `MFA verification failed (${res.status})`);
+            }
+            const result = data.data || {};
+            if (Array.isArray(result.recoveryCodes) && result.recoveryCodes.length) {
+                recoveryCodes.textContent = result.recoveryCodes.join('\n');
+                recoveryCodesPanel.classList.remove('hidden');
+                verifyMfaBtn.classList.add('hidden');
+                mfaCode.classList.add('hidden');
+                mfaInstructions.textContent = 'Authenticator enabled successfully. Save the recovery codes, then continue to the admin panel.';
+                const continueButton = document.createElement('button');
+                continueButton.type = 'button';
+                continueButton.className = 'btn-admin mt-3';
+                continueButton.textContent = 'Continue to Admin Panel';
+                continueButton.onclick = () => completeLogin(result.user);
+                recoveryCodesPanel.after(continueButton);
+            } else {
+                completeLogin(result.user);
+            }
+        } catch (e) {
+            alert(e.message);
+        } finally {
+            verifyMfaBtn.disabled = false;
+            verifyMfaBtn.textContent = 'Verify and continue';
         }
     };
+
+    function completeLogin(user) {
+        if (!user || !user.id) {
+            alert('The server returned an incomplete admin login response.');
+            return;
+        }
+        localStorage.removeItem('jwtToken');
+        localStorage.removeItem('userRole');
+        localStorage.removeItem('userId');
+        localStorage.removeItem('loginTime');
+        window.location.href = 'index';
+    }
     
     // INIT
     usernameInput.focus();
+    localStorage.removeItem('jwtToken');
+    localStorage.removeItem('userRole');
+    localStorage.removeItem('userId');
     localStorage.removeItem('loginTime');
-    console.log(' Admin Login Ready! API:', API_BASE);
-    
-    document.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') {
-            if (otpSent) otpField.value.length === 6 && loginBtn.click();
-            else loginBtn.click();
-        }
+    mfaCode.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') verifyMfaBtn.click();
     });
+    console.log('Admin MFA login ready.');
 })();
 </script>
 </body>

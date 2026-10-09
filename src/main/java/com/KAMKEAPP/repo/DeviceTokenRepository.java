@@ -19,5 +19,6 @@ extends JpaRepository<DeviceToken, Long> {
     public Optional<DeviceToken> findByToken(String var1);
 
     public List<DeviceToken> findByUserId(Long var1);
-}
 
+    public List<DeviceToken> findByUserIdIn(List<Long> userIds);
+}

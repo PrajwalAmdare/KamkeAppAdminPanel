@@ -73,7 +73,6 @@
 				title: document.getElementById("notificationTitle").value,
 				message: document.getElementById("notificationMessage").value
 			};
-
 			fetch("api/admin/sendPushNotification", {
 				method: "POST",
 				headers: {

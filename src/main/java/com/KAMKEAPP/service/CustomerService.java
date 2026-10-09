@@ -104,9 +104,11 @@ public class CustomerService {
                 dto.setAvailibility(provider.getAvailibility());
                 dto.setLatitude(provider.getLatitude());
                 dto.setLongitude(provider.getLongitude());
-                dto.setFacebook(provider.getFacebook());
-                dto.setInstagram(provider.getInstagram());
-                dto.setLinkedin(provider.getLinkedin());
+                dto.setFacebook(service.getFacebook() != null ? service.getFacebook() : provider.getFacebook());
+                dto.setInstagram(service.getInstagram() != null ? service.getInstagram() : provider.getInstagram());
+                dto.setLinkedin(service.getLinkedin() != null ? service.getLinkedin() : provider.getLinkedin());
+                dto.setWhatsapp(service.getWhatsapp() != null ? service.getWhatsapp() : provider.getWhatsapp());
+                dto.setAbout(service.getAbout() != null ? service.getAbout() : provider.getAbout());
             }
             dto.setProviderFor(service.getProviderFor());
             dto.setExperiance(service.getExperiance());
@@ -359,4 +361,3 @@ public class CustomerService {
         return booking;
     }
 }
-

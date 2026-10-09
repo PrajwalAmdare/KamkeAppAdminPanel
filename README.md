@@ -84,3 +84,13 @@
 ---
 
 Now your **Kamke App README** is **fully structured and project-specific**. 🚀 Let me know if you need modifications! 😊  
+
+## Admin membership and push notification configuration
+
+The Free Membership plan uses a duration of `0` to represent unlimited access. The Active Membership is a 30-day Service Provider plan priced at INR 150; it provides Promotional Partner status and does not gate access to the application.
+
+Admin push delivery uses Firebase Cloud Messaging. Configure `FIREBASE_PROJECT_ID` and `FIREBASE_CREDENTIALS_PATH` in the server environment, pointing the latter to a Firebase service-account JSON file. Keep that credential file outside the repository. Admin pushes are also saved as in-app notifications for recipients with registered device tokens.
+
+Admin panel sign-in requires an authenticator app (TOTP). On first successful password login, the admin panel displays a setup key to add manually in an authenticator app, then asks for a code to finish enrollment. Ten single-use recovery codes are displayed once after enrollment. Admin pages and `/api/admin/**` endpoints require the MFA-authenticated server session.
+
+Before starting a new installation, set `ADMIN_INITIAL_PASSWORD` to a strong initial admin password and `MFA_ENCRYPTION_KEY` to a Base64-encoded 32-byte random key (for example, generate it with `openssl rand -base64 32`). The encryption key protects authenticator secrets in the database and must be backed up securely; losing it prevents MFA verification. Neither secret belongs in source control. For HTTPS deployments set `SESSION_COOKIE_SECURE=true`. Existing installations must rotate any previously configured default admin password before exposing the panel.

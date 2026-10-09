@@ -16,11 +16,11 @@ function fetchProviders() {
 
                 populateTable(response.data);
             } else {
-                $("#tableBody").html("<tr><td colspan='8' class='text-center'>No Service Providers Found.</td></tr>");
+                $("#tableBody").html("<tr><td colspan='11' class='text-center'>No Service Providers Found.</td></tr>");
             }
         },
         error: function () {
-            $("#tableBody").html("<tr><td colspan='8' class='text-center text-danger'>Error fetching data.</td></tr>");
+            $("#tableBody").html("<tr><td colspan='11' class='text-center text-danger'>Error fetching data.</td></tr>");
         }
     });
 }
@@ -47,7 +47,11 @@ function populateTable(providers) {
 		        time = t.split(".")[0]; // HH:MM:SS
 		    }
 		}
-		let membershipText = provider.spRegMembership === "Active Membership" ? '<span class="badge badge-success">Promotional Partner</span>' : '<span class="badge badge-secondary">Free</span>';
+        let isPromotionalPartner = provider.membershipType === "Active Membership"
+            && provider.membershipStatus === "ACTIVE";
+		let membershipText = isPromotionalPartner
+            ? '<span class="badge badge-success">Promotional Partner</span>'
+            : `<span class="badge badge-secondary">${provider.membershipType || "Free Membership"}${provider.membershipStatus ? ` (${provider.membershipStatus})` : ""}</span>`;
 		
         let row = `
             <tr>
@@ -60,6 +64,7 @@ function populateTable(providers) {
                 <td>${provider.address || "N/A"}</td>
                 <td>${date +" "+ time}</td>
                 <td>${membershipText}</td>
+                <td>${provider.referralCode || "N/A"}</td>
                 <td class="action-button">
                     <button type="button" class="action-btns" onclick="viewProviderDetails(${provider.id})">
                         <i class="fa-solid fa-eye" style="color: green;"></i>
@@ -100,6 +105,11 @@ function viewProviderDetails(id) {
     setVal("experience", provider.experiance || "N/A");
     setVal("expertise", provider.expertise || "N/A");
     setVal("spRegMembership", provider.spRegMembership || "N/A");
+    setVal("membershipType", provider.membershipType || "Free Membership");
+    setVal("membershipStatus", provider.membershipStatus || "ACTIVE");
+    setVal("membershipEndDate", provider.membershipEndDate || "Unlimited");
+    setVal("referralCode", provider.referralCode || "N/A");
+    setVal("referredByCode", provider.referredByCode || "N/A");
     setVal("visitCharge", provider.visitCharge || "N/A");
     setVal("teamOf", provider.teamOf || "N/A");
     setVal("modeOfService", provider.modeOfService || "N/A");

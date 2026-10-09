@@ -34,7 +34,6 @@ extends JpaRepository<ServiceProvider, Long> {
 
     public boolean existsByMobileNoAndIdNot(String var1, Long var2);
 
-    @Query(value="SELECT s.typeOfProfession, COUNT(s.id) FROM ServiceProvider s WHERE s.typeOfProfession IS NOT NULL GROUP BY s.typeOfProfession")
+    @Query(value="SELECT s.providerFor, COUNT(DISTINCT s.serviceProvider.id) FROM Service s WHERE s.providerFor IS NOT NULL GROUP BY s.providerFor")
     public List<Object[]> countProvidersByService();
 }
-

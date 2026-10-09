@@ -32,5 +32,6 @@ extends JpaRepository<User, Long> {
     public Optional<User> findByReferralCode(String var1);
 
     public List<User> findByRole(Role var1);
-}
 
+    public Optional<User> findByMfaChallengeHash(String challengeHash);
+}

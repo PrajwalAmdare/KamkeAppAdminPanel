@@ -39,6 +39,7 @@ import com.KAMKEAPP.repo.UserMembershipRepository;
 import com.KAMKEAPP.repo.UserRepository;
 import com.KAMKEAPP.securityConfig.JwtUtil;
 import com.KAMKEAPP.service.CustomerService;
+import com.KAMKEAPP.service.AdminMfaService;
 import com.KAMKEAPP.service.FileStorageService;
 import com.KAMKEAPP.service.ManufacturerService;
 import com.KAMKEAPP.service.OtpService;
@@ -49,7 +50,9 @@ import com.KAMKEAPP.service.UserService;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.Map;
 import java.util.UUID;
+import javax.servlet.http.HttpServletRequest;
 import javax.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -57,6 +60,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -90,6 +96,8 @@ public class AuthController {
     private PaymentService paymentService;
     @Autowired
     private UserMembershipRepository userMembershipRepository;
+    @Autowired
+    private AdminMfaService adminMfaService;
 
     public AuthController(JwtUtil jwtUtil, UserRepository userRepository, UserService userService, PasswordEncoder passwordEncoder, CustomerService customerService, ManufacturerService manufacturerService, SellerService sellerService, ServiceProviderService serviceProviderService, OtpService otpService, ServiceProviderRepository serviceProviderRepository, SellerRepository sellerRepository, CustomerRepository customerRepository, ManufacturerRepository manufacturerRepository) {
         this.jwtUtil = jwtUtil;
@@ -111,6 +119,10 @@ public class AuthController {
     @Transactional
     public ResponseEntity<ApiResponse> registerOrUpdate(@RequestBody RegistrationRequest req) {
         try {
+            if (req.getRole() == Role.ADMIN) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body(new ApiResponse("error", "Admin accounts cannot be registered through this endpoint.", null));
+            }
             boolean isNewRegistration;
             if (Role.CUSTOMER.equals(req.getRole())) {
                 if (req.getId() <= 0L) {
@@ -357,8 +369,8 @@ public class AuthController {
         }
         boolean alreadyMember = this.userMembershipRepository.existsByUserIdAndRole(user.getId(), user.getRole());
         if (!alreadyMember) {
-            MembershipPlan trial = this.membershipPlanRepository.findFirstByPlanNameAndPlanFor("Free Membership", user.getRole().name()).orElseGet(() -> {
-                MembershipPlan plan = new MembershipPlan(user.getRole().name(), "Free Membership", "Free platform usage with no time duration", 0.0, 36500);
+            MembershipPlan trial = this.membershipPlanRepository.findFirstByPlanNameAndPlanFor("Free Membership", "ALL").orElseGet(() -> {
+                MembershipPlan plan = new MembershipPlan("ALL", "Free Membership", "Free platform access with no expiry", 0.0, 0);
                 return (MembershipPlan)this.membershipPlanRepository.save(plan);
             });
             Long roleEntityId = null;
@@ -384,7 +396,7 @@ public class AuthController {
             membership.setPlan(trial);
             membership.setRole(user.getRole());
             membership.setStartDate(LocalDate.now());
-            membership.setEndDate(LocalDate.now().plusDays(trial.getDurationInDays()));
+            membership.setEndDate(trial.getDurationInDays() > 0 ? LocalDate.now().plusDays(trial.getDurationInDays()) : null);
             membership.setFreeTrial(true);
             membership.setStatus("ACTIVE");
             this.userMembershipRepository.save(membership);
@@ -421,7 +433,7 @@ public class AuthController {
         return this.otpService.sendOtp(mobileNo) ? this.ok("OTP sent successfully") : this.serverError("Failed to send OTP");
     }
 
-    @PostMapping(value={"/send-otp"})
+    @PostMapping(value={"/sendOtp", "/send-otp"})
     public ResponseEntity<ApiResponse> sendOtp(@RequestParam String mobileNo, @RequestParam String role) {
         try {
             Role selectedRole;
@@ -530,6 +542,9 @@ public class AuthController {
                     return this.unauthorized("User not registered for this role. Please register first.");
                 }
                 User user = found.get();
+                if (user.getRole() == Role.ADMIN) {
+                    return this.beginAdminMfa(user);
+                }
                 String token = this.jwtUtil.generateToken(user.getUsername());
                 UserResponse response = this.buildUserResponse(user, token);
                 this.populateMembershipStatus(response, user);
@@ -544,6 +559,9 @@ public class AuthController {
                 if (!this.passwordEncoder.matches((CharSequence)req.getPassword(), user.getPassword())) {
                     return this.unauthorized("Invalid password");
                 }
+                if (user.getRole() == Role.ADMIN) {
+                    return this.beginAdminMfa(user);
+                }
                 String token = this.jwtUtil.generateToken(user.getUsername());
                 UserResponse response = this.buildUserResponse(user, token);
                 this.populateMembershipStatus(response, user);
@@ -554,6 +572,54 @@ public class AuthController {
         catch (Exception ex) {
             log.error("login failed", (Throwable)ex);
             return this.serverError(ex);
+        }
+    }
+
+    @PostMapping(value={"/admin/mfa/verify"})
+    public ResponseEntity<ApiResponse> verifyAdminMfa(
+            @RequestBody Map<String, String> payload, HttpServletRequest request) {
+        if (payload == null) {
+            return ResponseEntity.badRequest().body(new ApiResponse("error", "MFA request data is required.", null));
+        }
+        try {
+            Map<String, Object> verification = adminMfaService.verifyChallenge(
+                    payload.get("challengeToken"), payload.get("code"), request);
+            Long userId = (Long) verification.get("userId");
+            User user = userRepository.findById(userId)
+                    .orElseThrow(() -> new IllegalStateException("Admin account was not found after MFA verification."));
+            SecurityContextHolder.getContext().setAuthentication(
+                    new UsernamePasswordAuthenticationToken(
+                            user.getUsername(), null,
+                            java.util.Collections.singletonList(new SimpleGrantedAuthority("ADMIN"))));
+            UserResponse userResponse = buildUserResponse(user, jwtUtil.generateToken(user.getUsername()));
+            Map<String, Object> response = new java.util.HashMap<>();
+            response.put("user", userResponse);
+            response.put("recoveryCodes", verification.get("recoveryCodes"));
+            return ResponseEntity.ok(new ApiResponse("success", "Admin MFA verified.", response));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new ApiResponse("error", e.getMessage(), null));
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                    .body(new ApiResponse("error", e.getMessage(), null));
+        } catch (Exception e) {
+            log.error("Admin MFA verification failed", e);
+            return serverError(e);
+        }
+    }
+
+    private ResponseEntity<ApiResponse> beginAdminMfa(User user) {
+        try {
+            Map<String, Object> challenge = adminMfaService.startLogin(user);
+            String status = Boolean.TRUE.equals(challenge.get("mfaSetupRequired"))
+                    ? "mfa_setup_required" : "mfa_required";
+            String message = "mfa_setup_required".equals(status)
+                    ? "Set up an authenticator app to continue."
+                    : "Enter the current authenticator code to continue.";
+            return ResponseEntity.ok(new ApiResponse(status, message, challenge));
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                    .body(new ApiResponse("error", e.getMessage(), null));
         }
     }
 
@@ -660,5 +726,3 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new ApiResponse("error", msg, null));
     }
 }
-
-
