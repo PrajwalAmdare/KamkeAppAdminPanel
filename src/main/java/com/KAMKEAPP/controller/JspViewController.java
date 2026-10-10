@@ -137,6 +137,11 @@ public class JspViewController {
     public String quoteRequestForm() {
         return "quoteRequestForm";
     }
+
+    @GetMapping(value={"/analytics"})
+    public String analyticsPage() {
+        return "analytics";
+    }
 }
 
 

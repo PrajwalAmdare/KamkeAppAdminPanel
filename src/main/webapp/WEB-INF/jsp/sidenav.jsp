@@ -215,6 +215,15 @@
 
 				</ul></li>
 
+			<!-- Analytics Nav -->
+			<li class="nav-item"><a class="nav-link collapsed"
+				href="analytics">
+					<div class="d-flex">
+						<i class="bi bi-bar-chart text-success"></i> <span
+							style="font-family: 'Poppins', sans-serif">Analytics & Reports</span>
+					</div>
+			</a></li>
+
 			<li class="nav-item"><a class="nav-link collapsed"
 				href="pushNotification">
 					<div class="d-flex">

@@ -19,7 +19,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 @Configuration
 public class AdminMfaWebConfiguration implements WebMvcConfigurer {
     private static final String[] ADMIN_PAGES = {
-        "/brand", "/index", "/dashboard", "/membership", "/pushNotification",
+        "/brand", "/index", "/dashboard", "/membership", "/pushNotification", "/analytics",
         "/customerSettings", "/serviceProviderSettings", "/bannerImage",
         "/listOfServiceProvider", "/listOfSeller", "/listOfManufactuere",
         "/listOfCustomer", "/verifiedServiceProvider", "/unverifiedServiceProvider",
