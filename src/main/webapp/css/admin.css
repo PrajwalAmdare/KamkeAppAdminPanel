@@ -907,7 +907,237 @@ header .search-form button i {
 	.chart-div {
 		height: 350px;
 	}
-	#chartContainer {
-		height: 250px;
 	}
+}
+
+/* ========================================================================= */
+/* 🚀 MASSIVE PREMIUM UI/UX OVERHAUL (GLASSMORPHISM + DYNAMIC DESIGN) 🚀 */
+/* ========================================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+  --glass-bg: rgba(255, 255, 255, 0.45);
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+  --glass-blur: blur(14px);
+  --gradient-1: #e0c3fc;
+  --gradient-2: #8ec5fc;
+  --gradient-3: #c2e9fb;
+  --text-dark: #1e1e2d;
+  --text-muted: #5e6278;
+  --primary-accent: #0f62fe;
+}
+
+/* Global Typography & Animations */
+body, html {
+  font-family: 'Outfit', sans-serif !important;
+  background: linear-gradient(-45deg, var(--gradient-1), var(--gradient-2), var(--gradient-3), #fff1eb);
+  background-size: 400% 400%;
+  animation: gradientBG 15s ease infinite;
+  color: var(--text-dark) !important;
+  overflow-x: hidden;
+}
+
+@keyframes gradientBG {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Base structural overrides to remove flat grays */
+body, .container1, main, #main {
+  background-color: transparent !important;
+}
+
+/* Typography Enhancements */
+h1, h2, h3, h4, h5, h6, .card-title, .pagetitle h1 {
+  font-family: 'Outfit', sans-serif !important;
+  font-weight: 700 !important;
+  color: var(--text-dark) !important;
+  letter-spacing: -0.5px;
+}
+
+/* Glassmorphism Header */
+.header {
+  background: var(--glass-bg) !important;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-shadow) !important;
+}
+
+/* Glassmorphism Sidebar */
+.sidebar {
+  background: var(--glass-bg) !important;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-right: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-shadow) !important;
+}
+.sidebar-nav .nav-item .nav-link {
+  background: transparent !important;
+  color: var(--text-dark) !important;
+  font-weight: 600;
+  border-radius: 12px;
+  transition: all 0.3s ease !important;
+  margin: 5px 15px;
+}
+.sidebar-nav .nav-link:hover, .sidebar-nav .nav-link:not(.collapsed) {
+  background: rgba(255, 255, 255, 0.7) !important;
+  transform: translateX(5px);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+.sidebar-nav .nav-link i {
+  color: var(--primary-accent) !important;
+}
+
+/* Dashboard Cards (.admin-card from index.jsp) */
+.admin-card {
+  background: rgba(255, 255, 255, 0.6) !important;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.8) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.08) !important;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+  overflow: visible !important;
+  position: relative;
+}
+.admin-card:hover {
+  transform: translateY(-8px) scale(1.02) !important;
+  box-shadow: 0 15px 35px rgba(15, 98, 254, 0.15) !important;
+  background: rgba(255, 255, 255, 0.8) !important;
+}
+.admin-card-content h2 {
+  color: var(--primary-accent) !important;
+  border-bottom: 2px dashed rgba(15,98,254,0.3) !important;
+  font-size: 1.8rem;
+}
+.admin-card-content p {
+  color: var(--text-muted) !important;
+  font-weight: 600 !important;
+}
+.admin-card-icon i {
+  color: var(--primary-accent) !important;
+  text-shadow: 0 5px 15px rgba(15, 98, 254, 0.3);
+  transition: all 0.4s ease;
+}
+.admin-card:hover .admin-card-icon i {
+  transform: scale(1.15) rotate(5deg);
+}
+
+/* Tables and Containers */
+.TableContainer, .cont2, .card, .dashboard-card {
+  background: var(--glass-bg) !important;
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--glass-shadow) !important;
+  padding: 25px !important;
+  transition: all 0.3s ease;
+  margin-bottom: 30px;
+}
+.TableContainer:hover, .cont2:hover, .card:hover, .dashboard-card:hover {
+  box-shadow: 0 12px 40px rgba(31, 38, 135, 0.2) !important;
+}
+
+/* Beautiful Table Styling */
+.MainTable, table {
+  width: 100%;
+  border-collapse: separate !important;
+  border-spacing: 0 10px !important;
+}
+.tableheading th, thead th {
+  background: rgba(15, 98, 254, 0.1) !important;
+  color: var(--primary-accent) !important;
+  border: none !important;
+  padding: 15px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase;
+  font-size: 0.85rem !important;
+  letter-spacing: 1px;
+}
+.tableheading th:first-child, thead th:first-child { border-top-left-radius: 12px; border-bottom-left-radius: 12px; }
+.tableheading th:last-child, thead th:last-child { border-top-right-radius: 12px; border-bottom-right-radius: 12px; }
+
+tbody tr {
+  background: rgba(255, 255, 255, 0.5);
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+}
+tbody tr:hover {
+  background: rgba(255, 255, 255, 0.9) !important;
+  transform: scale(1.01);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+}
+tbody td {
+  border: none !important;
+  padding: 15px !important;
+  vertical-align: middle !important;
+  color: var(--text-dark);
+}
+tbody tr td:first-child { border-top-left-radius: 12px; border-bottom-left-radius: 12px; }
+tbody tr td:last-child { border-top-right-radius: 12px; border-bottom-right-radius: 12px; }
+
+/* Buttons Enhancement */
+button, .btn, .btn-primary, .btn-admin {
+  background: linear-gradient(135deg, #0f62fe, #4a90e2) !important;
+  border: none !important;
+  border-radius: 30px !important;
+  padding: 10px 25px !important;
+  font-weight: 600 !important;
+  color: white !important;
+  box-shadow: 0 4px 15px rgba(15, 98, 254, 0.4) !important;
+  transition: all 0.3s ease !important;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 0.85rem !important;
+}
+button:hover, .btn:hover, .btn-primary:hover, .btn-admin:hover {
+  transform: translateY(-3px) !important;
+  box-shadow: 0 8px 25px rgba(15, 98, 254, 0.6) !important;
+  background: linear-gradient(135deg, #4a90e2, #0f62fe) !important;
+}
+
+/* Inputs and Forms */
+input, select, textarea, .form-control {
+  background: rgba(255, 255, 255, 0.7) !important;
+  border: 1px solid rgba(255, 255, 255, 0.8) !important;
+  border-radius: 12px !important;
+  padding: 12px 20px !important;
+  font-family: 'Outfit', sans-serif !important;
+  transition: all 0.3s ease !important;
+  box-shadow: inset 0 2px 5px rgba(0,0,0,0.02) !important;
+}
+input:focus, select:focus, textarea:focus, .form-control:focus {
+  outline: none !important;
+  border-color: var(--primary-accent) !important;
+  box-shadow: 0 0 0 4px rgba(15, 98, 254, 0.15) !important;
+  background: #fff !important;
+}
+
+/* Scrollbars - modern */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(255,255,255,0.1);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(15, 98, 254, 0.3);
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(15, 98, 254, 0.6);
+}
+
+/* Status Badges */
+.badge, .status {
+  padding: 6px 12px !important;
+  border-radius: 20px !important;
+  font-weight: 600 !important;
+  font-size: 0.75rem !important;
+  letter-spacing: 0.5px;
+  backdrop-filter: blur(5px);
 }
