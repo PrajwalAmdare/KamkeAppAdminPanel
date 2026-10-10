@@ -941,11 +941,16 @@ h1, h2, h3, h4, h5, h6, .card-title, .pagetitle h1 {
   border: 1px solid var(--border-color) !important;
   border-radius: 8px !important;
   box-shadow: var(--shadow-sm) !important;
-  padding: 15px !important;
-  margin-bottom: 20px;
+  padding: 25px !important;
+  margin-bottom: 25px;
 }
 
 /* Professional Table Styling */
+.data-container {
+  height: auto !important;
+  min-height: 500px;
+}
+
 .MainTable, table {
   width: 100%;
   border-collapse: collapse !important;
@@ -955,10 +960,10 @@ h1, h2, h3, h4, h5, h6, .card-title, .pagetitle h1 {
   background-color: #f8f9fa !important;
   color: var(--text-muted) !important;
   border-bottom: 2px solid var(--border-color) !important;
-  padding: 12px 15px !important;
+  padding: 18px 20px !important;
   font-weight: 600 !important;
   text-transform: uppercase;
-  font-size: 0.75rem !important;
+  font-size: 0.85rem !important;
   letter-spacing: 0.5px;
 }
 tbody tr {
@@ -972,10 +977,11 @@ tbody tr:hover {
   box-shadow: none !important;
 }
 tbody td {
-  padding: 12px 15px !important;
+  padding: 16px 20px !important;
   vertical-align: middle !important;
   color: var(--text-main);
   border: none !important;
+  font-size: 0.95rem;
 }
 
 /* Buttons */
