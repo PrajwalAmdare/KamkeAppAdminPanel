@@ -35,7 +35,7 @@
 					</div>
 				</div>
 			</div>
-			<div class="dashboard mt-5">
+			<div class="dashboard mt-3">
 				<div class="row">
 					<div class="col-lg-12">
 						<div class="card recent-sales overflow-auto">

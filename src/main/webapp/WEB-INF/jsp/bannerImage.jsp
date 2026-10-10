@@ -103,7 +103,7 @@
 				<div
 					style="display: flex; justify-content: center; align-items: center">
 
-					<div class="mb-5;  text-center">
+					<div class="mb-3;  text-center">
 						<label for=""
 							style="font-size: 14px; font-family: 'Poppins', sans-serif; font-weight: 500; margin-bottom: 5px; color: rgb(110, 110, 110);">Banner Images</label> <label for="bannerImages" id="drop-area"
 							style="width: 600px; padding: 12px"> <input type="file"
@@ -127,7 +127,7 @@
 			</form>
 		</div>
 
-		<div class="dashboard mt-5">
+		<div class="dashboard mt-3">
 			<div class="row">
 				<div class="col-lg-12">
 					<div class="card recent-sales overflow-auto">

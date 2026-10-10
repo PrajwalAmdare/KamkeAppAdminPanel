@@ -105,7 +105,7 @@
 								<h4 style="margin: auto; margin-top: 10px; font-size: 25px;">Service
 									Provider</h4>
 
-								<div class="dashboard mt-5" style="padding: 0px 30px;">
+								<div class="dashboard mt-3" style="padding: 0px 30px;">
 									<div class="row">
 										<div class="col-lg-12">
 											<div class="card recent-sales overflow-auto">
@@ -181,7 +181,7 @@
 								<h4 style="margin: auto; margin-top: 10px; font-size: 25px;">Service
 									Provider</h4>
 
-								<div class="dashboard mt-5" style="padding: 0px 30px;">
+								<div class="dashboard mt-3" style="padding: 0px 30px;">
 									<div class="row">
 										<div class="col-lg-12">
 											<div class="card recent-sales overflow-auto">
@@ -256,7 +256,7 @@
 								<h4 style="margin: auto; margin-top: 10px; font-size: 25px;">Service
 									Provider</h4>
 
-								<div class="dashboard mt-5" style="padding: 0px 30px;">
+								<div class="dashboard mt-3" style="padding: 0px 30px;">
 									<div class="row">
 										<div class="col-lg-12">
 											<div class="card recent-sales overflow-auto">

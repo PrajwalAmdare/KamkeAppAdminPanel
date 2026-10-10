@@ -113,7 +113,7 @@
 									Provider</h2>
 
 								<div class="data-container">
-									<div class="dashboard mt-5">
+									<div class="dashboard mt-3">
 										<div class="row">
 											<div class="col-lg-12">
 												<div class="card recent-sales overflow-auto">
@@ -165,7 +165,7 @@
 				<div id="formid">
 					<div style="">
 
-						<div class="mb-5;">
+						<div class="mb-3;">
 							<label for=""
 								style="font-size: 14px; font-family: 'Poppins', sans-serif; font-weight: 500; margin-bottom: 5px; color: rgb(110, 110, 110);">Service
 								Provider Image</label> <label for="bannerImages" id="drop-area"
@@ -226,7 +226,7 @@
 									Provider</h2>
 
 								<div class="data-container">
-									<div class="dashboard mt-5">
+									<div class="dashboard mt-3">
 										<div class="row">
 											<div class="col-lg-12">
 												<div class="card recent-sales overflow-auto">
@@ -278,7 +278,7 @@
 				<div id="formid">
 					<div style="">
 
-						<div class="mb-5;">
+						<div class="mb-3;">
 							<label for=""
 								style="font-size: 14px; font-family: 'Poppins', sans-serif; font-weight: 500; margin-bottom: 5px; color: rgb(110, 110, 110);">Consultant
 								Image</label> <label for="bannerImages" id="drop-area"
@@ -339,7 +339,7 @@
 									of BO / MF Form</h2>
 
 								<div class="data-container">
-									<div class="dashboard mt-5">
+									<div class="dashboard mt-3">
 										<div class="row">
 											<div class="col-lg-12">
 												<div class="card recent-sales overflow-auto">
