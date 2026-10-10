@@ -4,7 +4,6 @@ document.addEventListener("DOMContentLoaded", function () {
         .then(data => {
             if (data.status === "success") {
                 const counts = data.data;
-                console.log("data "+counts.totalSellers);
                 document.getElementById("totalSellers").textContent = counts.totalSellers;
                 document.getElementById("activeSellers").textContent = counts.activeSellers;
                 document.getElementById("inactiveSellers").textContent = counts.inactiveSellers;
