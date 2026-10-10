@@ -42,10 +42,7 @@ li {
 	list-style: none;
 }
 
-body {
-	/* background-color: rgb(244, 244, 244); */
-	font-family: "Poppins", sans-serif;
-}
+
 
 .container1 {
 	width: 100%;
@@ -138,11 +135,7 @@ body {
 	background-color: #0274be;
 }
 
-.tablebody {
-	padding: 1rem 1.8rem;
-	font-weight: 500;
-	font-size: 13.5px;
-}
+.table
 
 .cards:active {
 	border: 3px solid #0274be;

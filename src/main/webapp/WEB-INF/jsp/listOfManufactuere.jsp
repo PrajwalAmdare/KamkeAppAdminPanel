@@ -29,11 +29,7 @@
 	integrity="sha384-w1Q4orYjBQndcko6MimVbzY0tgp4pWB4lZ7lr30WKz0vr/aWKhXdBNmNb5D92v7s"
 	crossorigin="anonymous"></script>
 <style>
-body {
-	font-family: Arial, sans-serif;
-	background-color: #f4f4f4;
-	padding: 20px;
-}
+
 
 .action-button {
 	display: flex;
@@ -62,6 +58,7 @@ button:focus {
 </style>
 <link rel="stylesheet"
 	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+	<link rel="stylesheet" href="css/admin.css">
 </head>
 <body>
 	<jsp:include page="sidenav.jsp"></jsp:include>

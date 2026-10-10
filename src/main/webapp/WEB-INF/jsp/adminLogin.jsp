@@ -7,7 +7,7 @@
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Gagalin&display=swap" rel="stylesheet">
 <style>
-body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); font-family: 'Segoe UI', sans-serif; }
+
 .login-container { max-width: 500px; margin: 100px auto; background: #fff; border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.3); overflow: hidden; }
 .admin-header { background: linear-gradient(135deg, #dc3545, #8c57ff); color: white; padding: 30px; text-align: center; }
 .admin-header h2 { font-family: 'Gagalin', cursive; font-size: 2.2em; margin: 0; }
@@ -20,6 +20,7 @@ body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); font-famil
 .hidden { display: none !important; }
 .admin-badge { background: #dc3545; color: white; padding: 5px 15px; border-radius: 25px; font-size: 14px; font-weight: 600; }
 </style>
+	<link rel="stylesheet" href="css/admin.css">
 </head>
 <body>
 <div class="login-container">

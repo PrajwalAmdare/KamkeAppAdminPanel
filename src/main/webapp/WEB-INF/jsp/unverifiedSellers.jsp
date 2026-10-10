@@ -11,11 +11,7 @@
 <link rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 <style>
- body {
-   font-family: Arial, Helvetica, sans-serif;
-   background: #f4f4f4;
-   padding: 20px;
- }
+ 
  .action-btns {
    border: none;
    background: transparent;
@@ -28,6 +24,7 @@
    z-index: 1;
  }
 </style>
+	<link rel="stylesheet" href="css/admin.css">
 </head>
 <body>
  <jsp:include page="sidenav.jsp"/>
