@@ -932,7 +932,7 @@ header .search-form button i {
 /* Global Typography & Animations */
 body, html {
   font-family: 'Outfit', sans-serif !important;
-  background: linear-gradient(-45deg, var(--gradient-1), var(--gradient-2), var(--gradient-3), #fff1eb);
+  background: linear-gradient(-45deg, var(--gradient-1), var(--gradient-2), var(--gradient-3), #022d38);
   background-size: 400% 400%;
   animation: gradientBG 15s ease infinite;
   color: var(--text-dark) !important;
