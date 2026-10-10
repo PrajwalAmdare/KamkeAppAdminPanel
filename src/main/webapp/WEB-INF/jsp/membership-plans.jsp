@@ -99,13 +99,13 @@
 									id="membershipTable">
 									<thead class="table-light tableheading">
 										<tr>
-											<th>ID</th>
+											<th class="text-center" style="width: 60px;">ID</th>
 											<th>Plan For</th>
 											<th>Plan Name</th>
 											<th>Description</th>
 											<th>Price</th>
-											<th>Duration (Days)</th>
-											<th>Actions</th>
+											<th>Duration</th>
+											<th class="text-center" style="width: 120px;">Actions</th>
 										</tr>
 									</thead>
 									<tbody id="tableBody">

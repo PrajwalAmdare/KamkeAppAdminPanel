@@ -20,17 +20,17 @@
                     response.data.forEach(plan => {
                         tableContent += `
                             <tr>
-                                <td>${plan.id}</td>
-                                <td>${plan.planFor}</td>
-                                <td>${plan.planName}</td>
-                                <td>${plan.description}</td>
-                                <td>${plan.price}</td>
-                                <td>${plan.durationInDays === 0 ? "Unlimited" : plan.durationInDays}</td>
-                                <td>
-									<button onclick="editPlan(${plan.id})" class="btn btn-sm btn-outline-success mx-1">
+                                <td class="text-center fw-bold text-secondary">#${plan.id}</td>
+                                <td><span class="badge bg-light text-dark border">${plan.planFor}</span></td>
+                                <td class="fw-bold">${plan.planName}</td>
+                                <td><small>${plan.description}</small></td>
+                                <td class="text-success fw-bold">₹${plan.price}</td>
+                                <td>${plan.durationInDays === 0 ? "Unlimited" : plan.durationInDays + " Days"}</td>
+                                <td class="text-center">
+									<button onclick="editPlan(${plan.id})" class="btn btn-sm btn-light text-primary mx-1 rounded-circle" title="Edit">
 										<i class="bi bi-pencil-square"></i>
 									</button>
-									<button onclick="deletePlan(${plan.id})" class="btn btn-sm btn-outline-danger mx-1">
+									<button onclick="deletePlan(${plan.id})" class="btn btn-sm btn-light text-danger mx-1 rounded-circle" title="Delete">
 										<i class="bi bi-trash"></i>
 									</button>
                                 </td>
