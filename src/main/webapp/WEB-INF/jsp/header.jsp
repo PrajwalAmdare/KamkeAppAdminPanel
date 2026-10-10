@@ -37,6 +37,10 @@ pageEncoding="ISO-8859-1"%>
         </a>
         <i class="bi bi-list toggle-sidebar-btn"></i>
       </div>
+      
+      <div class="d-flex align-items-center d-xl-none ms-auto mr-3">
+        <i class="bi bi-search toggle-search-btn" style="font-size: 20px; cursor: pointer; color: #012970;"></i>
+      </div>
 
       <!-- Search Bar -->
       <div class="search-bar">
@@ -71,6 +75,13 @@ pageEncoding="ISO-8859-1"%>
 	const toggleSidebarBtn = document.querySelector('.toggle-sidebar-btn');
 	if (toggleSidebarBtn) {
 	  toggleSidebarBtn.addEventListener('click', handleToggleSidebar);
+	}
+	
+	const toggleSearchBtn = document.querySelector('.toggle-search-btn');
+	if (toggleSearchBtn) {
+	  toggleSearchBtn.addEventListener('click', () => {
+		document.querySelector('.search-bar').classList.toggle('search-bar-show');
+	  });
 	}
 	
 	// Universal Table Search Logic for Header Search Bar
