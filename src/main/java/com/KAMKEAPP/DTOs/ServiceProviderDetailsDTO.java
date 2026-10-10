@@ -34,6 +34,8 @@ public class ServiceProviderDetailsDTO {
     private String facebook;
     private String instagram;
     private String linkedin;
+    private String whatsapp;
+    private String about;
     private double distance;
 
     public long getServiceId() {
@@ -267,5 +269,20 @@ public class ServiceProviderDetailsDTO {
     public void setLinkedin(String linkedin) {
         this.linkedin = linkedin;
     }
-}
 
+    public String getWhatsapp() {
+        return this.whatsapp;
+    }
+
+    public void setWhatsapp(String whatsapp) {
+        this.whatsapp = whatsapp;
+    }
+
+    public String getAbout() {
+        return this.about;
+    }
+
+    public void setAbout(String about) {
+        this.about = about;
+    }
+}

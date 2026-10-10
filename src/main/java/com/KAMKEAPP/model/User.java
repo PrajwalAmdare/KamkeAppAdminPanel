@@ -17,6 +17,7 @@ package com.KAMKEAPP.model;
 
 import com.KAMKEAPP.model.Role;
 import java.util.Collection;
+import java.time.Instant;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
@@ -55,7 +56,22 @@ implements UserDetails {
     @Column(nullable=true)
     private Double walletBalance = 0.0;
     @Column(nullable=true)
+<<<<<<< HEAD
     private String razorpayFundAccountId;
+=======
+    private boolean mfaEnabled = false;
+    @Column(length=512)
+    private String mfaSecret;
+    @Column(length=512)
+    private String pendingMfaSecret;
+    @Column(length=1024)
+    private String mfaRecoveryCodeHashes;
+    @Column(length=64)
+    private String mfaChallengeHash;
+    private Instant mfaChallengeExpiresAt;
+    @Column(nullable=true)
+    private int mfaChallengeAttempts = 0;
+>>>>>>> 9b1c4c9600879a30b8fe5d1fa204f9d1d85b5257
 
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return null;
@@ -152,6 +168,7 @@ implements UserDetails {
     public void setWalletBalance(Double walletBalance) {
         this.walletBalance = walletBalance;
     }
+<<<<<<< HEAD
 
     public String getRazorpayFundAccountId() {
         return razorpayFundAccountId;
@@ -161,4 +178,62 @@ implements UserDetails {
         this.razorpayFundAccountId = razorpayFundAccountId;
     }
 }
+=======
+>>>>>>> 9b1c4c9600879a30b8fe5d1fa204f9d1d85b5257
 
+    public boolean isMfaEnabled() {
+        return mfaEnabled;
+    }
+
+    public void setMfaEnabled(boolean mfaEnabled) {
+        this.mfaEnabled = mfaEnabled;
+    }
+
+    public String getMfaSecret() {
+        return mfaSecret;
+    }
+
+    public void setMfaSecret(String mfaSecret) {
+        this.mfaSecret = mfaSecret;
+    }
+
+    public String getPendingMfaSecret() {
+        return pendingMfaSecret;
+    }
+
+    public void setPendingMfaSecret(String pendingMfaSecret) {
+        this.pendingMfaSecret = pendingMfaSecret;
+    }
+
+    public String getMfaRecoveryCodeHashes() {
+        return mfaRecoveryCodeHashes;
+    }
+
+    public void setMfaRecoveryCodeHashes(String mfaRecoveryCodeHashes) {
+        this.mfaRecoveryCodeHashes = mfaRecoveryCodeHashes;
+    }
+
+    public String getMfaChallengeHash() {
+        return mfaChallengeHash;
+    }
+
+    public void setMfaChallengeHash(String mfaChallengeHash) {
+        this.mfaChallengeHash = mfaChallengeHash;
+    }
+
+    public Instant getMfaChallengeExpiresAt() {
+        return mfaChallengeExpiresAt;
+    }
+
+    public void setMfaChallengeExpiresAt(Instant mfaChallengeExpiresAt) {
+        this.mfaChallengeExpiresAt = mfaChallengeExpiresAt;
+    }
+
+    public int getMfaChallengeAttempts() {
+        return mfaChallengeAttempts;
+    }
+
+    public void setMfaChallengeAttempts(int mfaChallengeAttempts) {
+        this.mfaChallengeAttempts = mfaChallengeAttempts;
+    }
+}

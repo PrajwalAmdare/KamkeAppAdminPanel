@@ -264,10 +264,11 @@ function saveWorkIsFor() {
 		data: JSON.stringify(requestData),
 		success: function(response) {
 			alert(response.message);			
-			$("#workIsForName").val("");
+			$("#workIsFor").val("");
 		},
-		error: function() {
-			alert("Failed to save Work Is For");
+		error: function(xhr) {
+			const message = xhr.responseJSON && xhr.responseJSON.message;
+			alert(message || `Failed to save Work Is For (HTTP ${xhr.status})`);
 		}
 	});
 }
@@ -307,8 +308,9 @@ function saveInstallmentWork() {
 			$("#installationWork").val("");
 			
 		},
-		error: function() {
-			alert("Failed to save Installation Work");
+		error: function(xhr) {
+			const message = xhr.responseJSON && xhr.responseJSON.message;
+			alert(message || `Failed to save Installation Work (HTTP ${xhr.status})`);
 		}
 	});
 }
@@ -348,8 +350,9 @@ function saveRepairingWork() {
 			$("#repairingWork").val("");
 			
 		},
-		error: function() {
-			alert("Failed to save Repairing Work");
+		error: function(xhr) {
+			const message = xhr.responseJSON && xhr.responseJSON.message;
+			alert(message || `Failed to save Repairing Work (HTTP ${xhr.status})`);
 		}
 	});
 }
@@ -389,8 +392,9 @@ function saveConsultancy() {
 			$("#consultancy").val("");
 			
 		},
-		error: function() {
-			alert("Failed to save Consultancy");
+		error: function(xhr) {
+			const message = xhr.responseJSON && xhr.responseJSON.message;
+			alert(message || `Failed to save Consultancy (HTTP ${xhr.status})`);
 		}
 	});
 }
@@ -670,4 +674,3 @@ function searchConsultancy() {
 		row.style.display = text.includes(input) ? "" : "none";
 	});
 }
-

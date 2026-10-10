@@ -16,6 +16,7 @@ package com.KAMKEAPP.model;
 import com.KAMKEAPP.model.ServiceProvider;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.util.List;
+import javax.persistence.Column;
 import javax.persistence.ElementCollection;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
@@ -35,6 +36,12 @@ public class Service {
     private String visitCharge;
     private String rateList;
     private String serviceImage;
+    @Column(columnDefinition="TEXT")
+    private String about;
+    private String linkedin;
+    private String instagram;
+    private String facebook;
+    private String whatsapp;
     @ElementCollection
     private List<String> skills;
     @ElementCollection
@@ -54,6 +61,46 @@ public class Service {
 
     public void setServiceImage(String serviceImage) {
         this.serviceImage = serviceImage;
+    }
+
+    public String getAbout() {
+        return this.about;
+    }
+
+    public void setAbout(String about) {
+        this.about = about;
+    }
+
+    public String getLinkedin() {
+        return this.linkedin;
+    }
+
+    public void setLinkedin(String linkedin) {
+        this.linkedin = linkedin;
+    }
+
+    public String getInstagram() {
+        return this.instagram;
+    }
+
+    public void setInstagram(String instagram) {
+        this.instagram = instagram;
+    }
+
+    public String getFacebook() {
+        return this.facebook;
+    }
+
+    public void setFacebook(String facebook) {
+        this.facebook = facebook;
+    }
+
+    public String getWhatsapp() {
+        return this.whatsapp;
+    }
+
+    public void setWhatsapp(String whatsapp) {
+        this.whatsapp = whatsapp;
     }
 
     public Long getId() {
@@ -144,4 +191,3 @@ public class Service {
         this.serviceProvider = serviceProvider;
     }
 }
-

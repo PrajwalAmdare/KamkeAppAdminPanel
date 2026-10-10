@@ -453,16 +453,17 @@ body {
 				<div class="col-md-6">
 					<div class="card">
 						<div class="card-body">
-							<h5 class="card-title">Sellers by Brand</h5>
+							<h5 class="card-title">Brands and Sellers <span id="totalListedBrands" class="badge badge-primary">0 brands</span></h5>
 							<table class="table table-bordered">
 								<thead>
 									<tr>
 										<th>Brand</th>
-										<th>Count</th>
+										<th>Brand Listings</th>
+										<th>Active Sellers</th>
 									</tr>
 								</thead>
 								<tbody id="sellerAnalyticsBody">
-									<tr><td colspan="2" class="text-center">Loading...</td></tr>
+									<tr><td colspan="3" class="text-center">Loading...</td></tr>
 								</tbody>
 							</table>
 						</div>

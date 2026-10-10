@@ -22,7 +22,7 @@ document.addEventListener("DOMContentLoaded", function () {
         })
         .catch(error => console.error("Error fetching data:", error));
     // Fetch Provider Analytics
-    fetch("providerAnalytics")
+    fetch("api/admin/providerAnalytics")
         .then(response => response.json())
         .then(data => {
             const tbody = document.getElementById("providerAnalyticsBody");
@@ -38,18 +38,28 @@ document.addEventListener("DOMContentLoaded", function () {
         .catch(error => console.error("Error fetching provider analytics:", error));
 
     // Fetch Seller Analytics
-    fetch("sellerAnalytics")
+    fetch("api/admin/sellerAnalytics")
         .then(response => response.json())
-        .then(data => {
+        .then(response => {
             const tbody = document.getElementById("sellerAnalyticsBody");
+            const totalListedBrands = document.getElementById("totalListedBrands");
             tbody.innerHTML = "";
-            if (data && data.length > 0) {
-                data.forEach(item => {
-                    tbody.innerHTML += `<tr><td>${item.brand || 'N/A'}</td><td>${item.count}</td></tr>`;
-                });
+            if (response.status === "success" && response.data) {
+                const data = response.data;
+                totalListedBrands.textContent = `${data.totalBrands} brands`;
+                if (Array.isArray(data.brands) && data.brands.length > 0) {
+                    data.brands.forEach(item => {
+                        tbody.innerHTML += `<tr><td>${item.brand || 'N/A'}</td><td>${item.brandListings}</td><td>${item.sellerCount}</td></tr>`;
+                    });
+                } else {
+                    tbody.innerHTML = `<tr><td colspan="3" class="text-center">No brands listed</td></tr>`;
+                }
             } else {
-                tbody.innerHTML = `<tr><td colspan="2" class="text-center">No data available</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="3" class="text-center">No data available</td></tr>`;
             }
         })
-        .catch(error => console.error("Error fetching seller analytics:", error));
+        .catch(error => {
+            document.getElementById("sellerAnalyticsBody").innerHTML = `<tr><td colspan="3" class="text-center text-danger">Error fetching brand analytics</td></tr>`;
+            console.error("Error fetching seller analytics:", error);
+        });
 });

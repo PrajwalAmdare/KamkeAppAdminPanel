@@ -72,6 +72,7 @@ public class KamkeappApplication {
                     List<Brand> brands = brandRepository.findByBrandName(dummy);
                     brandRepository.deleteAll(brands);
                 }
+<<<<<<< HEAD
                 User admin = userRepository.findByUsernameAndRole("admin", Role.ADMIN).orElse(null);
                 if (admin == null) {
                     admin = new User();
@@ -85,6 +86,20 @@ public class KamkeappApplication {
                 }
                 if (admin.getId() == null || (adminMobileNo != null && !adminMobileNo.trim().isEmpty())) {
                     userRepository.save(admin);
+=======
+                if (!userRepository.findByUsername("admin").isPresent()) {
+                    String initialAdminPassword = System.getenv("ADMIN_INITIAL_PASSWORD");
+                    if (initialAdminPassword == null || initialAdminPassword.trim().isEmpty()) {
+                        System.err.println("ADMIN_INITIAL_PASSWORD is not set; the default admin account was not created.");
+                    } else {
+                        User admin = new User();
+                        admin.setUsername("admin");
+                        admin.setPassword(passwordEncoder.encode(initialAdminPassword));
+                        admin.setRole(Role.ADMIN);
+                        admin.setEnabled(true);
+                        userRepository.save(admin);
+                    }
+>>>>>>> 9b1c4c9600879a30b8fe5d1fa204f9d1d85b5257
                 }
                 List<MembershipPlan> existingPlans = planRepository.findAll();
                 List<String> validPlans = Arrays.asList("Free Membership", "Active Membership");
@@ -98,24 +113,23 @@ public class KamkeappApplication {
                         System.err.println("Could not delete plan " + plan.getPlanName() + " due to foreign key constraints.");
                     }
                 }
-                if (!planRepository.findFirstByPlanName("Free Membership").isPresent()) {
-                    MembershipPlan freePlan = new MembershipPlan();
-                    freePlan.setPlanName("Free Membership");
-                    freePlan.setPlanFor("ALL");
-                    freePlan.setPrice(0.0);
-                    freePlan.setDurationInDays(36500);
-                    freePlan.setDescription("Free access to platform");
-                    planRepository.save(freePlan);
-                }
-                if (!planRepository.findFirstByPlanName("Active Membership").isPresent()) {
-                    MembershipPlan activePlan = new MembershipPlan();
-                    activePlan.setPlanName("Active Membership");
-                    activePlan.setPlanFor("SERVICE_PROVIDER");
-                    activePlan.setPrice(150.0);
-                    activePlan.setDurationInDays(30);
-                    activePlan.setDescription("Promotional Partner benefits");
-                    planRepository.save(activePlan);
-                }
+                MembershipPlan freePlan = planRepository.findFirstByPlanName("Free Membership")
+                        .orElseGet(MembershipPlan::new);
+                freePlan.setPlanName("Free Membership");
+                freePlan.setPlanFor("ALL");
+                freePlan.setPrice(0.0);
+                freePlan.setDurationInDays(0);
+                freePlan.setDescription("Free platform access with no expiry");
+                planRepository.save(freePlan);
+
+                MembershipPlan activePlan = planRepository.findFirstByPlanName("Active Membership")
+                        .orElseGet(MembershipPlan::new);
+                activePlan.setPlanName("Active Membership");
+                activePlan.setPlanFor("SERVICE_PROVIDER");
+                activePlan.setPrice(150.0);
+                activePlan.setDurationInDays(30);
+                activePlan.setDescription("Promotional Partner benefits");
+                planRepository.save(activePlan);
             }
             catch (Exception e) {
                 System.err.println("Error initializing data: " + e.getMessage());
@@ -123,4 +137,3 @@ public class KamkeappApplication {
         };
     }
 }
-

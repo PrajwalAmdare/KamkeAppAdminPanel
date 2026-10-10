@@ -41,18 +41,44 @@ body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); font-famil
             <input type="password" id="password" class="form-control" placeholder=" Password">
         </div>
         
+<<<<<<< HEAD
         <!-- OTP Flow (Hidden by default) -->
         <div id="otpSection" class="mb-3 hidden">
             <input type="text" id="otpField" class="form-control" placeholder=" Enter 4-digit OTP" inputmode="numeric" autocomplete="one-time-code" maxlength="4">
+=======
+        <div id="mfaSection" class="mb-3 hidden">
+            <p id="mfaInstructions"></p>
+            <div id="mfaSetup" class="alert alert-info hidden">
+                <p>Add this account to Google Authenticator, Microsoft Authenticator, or another TOTP app using the key below.</p>
+                <label for="mfaSecret"><strong>Authenticator setup key</strong></label>
+                <input type="text" id="mfaSecret" class="form-control" readonly>
+                <p class="mt-2 mb-0">Enter the current 6-digit code from your authenticator app.</p>
+            </div>
+            <input type="text" id="mfaCode" class="form-control" placeholder="Authenticator code or recovery code" autocomplete="one-time-code" maxlength="64">
+            <div id="recoveryCodesPanel" class="alert alert-warning mt-3 hidden">
+                <strong>Save these one-time recovery codes now.</strong>
+                <p>They are shown only once. Store them somewhere secure.</p>
+                <pre id="recoveryCodes"></pre>
+            </div>
+            <button type="button" id="verifyMfaBtn" class="btn-admin mt-3">Verify and continue</button>
+>>>>>>> 9b1c4c9600879a30b8fe5d1fa204f9d1d85b5257
         </div>
         
         <!-- Buttons -->
         <div class="mb-3">
+<<<<<<< HEAD
             <button id="loginBtn" class="btn-admin"> Admin Login</button>
         </div>
         
         <div class="text-center">
             <small class="text-muted" id="helpText">An OTP is sent after password verification</small>
+=======
+            <button id="loginBtn" class="btn-admin">Admin Login</button>
+        </div>
+        
+        <div class="text-center">
+            <small class="text-muted" id="helpText">An authenticator code is required after password verification.</small>
+>>>>>>> 9b1c4c9600879a30b8fe5d1fa204f9d1d85b5257
         </div>
     </div>
 </div>
@@ -64,17 +90,32 @@ body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); font-famil
 
     const usernameInput = document.getElementById('username');
     const passwordInput = document.getElementById('password');
-    const otpField = document.getElementById('otpField');
     const loginBtn = document.getElementById('loginBtn');
+<<<<<<< HEAD
     const otpSection = document.getElementById('otpSection');
     const loginSubtitle = document.getElementById('loginSubtitle');
     const helpText = document.getElementById('helpText');
 
     let otpSent = false;
 
+=======
+    const mfaSection = document.getElementById('mfaSection');
+    const mfaInstructions = document.getElementById('mfaInstructions');
+    const mfaSetup = document.getElementById('mfaSetup');
+    const mfaSecret = document.getElementById('mfaSecret');
+    const mfaCode = document.getElementById('mfaCode');
+    const verifyMfaBtn = document.getElementById('verifyMfaBtn');
+    const recoveryCodesPanel = document.getElementById('recoveryCodesPanel');
+    const recoveryCodes = document.getElementById('recoveryCodes');
+    const loginSubtitle = document.getElementById('loginSubtitle');
+    let mfaChallengeToken = null;
+    
+    // 1. PASSWORD LOGIN (Username/Email)
+>>>>>>> 9b1c4c9600879a30b8fe5d1fa204f9d1d85b5257
     loginBtn.onclick = async () => {
         try {
             loginBtn.disabled = true;
+<<<<<<< HEAD
             if (!otpSent) {
                 const username = usernameInput.value.trim();
                 const password = passwordInput.value;
@@ -119,12 +160,38 @@ body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); font-famil
                 await handleLoginResponse(response);
             }
         } catch (e) {
+=======
+            loginBtn.innerHTML = ' Authenticating...';
+            
+            const payload = { username, password, role: 'ADMIN' };
+            
+            const res = await fetch(`api/auth/loginByOTPorPassword`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            
+            const data = await res.json();
+            if (!res.ok) {
+                throw new Error(data.message || `Login failed (${res.status})`);
+            }
+            if (data.status === 'mfa_setup_required' || data.status === 'mfa_required') {
+                beginMfaChallenge(data);
+                return;
+            }
+            if (data.status !== 'success') {
+                throw new Error(data.message || 'Login failed');
+            }
+            completeLogin(data.data);
+        } catch(e) {
+>>>>>>> 9b1c4c9600879a30b8fe5d1fa204f9d1d85b5257
             alert('Login error: ' + e.message);
         } finally {
             loginBtn.disabled = false;
             loginBtn.innerHTML = otpSent ? ' Verify OTP' : ' Admin Login';
         }
     };
+<<<<<<< HEAD
 
     otpField.onkeypress = (e) => {
         if (e.key === 'Enter' && otpField.value.length === 4) {
@@ -156,14 +223,99 @@ body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); font-famil
             
             alert(` Welcome Admin!`);
             setTimeout(() => window.location.href = 'index', 1000);
-        } else {
-            alert(data.message || 'Login failed');
+=======
+    
+    function beginMfaChallenge(response) {
+        const data = response.data || {};
+        mfaChallengeToken = data.challengeToken;
+        if (!mfaChallengeToken) {
+            throw new Error('The server did not return a valid MFA challenge.');
         }
+        loginBtn.classList.add('hidden');
+        usernameInput.disabled = true;
+        passwordInput.disabled = true;
+        mfaSection.classList.remove('hidden');
+        if (data.mfaSetupRequired) {
+            mfaInstructions.textContent = 'Authenticator setup is required before admin access is enabled.';
+            mfaSetup.classList.remove('hidden');
+            mfaSecret.value = data.secret || '';
+            loginSubtitle.textContent = 'Set up administrator authenticator';
+>>>>>>> 9b1c4c9600879a30b8fe5d1fa204f9d1d85b5257
+        } else {
+            mfaInstructions.textContent = 'Enter the current code from your authenticator app. A one-time recovery code can be used if needed.';
+            loginSubtitle.textContent = 'Administrator verification';
+        }
+        mfaCode.focus();
     }
+<<<<<<< HEAD
     
 
+=======
+
+    verifyMfaBtn.onclick = async () => {
+        if (!mfaChallengeToken || !mfaCode.value.trim()) {
+            alert('Enter an authenticator or recovery code.');
+            return;
+        }
+        verifyMfaBtn.disabled = true;
+        verifyMfaBtn.textContent = 'Verifying...';
+        try {
+            const res = await fetch(`${API_BASE}/admin/mfa/verify`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    challengeToken: mfaChallengeToken,
+                    code: mfaCode.value.trim()
+                })
+            });
+            const data = await res.json();
+            if (!res.ok || data.status !== 'success') {
+                throw new Error(data.message || `MFA verification failed (${res.status})`);
+            }
+            const result = data.data || {};
+            if (Array.isArray(result.recoveryCodes) && result.recoveryCodes.length) {
+                recoveryCodes.textContent = result.recoveryCodes.join('\n');
+                recoveryCodesPanel.classList.remove('hidden');
+                verifyMfaBtn.classList.add('hidden');
+                mfaCode.classList.add('hidden');
+                mfaInstructions.textContent = 'Authenticator enabled successfully. Save the recovery codes, then continue to the admin panel.';
+                const continueButton = document.createElement('button');
+                continueButton.type = 'button';
+                continueButton.className = 'btn-admin mt-3';
+                continueButton.textContent = 'Continue to Admin Panel';
+                continueButton.onclick = () => completeLogin(result.user);
+                recoveryCodesPanel.after(continueButton);
+            } else {
+                completeLogin(result.user);
+            }
+        } catch (e) {
+            alert(e.message);
+        } finally {
+            verifyMfaBtn.disabled = false;
+            verifyMfaBtn.textContent = 'Verify and continue';
+        }
+    };
+
+    function completeLogin(user) {
+        if (!user || !user.id) {
+            alert('The server returned an incomplete admin login response.');
+            return;
+        }
+        localStorage.removeItem('jwtToken');
+        localStorage.removeItem('userRole');
+        localStorage.removeItem('userId');
+        localStorage.removeItem('loginTime');
+        window.location.href = 'index';
+    }
+    
+    // INIT
+>>>>>>> 9b1c4c9600879a30b8fe5d1fa204f9d1d85b5257
     usernameInput.focus();
+    localStorage.removeItem('jwtToken');
+    localStorage.removeItem('userRole');
+    localStorage.removeItem('userId');
     localStorage.removeItem('loginTime');
+<<<<<<< HEAD
     console.log(' Admin Login Ready! API:', API_BASE);
     
     document.addEventListener('keypress', (e) => {
@@ -171,7 +323,12 @@ body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); font-famil
             if (otpSent && otpField.value.length === 4) loginBtn.click();
             else loginBtn.click();
         }
+=======
+    mfaCode.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') verifyMfaBtn.click();
+>>>>>>> 9b1c4c9600879a30b8fe5d1fa204f9d1d85b5257
     });
+    console.log('Admin MFA login ready.');
 })();
 </script>
 </body>
