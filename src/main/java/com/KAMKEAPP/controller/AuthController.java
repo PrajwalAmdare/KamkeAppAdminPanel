@@ -567,9 +567,6 @@ public class AuthController {
                 return ResponseEntity.ok(new ApiResponse("success", "Login successful", response));
             }
             if (req.getUsername() != null && req.getPassword() != null) {
-                if (Role.ADMIN.equals(req.getRole())) {
-                    return this.unauthorized("Admin login requires password verification followed by OTP.");
-                }
                 Optional<User> found = this.userRepository.findByUsernameAndRole(req.getUsername(), req.getRole());
                 if (!found.isPresent()) {
                     return this.unauthorized("User not found");
