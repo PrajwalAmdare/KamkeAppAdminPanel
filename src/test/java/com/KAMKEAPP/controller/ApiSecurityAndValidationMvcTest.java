@@ -89,9 +89,17 @@ class ApiSecurityAndValidationMvcTest {
     @Test
     @WithMockUser(roles = "ADMIN")
     void adminCanOpenMemberSummary() throws Exception {
+        User admin = new User();
+        admin.setId(1L);
+        admin.setRole(com.KAMKEAPP.model.Role.ADMIN);
+        admin.setEnabled(true);
+        admin.setMfaEnabled(true);
+        when(userRepository.findById(1L)).thenReturn(java.util.Optional.of(admin));
         when(userRepository.findAll()).thenReturn(Collections.emptyList());
 
-        mvc.perform(get("/api/admin/reports/members-summary"))
+        mvc.perform(get("/api/admin/reports/members-summary")
+                .sessionAttr("adminUserId", 1L)
+                .sessionAttr("adminMfaAuthenticated", true))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.total").value(0))
                 .andExpect(jsonPath("$.data.active").value(0))
