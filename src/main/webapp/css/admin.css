@@ -6,6 +6,8 @@
 	url('https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..900;1,400..900&display=swap')
 	;
 
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
 :root {
 	scroll-behavior: smooth;
 	--primary: #078ab8;
@@ -907,14 +909,11 @@ header .search-form button i {
 	.chart-div {
 		height: 350px;
 	}
-	}
 }
 
 /* ========================================================================= */
 /* 🚀 PROFESSIONAL KAMKE LIGHT MODE ADMIN DASHBOARD 🚀 */
 /* ========================================================================= */
-
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
 :root {
   --kamke-deep: #055367;
