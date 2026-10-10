@@ -983,7 +983,7 @@ tbody tr {
   transition: background-color 0.15s ease;
 }
 tbody tr:hover {
-  background-color: #f8f9fa !important;
+  background-color: var(--kamke-light) !important;
   transform: none !important;
   box-shadow: none !important;
 }
