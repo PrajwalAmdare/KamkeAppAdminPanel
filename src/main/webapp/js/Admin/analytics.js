@@ -4,14 +4,14 @@ $(document).ready(function() {
 });
 
 function loadProvidersAnalytics() {
-    $.get("api/admin/countProvidersByService", function(response) {
+    $.get("api/admin/providerAnalytics", function(response) {
         let tableContent = "";
         
-        if (response.status === "success" && response.data && response.data.length > 0) {
-            response.data.forEach(item => {
+        if (response && response.length > 0) {
+            response.forEach(item => {
                 tableContent += `
                     <tr>
-                        <td class="fw-bold">${item.serviceName}</td>
+                        <td class="fw-bold">${item.service}</td>
                         <td class="text-center"><span class="badge bg-info text-dark border">${item.count} Providers</span></td>
                     </tr>`;
             });
@@ -26,7 +26,7 @@ function loadProvidersAnalytics() {
 }
 
 function loadBrandAnalytics() {
-    $.get("api/admin/getBrandAndSellerAnalytics", function(response) {
+    $.get("api/admin/sellerAnalytics", function(response) {
         let tableContent = "";
         
         if (response.status === "success" && response.data && response.data.brands.length > 0) {
