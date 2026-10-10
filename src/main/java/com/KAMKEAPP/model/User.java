@@ -68,7 +68,7 @@ implements UserDetails {
     private String mfaChallengeHash;
     private Instant mfaChallengeExpiresAt;
     @Column(nullable=true)
-    private int mfaChallengeAttempts = 0;
+    private Integer mfaChallengeAttempts = 0;
 
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return null;
@@ -222,11 +222,11 @@ implements UserDetails {
         this.mfaChallengeExpiresAt = mfaChallengeExpiresAt;
     }
 
-    public int getMfaChallengeAttempts() {
+    public Integer getMfaChallengeAttempts() {
         return mfaChallengeAttempts;
     }
 
-    public void setMfaChallengeAttempts(int mfaChallengeAttempts) {
+    public void setMfaChallengeAttempts(Integer mfaChallengeAttempts) {
         this.mfaChallengeAttempts = mfaChallengeAttempts;
     }
 }
