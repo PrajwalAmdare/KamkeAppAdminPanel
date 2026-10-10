@@ -967,15 +967,17 @@ h1, h2, h3, h4, h5, h6, .card-title, .pagetitle h1 {
   background-color: #f8f9fa !important;
   color: var(--text-muted) !important;
   border-bottom: 2px solid var(--border-color) !important;
-  padding: 15px 20px !important;
+  padding: 10px 12px !important;
   font-weight: 600 !important;
   text-transform: uppercase;
-  font-size: 0.85rem !important;
+  font-size: 0.75rem !important;
   letter-spacing: 0.5px;
   position: sticky;
   top: 0;
   z-index: 10;
   box-shadow: 0 2px 0 0 var(--border-color);
+  white-space: normal !important;
+  word-wrap: break-word;
 }
 tbody tr {
   background-color: var(--bg-surface) !important;
@@ -988,11 +990,13 @@ tbody tr:hover {
   box-shadow: none !important;
 }
 tbody td {
-  padding: 16px 20px !important;
+  padding: 10px 12px !important;
   vertical-align: middle !important;
   color: var(--text-main);
   border: none !important;
-  font-size: 0.95rem;
+  font-size: 0.85rem;
+  white-space: normal !important;
+  word-break: break-word;
 }
 
 /* Buttons */
