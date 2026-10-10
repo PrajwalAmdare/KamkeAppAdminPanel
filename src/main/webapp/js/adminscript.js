@@ -9,12 +9,14 @@ const searchIcon = document.getElementById("searchIcon");
         }
 
 
-        searchIcon.addEventListener("click", function () {
-            const isInputVisible = window.getComputedStyle(document.querySelector(".top-search-div input")).display !== "none";
-            if (!isInputVisible) {
-                openModal();
-            }
-        });
+        if (searchIcon) {
+            searchIcon.addEventListener("click", function () {
+                const isInputVisible = window.getComputedStyle(document.querySelector(".top-search-div input")).display !== "none";
+                if (!isInputVisible) {
+                    openModal();
+                }
+            });
+        }
 
 
         function openModal() {

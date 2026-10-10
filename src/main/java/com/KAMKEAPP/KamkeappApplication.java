@@ -56,7 +56,7 @@ public class KamkeappApplication {
                 if (!path.endsWith("/")) {
                     path = path + "/";
                 }
-                registry.addResourceHandler(new String[]{"/uploads/**"}).addResourceLocations(new String[]{"file:" + path});
+                registry.addResourceHandler(new String[]{"/uploads/**"}).addResourceLocations(new String[]{"file:" + path, "/uploads/"});
             }
         };
     }
