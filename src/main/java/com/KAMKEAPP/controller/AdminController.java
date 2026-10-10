@@ -70,6 +70,7 @@ import com.KAMKEAPP.service.ManufacturerService;
 import com.KAMKEAPP.service.SellerService;
 import com.KAMKEAPP.service.ServiceProviderService;
 import com.KAMKEAPP.service.UserService;
+import com.KAMKEAPP.service.WalletService;
 import com.KAMKEAPP.util.FileStorageException;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -96,7 +97,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping(value={"/api/admin"})
-@PreAuthorize(value="hasAuthority('ADMIN')")
+@PreAuthorize(value="hasAnyAuthority('ADMIN', 'ROLE_ADMIN')")
 public class AdminController {
     @Autowired
     private CustomerService customerService;
@@ -133,6 +134,8 @@ public class AdminController {
     @Autowired
     private WithdrawalRequestRepository withdrawalRequestRepository;
     @Autowired
+    private WalletService walletService;
+    @Autowired
     private UserRepository userRepository;
     @Autowired
     private UserMembershipRepository userMembershipRepository;
@@ -153,15 +156,13 @@ public class AdminController {
         try {
             Optional reqOpt = this.withdrawalRequestRepository.findById(id);
             if (reqOpt.isPresent()) {
-                Optional<User> userOpt;
                 WithdrawalRequest request = (WithdrawalRequest)reqOpt.get();
-                if ("REJECTED".equalsIgnoreCase(status) && !"REJECTED".equalsIgnoreCase(request.getStatus()) && (userOpt = this.userService.findById(request.getUserId())).isPresent()) {
-                    User user = userOpt.get();
-                    user.setWalletBalance(user.getWalletBalance() + request.getAmount());
-                    this.userService.save(user);
+                if ("REJECTED".equalsIgnoreCase(status)) {
+                    this.walletService.refundWithdrawal(request);
+                } else {
+                    request.setStatus(status.toUpperCase());
+                    this.withdrawalRequestRepository.save(request);
                 }
-                request.setStatus(status.toUpperCase());
-                this.withdrawalRequestRepository.save(request);
                 return ResponseEntity.ok(new ApiResponse("success", "Withdrawal request status updated to " + status, request));
             }
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("error", "Withdrawal request not found", null));
@@ -683,6 +684,7 @@ public class AdminController {
     }
 
     @GetMapping(value={"/getAllServiceOrConsultantFor"})
+    @PreAuthorize(value="hasAnyAuthority('ADMIN', 'ROLE_ADMIN', 'CUSTOMER', 'ROLE_CUSTOMER')")
     public ResponseEntity<ApiResponse> getAllServiceOrConsultantFor() {
         List<ServiceOrConsultantFor> services = this.userService.getAllServiceOrConsultantFor();
         List responseList = services.stream().map(service -> {

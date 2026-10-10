@@ -11,12 +11,11 @@
 package com.KAMKEAPP.service;
 
 import com.KAMKEAPP.model.MembershipPlan;
-import com.KAMKEAPP.model.ReferralHistory;
 import com.KAMKEAPP.model.Role;
 import com.KAMKEAPP.model.User;
 import com.KAMKEAPP.model.UserMembership;
+import com.KAMKEAPP.model.UserMembership;
 import com.KAMKEAPP.repo.MembershipPlanRepository;
-import com.KAMKEAPP.repo.ReferralHistoryRepository;
 import com.KAMKEAPP.repo.UserMembershipRepository;
 import com.KAMKEAPP.repo.UserRepository;
 import com.razorpay.Order;
@@ -29,6 +28,7 @@ import javax.xml.bind.DatatypeConverter;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class PaymentService {
@@ -41,13 +41,15 @@ public class PaymentService {
     private final MembershipPlanRepository planRepo;
     private final UserMembershipRepository membershipRepo;
     private final UserRepository userRepo;
-    private final ReferralHistoryRepository referralRepo;
+    private final MembershipService membershipService;
+    private final WalletService walletService;
 
-    public PaymentService(MembershipPlanRepository planRepo, UserMembershipRepository membershipRepo, UserRepository userRepo, ReferralHistoryRepository referralRepo) {
+    public PaymentService(MembershipPlanRepository planRepo, UserMembershipRepository membershipRepo, UserRepository userRepo, MembershipService membershipService, WalletService walletService) {
         this.planRepo = planRepo;
         this.membershipRepo = membershipRepo;
         this.userRepo = userRepo;
-        this.referralRepo = referralRepo;
+        this.membershipService = membershipService;
+        this.walletService = walletService;
     }
 
     public Order createRazorpayOrder(Long planId, Long userId, Role role) throws Exception {
@@ -71,39 +73,21 @@ public class PaymentService {
         return order;
     }
 
+    @Transactional
     public boolean payWithWallet(Long planId, Long userId, Role role) {
-        MembershipPlan plan = this.planRepo.findById(planId).orElse(null);
-        User user = this.userRepo.findById(userId).orElse(null);
-        if (plan == null || user == null) {
+        try {
+            User user = this.userRepo.findById(userId).orElse(null);
+            if (user == null || user.getRole() != role) {
+                return false;
+            }
+            this.walletService.payMembershipFromWallet(userId, planId);
+            return true;
+        } catch (InsufficientBalanceException ex) {
             return false;
         }
-        if (user.getWalletBalance() != null && user.getWalletBalance() >= plan.getPrice()) {
-            LocalDate existingEnd;
-            user.setWalletBalance(user.getWalletBalance() - plan.getPrice());
-            this.userRepo.save(user);
-            UserMembership um = new UserMembership();
-            um.setUserId(userId);
-            um.setPlan(plan);
-            um.setOrderId("WALLET_" + System.currentTimeMillis());
-            um.setPaymentId("WALLET_" + System.currentTimeMillis());
-            um.setStatus("ACTIVE");
-            um.setPlanFor(plan.getPlanFor());
-            um.setAmountPaid(plan.getPrice());
-            um.setRole(role);
-            um.setFreeTrial(false);
-            LocalDate startDate = LocalDate.now();
-            Optional<UserMembership> existing = this.membershipRepo.findTopByUserIdAndRoleAndStatusIgnoreCaseOrderByIdDesc(um.getUserId(), um.getRole(), "ACTIVE");
-            if (existing.isPresent() && (existingEnd = existing.get().getEndDate()) != null && existingEnd.isAfter(startDate)) {
-                startDate = existingEnd;
-            }
-            um.setStartDate(startDate);
-            um.setEndDate(startDate.plusDays(plan.getDurationInDays()));
-            this.membershipRepo.save(um);
-            return true;
-        }
-        return false;
     }
 
+    @Transactional
     public boolean verifyPayment(String orderId, String paymentId, String signature) throws Exception {
         String payload = orderId + "|" + paymentId;
         Mac mac = Mac.getInstance("HmacSHA256");
@@ -112,33 +96,8 @@ public class PaymentService {
         String genSign = DatatypeConverter.printHexBinary(mac.doFinal(payload.getBytes())).toLowerCase();
         boolean verified = genSign.equals(signature);
         if (verified) {
-            LocalDate existingEnd;
             UserMembership um = this.membershipRepo.findByOrderId(orderId).orElseThrow(() -> new RuntimeException("Membership not found for orderId: " + orderId));
-            MembershipPlan plan = um.getPlan();
-            um.setStatus("ACTIVE");
-            um.setOrderId(orderId);
-            um.setPaymentId(paymentId);
-            LocalDate startDate = LocalDate.now();
-            Optional<UserMembership> existing = this.membershipRepo.findTopByUserIdAndRoleAndStatusIgnoreCaseOrderByIdDesc(um.getUserId(), um.getRole(), "ACTIVE");
-            if (existing.isPresent() && (existingEnd = existing.get().getEndDate()) != null && existingEnd.isAfter(startDate)) {
-                startDate = existingEnd;
-            }
-            um.setStartDate(startDate);
-            um.setEndDate(startDate.plusDays(plan.getDurationInDays()));
-            this.membershipRepo.save(um);
-            if (um.getRole() == Role.SERVICE_PROVIDER || um.getRole() == Role.SELLER || um.getRole() == Role.MANUFACTURER) {
-                this.userRepo.findById(um.getUserId()).ifPresent(user -> {
-                    if (user.getReferredByCode() != null && !user.getReferredByCode().isEmpty()) {
-                        this.userRepo.findByReferralCode(user.getReferredByCode()).ifPresent(referrer -> {
-                            double bonus = plan.getPrice() * 0.2;
-                            referrer.setWalletBalance((referrer.getWalletBalance() == null ? 0.0 : referrer.getWalletBalance()) + bonus);
-                            this.userRepo.save(referrer);
-                            ReferralHistory history = new ReferralHistory(referrer.getReferralCode(), user.getId(), bonus, "Referral Bonus for membership activation");
-                            this.referralRepo.save(history);
-                        });
-                    }
-                });
-            }
+            this.membershipService.onPaymentConfirmed(um.getUserId(), um.getId(), paymentId);
         }
         return verified;
     }
@@ -156,6 +115,12 @@ public class PaymentService {
             entity = payload.getJSONObject("payload").getJSONObject("refund").getJSONObject("entity");
             paymentId = entity.getString("payment_id");
             this.updateStatusByPaymentId(paymentId, "REFUND_FAILED");
+        }
+        if ("subscription.charged".equals(event)) {
+            JSONObject payloadData = payload.getJSONObject("payload");
+            String subscriptionId = payloadData.getJSONObject("subscription").getJSONObject("entity").getString("id");
+            String chargedPaymentId = payloadData.getJSONObject("payment").getJSONObject("entity").getString("id");
+            this.membershipService.onSubscriptionCharged(subscriptionId, chargedPaymentId);
         }
     }
 

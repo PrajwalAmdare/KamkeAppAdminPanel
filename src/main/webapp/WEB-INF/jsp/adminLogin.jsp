@@ -27,13 +27,13 @@ body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); font-famil
     <div class="admin-header">
         <div class="admin-badge mb-3"> ADMIN PORTAL</div>
         <h2>Admin Login</h2>
-        <p class="mb-0 opacity-75" id="loginSubtitle">Username/Email + Password</p>
+        <p class="mb-0 opacity-75" id="loginSubtitle">Password, then SMS verification</p>
     </div>
     
     <!-- Admin Form -->
     <div class="form-section">
         <div class="mb-4">
-            <input type="text" id="username" class="form-control mb-3" placeholder="Username / Email / Mobile">
+            <input type="text" id="username" class="form-control mb-3" placeholder="Admin username">
         </div>
         
         <!-- Password Field (Always visible) -->
@@ -43,17 +43,16 @@ body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); font-famil
         
         <!-- OTP Flow (Hidden by default) -->
         <div id="otpSection" class="mb-3 hidden">
-            <input type="text" id="otpField" class="form-control" placeholder=" Enter 6-digit OTP" maxlength="6">
+            <input type="text" id="otpField" class="form-control" placeholder=" Enter 4-digit OTP" inputmode="numeric" autocomplete="one-time-code" maxlength="4">
         </div>
         
         <!-- Buttons -->
-        <div class="mb-3 d-flex gap-2">
-            <button id="loginBtn" class="btn-admin flex-fill"> Admin Login</button>
-            <button id="sendOtpBtn" class="btn-otp hidden"> Send OTP</button>
+        <div class="mb-3">
+            <button id="loginBtn" class="btn-admin"> Admin Login</button>
         </div>
         
         <div class="text-center">
-            <small class="text-muted" id="helpText">Or use mobile + OTP</small>
+            <small class="text-muted" id="helpText">An OTP is sent after password verification</small>
         </div>
     </div>
 </div>
@@ -67,93 +66,75 @@ body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); font-famil
     const passwordInput = document.getElementById('password');
     const otpField = document.getElementById('otpField');
     const loginBtn = document.getElementById('loginBtn');
-    const sendOtpBtn = document.getElementById('sendOtpBtn');
     const otpSection = document.getElementById('otpSection');
     const loginSubtitle = document.getElementById('loginSubtitle');
     const helpText = document.getElementById('helpText');
-    
+
     let otpSent = false;
-    
-    // 1. PASSWORD LOGIN (Username/Email)
+
     loginBtn.onclick = async () => {
-        const username = usernameInput.value.trim();
-        const password = passwordInput.value.trim();
-        
-        if (!username || !password) {
-            alert('Enter username/email and password');
-            return;
-        }
-        
         try {
             loginBtn.disabled = true;
-            loginBtn.innerHTML = ' Authenticating...';
-            
-            const payload = { username, password, role: 'ADMIN' };
-            
-            const res = await fetch(`api/auth/loginByOTPorPassword`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
-            
-            await handleLoginResponse(res);
-        } catch(e) {
+            if (!otpSent) {
+                const username = usernameInput.value.trim();
+                const password = passwordInput.value;
+                if (!username || !password) {
+                    alert('Enter your admin username and password');
+                    return;
+                }
+
+                loginBtn.innerHTML = ' Checking password...';
+                const response = await fetch(`${API_BASE}/admin/login/step1`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await response.json();
+                if (!response.ok || data.status !== 'success') {
+                    alert(data.message || 'Password verification failed');
+                    return;
+                }
+
+                otpSent = true;
+                usernameInput.disabled = true;
+                passwordInput.parentElement.classList.add('hidden');
+                otpSection.classList.remove('hidden');
+                loginSubtitle.textContent = 'Password verified';
+                helpText.textContent = 'Enter the verification code sent to the admin mobile';
+                loginBtn.innerHTML = ' Verify OTP';
+                otpField.focus();
+            } else {
+                const otp = otpField.value.trim();
+                if (!/^\d{4}$/.test(otp)) {
+                    alert('Enter the verification code from your SMS');
+                    return;
+                }
+
+                loginBtn.innerHTML = ' Verifying OTP...';
+                const response = await fetch(`${API_BASE}/admin/login/step2`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ otp })
+                });
+                await handleLoginResponse(response);
+            }
+        } catch (e) {
             alert('Login error: ' + e.message);
         } finally {
             loginBtn.disabled = false;
-            loginBtn.innerHTML = ' Admin Login';
+            loginBtn.innerHTML = otpSent ? ' Verify OTP' : ' Admin Login';
         }
     };
-    
-    // 2. SEND OTP (Mobile only)
-    sendOtpBtn.onclick = async () => {
-        const mobile = usernameInput.value.trim().replace(/\D/g, '');
-        
-        if (mobile.length !== 10) {
-            alert('Enter exactly 10 digits mobile number');
-            usernameInput.focus();
-            return;
-        }
-        
-        try {
-            sendOtpBtn.disabled = true;
-            sendOtpBtn.innerHTML = 'Sending...';
-            
-            console.log(` POST: ${API_BASE}/otpForCustomer?mobileNo=${mobile}`);
-            
-            const res = await fetch(`api/auth/otpForCustomer?mobileNo=${mobile}`, {
-                method: 'POST',
-                headers: { 
-                    'Content-Type': 'application/json'
-                } // Body for @RequestBody if needed
-            });
-            
-            if (!res.ok) {
-                alert(`Send OTP failed: ${res.status}`);
-                return;
-            }
-            
-            const data = await res.json();
-            if (data.status === 'SUCCESS') {
-                alert(` OTP sent to ${mobile}`);
-                otpSent = true;
-                passwordInput.style.display = 'none';
-                otpSection.classList.remove('hidden');
-                otpField.focus();
-                loginBtn.innerHTML = ' Verify OTP & Login';
-            }
-        } catch(e) {
-            alert('Send OTP error: ' + e.message);
-        } finally {
-            sendOtpBtn.disabled = false;
-            sendOtpBtn.innerHTML = ' Send OTP';
-        }
-    };
-    
-    // 3. OTP LOGIN
+
     otpField.onkeypress = (e) => {
-        if (e.key === 'Enter' && otpField.value.length === 6) {
+        if (e.key === 'Enter' && otpField.value.length === 4) {
             loginBtn.click();
+        }
+    };
+
+    otpField.oninput = () => {
+        if (otpField.value.length >= 4) {
+            otpField.value = otpField.value.slice(0, 4);
         }
     };
     
@@ -180,30 +161,14 @@ body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); font-famil
         }
     }
     
-    // Detect mobile number  Show OTP option
-    usernameInput.oninput = () => {
-        const value = usernameInput.value.trim().replace(/\D/g, '');
-        const isMobile = value.length === 10;
-        
-        if (isMobile && !otpSent) {
-            sendOtpBtn.classList.remove('hidden');
-            loginSubtitle.textContent = 'Mobile detected - Use OTP or Password';
-            helpText.textContent = 'Enter password above OR click Send OTP';
-        } else {
-            sendOtpBtn.classList.add('hidden');
-            loginSubtitle.textContent = 'Username/Email + Password';
-            helpText.textContent = 'Or use mobile + OTP';
-        }
-    };
-    
-    // INIT
+
     usernameInput.focus();
     localStorage.removeItem('loginTime');
     console.log(' Admin Login Ready! API:', API_BASE);
     
     document.addEventListener('keypress', (e) => {
         if (e.key === 'Enter') {
-            if (otpSent) otpField.value.length === 6 && loginBtn.click();
+            if (otpSent && otpField.value.length === 4) loginBtn.click();
             else loginBtn.click();
         }
     });

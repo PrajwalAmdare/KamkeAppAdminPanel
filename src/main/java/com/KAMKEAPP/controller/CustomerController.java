@@ -81,7 +81,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping(value={"/api/customer"})
-@PreAuthorize(value="hasAuthority('CUSTOMER')")
+@PreAuthorize(value="hasAnyAuthority('CUSTOMER', 'ROLE_CUSTOMER')")
 public class CustomerController {
     @Value(value="${upload.directory}")
     private String uploadDirectory;

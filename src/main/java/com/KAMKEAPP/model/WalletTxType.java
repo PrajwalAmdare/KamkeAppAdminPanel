@@ -1,0 +1,11 @@
+package com.KAMKEAPP.model;
+
+public enum WalletTxType {
+    CREDIT,
+    DEBIT,
+    OPENING_BALANCE,
+    REFERRAL_INCOME,
+    WITHDRAWAL,
+    WITHDRAWAL_REFUND,
+    MEMBERSHIP_PAYMENT
+}

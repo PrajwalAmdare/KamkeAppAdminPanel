@@ -40,6 +40,8 @@ public class UserMembership {
     @Column(nullable=true)
     private Role role;
     private String orderId;
+    private String subscriptionId;
+    private Integer billingMonths;
     private String paymentId;
     private String status;
     private double amountPaid;
@@ -96,6 +98,22 @@ public class UserMembership {
 
     public void setOrderId(String orderId) {
         this.orderId = orderId;
+    }
+
+    public String getSubscriptionId() {
+        return subscriptionId;
+    }
+
+    public void setSubscriptionId(String subscriptionId) {
+        this.subscriptionId = subscriptionId;
+    }
+
+    public Integer getBillingMonths() {
+        return billingMonths;
+    }
+
+    public void setBillingMonths(Integer billingMonths) {
+        this.billingMonths = billingMonths;
     }
 
     public String getPaymentId() {

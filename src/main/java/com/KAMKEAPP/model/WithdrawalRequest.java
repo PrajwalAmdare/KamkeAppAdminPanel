@@ -10,6 +10,9 @@
 package com.KAMKEAPP.model;
 
 import java.time.LocalDateTime;
+import java.math.BigDecimal;
+import javax.persistence.EnumType;
+import javax.persistence.Enumerated;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
@@ -22,18 +25,20 @@ public class WithdrawalRequest {
     private Long id;
     private Long userId;
     private Double amount;
-    private String status;
+    @Enumerated(EnumType.STRING)
+    private WithdrawalStatus status;
     private LocalDateTime requestDate;
+    private String payoutId;
 
     public WithdrawalRequest() {
         this.requestDate = LocalDateTime.now();
-        this.status = "PENDING";
+        this.status = WithdrawalStatus.PENDING;
     }
 
     public WithdrawalRequest(Long userId, Double amount) {
         this.userId = userId;
         this.amount = amount;
-        this.status = "PENDING";
+        this.status = WithdrawalStatus.PENDING;
         this.requestDate = LocalDateTime.now();
     }
 
@@ -61,12 +66,16 @@ public class WithdrawalRequest {
         this.amount = amount;
     }
 
-    public String getStatus() {
+    public WithdrawalStatus getStatus() {
         return this.status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(WithdrawalStatus status) {
         this.status = status;
+    }
+
+    public void setStatus(String status) {
+        this.status = WithdrawalStatus.valueOf(status.toUpperCase());
     }
 
     public LocalDateTime getRequestDate() {
@@ -75,6 +84,14 @@ public class WithdrawalRequest {
 
     public void setRequestDate(LocalDateTime requestDate) {
         this.requestDate = requestDate;
+    }
+
+    public String getPayoutId() {
+        return payoutId;
+    }
+
+    public void setPayoutId(String payoutId) {
+        this.payoutId = payoutId;
     }
 }
 

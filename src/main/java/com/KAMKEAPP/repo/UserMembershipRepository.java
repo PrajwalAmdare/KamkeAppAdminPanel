@@ -12,6 +12,8 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface UserMembershipRepository
 extends JpaRepository<UserMembership, Long> {
@@ -25,8 +27,19 @@ extends JpaRepository<UserMembership, Long> {
 
     public Optional<UserMembership> findByPaymentId(String var1);
 
+    public Optional<UserMembership> findBySubscriptionId(String subscriptionId);
+
     public boolean existsByMobileNoAndRole(String var1, Role var2);
 
     public List<UserMembership> findByStatusIgnoreCaseAndEndDateBefore(String var1, LocalDate var2);
+
+    @Query("select case when count(m) > 0 then true else false end from UserMembership m where m.userId = :userId and upper(m.status) = 'ACTIVE' and (m.endDate is null or m.endDate >= CURRENT_DATE)")
+    boolean hasActiveMembership(@Param("userId") Long userId);
+
+    @Query("select case when count(m) > 0 then true else false end from UserMembership m where m.userId = :userId and m.freeTrial = false and m.paymentId is not null")
+    boolean hasSuccessfulPaidMembership(@Param("userId") Long userId);
+
+    @Query("select m from UserMembership m where m.userId = :userId and m.freeTrial = false and upper(m.status) = 'ACTIVE' and m.amountPaid > 0 and m.endDate >= CURRENT_DATE and m.id = (select max(m2.id) from UserMembership m2 where m2.userId = :userId and m2.freeTrial = false and upper(m2.status) = 'ACTIVE' and m2.amountPaid > 0 and m2.endDate >= CURRENT_DATE)")
+    Optional<UserMembership> findActive(@Param("userId") Long userId);
 }
 

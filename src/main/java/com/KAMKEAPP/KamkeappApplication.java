@@ -62,7 +62,9 @@ public class KamkeappApplication {
     }
 
     @Bean
-    public CommandLineRunner initData(UserRepository userRepository, BrandRepository brandRepository, MembershipPlanRepository planRepository, PasswordEncoder passwordEncoder) {
+    public CommandLineRunner initData(UserRepository userRepository, BrandRepository brandRepository,
+            MembershipPlanRepository planRepository, PasswordEncoder passwordEncoder,
+            @Value("${admin.mobile-no:}") String adminMobileNo) {
         return args -> {
             try {
                 List<String> dummyBrands = Arrays.asList("puma", "adidas", "nike", "reebok");
@@ -70,12 +72,18 @@ public class KamkeappApplication {
                     List<Brand> brands = brandRepository.findByBrandName(dummy);
                     brandRepository.deleteAll(brands);
                 }
-                if (!userRepository.findByUsername("admin").isPresent()) {
-                    User admin = new User();
+                User admin = userRepository.findByUsernameAndRole("admin", Role.ADMIN).orElse(null);
+                if (admin == null) {
+                    admin = new User();
                     admin.setUsername("admin");
                     admin.setPassword(passwordEncoder.encode((CharSequence)"admin"));
                     admin.setRole(Role.ADMIN);
                     admin.setEnabled(true);
+                }
+                if (adminMobileNo != null && !adminMobileNo.trim().isEmpty()) {
+                    admin.setMobileNo(adminMobileNo.trim());
+                }
+                if (admin.getId() == null || (adminMobileNo != null && !adminMobileNo.trim().isEmpty())) {
                     userRepository.save(admin);
                 }
                 List<MembershipPlan> existingPlans = planRepository.findAll();

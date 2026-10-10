@@ -32,6 +32,8 @@ import com.KAMKEAPP.repo.UserMembershipRepository;
 import com.KAMKEAPP.repo.UserRepository;
 import com.KAMKEAPP.repo.WithdrawalRequestRepository;
 import com.KAMKEAPP.service.UserService;
+import com.KAMKEAPP.service.WalletService;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -65,6 +67,8 @@ public class ReferralController {
     private UserMembershipRepository userMembershipRepository;
     @Autowired
     private MembershipPlanRepository membershipPlanRepository;
+    @Autowired
+    private WalletService walletService;
 
     @GetMapping(value={"/stats/{userId}"})
     public ResponseEntity<ApiResponse> getReferralStats(@PathVariable Long userId) {
@@ -88,22 +92,7 @@ public class ReferralController {
     @PostMapping(value={"/withdrawal-request"})
     public ResponseEntity<ApiResponse> requestWithdrawal(@RequestParam Long userId, @RequestParam Double amount) {
         try {
-            User user = this.userService.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
-            if (user.getWalletBalance() == null || user.getWalletBalance() < amount) {
-                return ResponseEntity.badRequest().body(new ApiResponse("error", "Insufficient wallet balance", null));
-            }
-            int currentDay = LocalDate.now().getDayOfMonth();
-            if (currentDay > 5) {
-                return ResponseEntity.badRequest().body(new ApiResponse("error", "Withdrawals are only permitted between the 1st and 5th of each month.", null));
-            }
-            Optional<UserMembership> activeMem = this.userMembershipRepository.findTopByUserIdAndRoleAndStatusIgnoreCaseOrderByIdDesc(user.getId(), user.getRole(), "ACTIVE");
-            if (!activeMem.isPresent()) {
-                return ResponseEntity.badRequest().body(new ApiResponse("error", "You must have an active membership to request a withdrawal.", null));
-            }
-            user.setWalletBalance(user.getWalletBalance() - amount);
-            this.userService.save(user);
-            WithdrawalRequest request = new WithdrawalRequest(userId, amount);
-            this.withdrawalRequestRepository.save(request);
+            WithdrawalRequest request = this.walletService.withdraw(userId, BigDecimal.valueOf(amount));
             return ResponseEntity.ok(new ApiResponse("success", "Withdrawal request submitted successfully", request));
         }
         catch (Exception e) {
@@ -180,23 +169,8 @@ public class ReferralController {
     @PostMapping(value={"/use-for-membership"})
     public ResponseEntity<ApiResponse> useWalletForMembership(@RequestParam Long userId, @RequestParam Long planId) {
         try {
-            User user = this.userService.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
-            MembershipPlan plan = (MembershipPlan)this.membershipPlanRepository.findById(planId).orElseThrow(() -> new RuntimeException("Membership plan not found"));
-            if (user.getWalletBalance() == null || user.getWalletBalance() < plan.getPrice()) {
-                return ResponseEntity.badRequest().body(new ApiResponse("error", "Insufficient wallet balance to cover the plan cost.", null));
-            }
-            user.setWalletBalance(user.getWalletBalance() - plan.getPrice());
-            this.userService.save(user);
-            UserMembership newMem = new UserMembership();
-            newMem.setUserId(user.getId());
-            newMem.setRole(user.getRole());
-            newMem.setPlan(plan);
-            newMem.setStatus("ACTIVE");
-            int days = plan.getDurationInDays();
-            newMem.setStartDate(LocalDate.now());
-            newMem.setEndDate(LocalDate.now().plusDays(days));
-            this.userMembershipRepository.save(newMem);
-            return ResponseEntity.ok(new ApiResponse("success", "Membership successfully activated using wallet.", newMem));
+            this.walletService.payMembershipFromWallet(userId, planId);
+            return ResponseEntity.ok(new ApiResponse("success", "Membership successfully activated using wallet.", null));
         }
         catch (Exception e) {
             return ResponseEntity.badRequest().body(new ApiResponse("error", e.getMessage(), null));

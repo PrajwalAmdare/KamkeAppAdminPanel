@@ -20,7 +20,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Random;
+import java.security.SecureRandom;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,16 +42,18 @@ public class OtpService {
     private final String entityId = "1701174435810055108";
     private final String templateId = "1707175023390923148";
     private final String passwordResetTemplateId = "170717517927566096";
-    private final Map<String, String> otpStorage = new ConcurrentHashMap<String, String>();
+    private static final long OTP_TTL_MILLIS = 5 * 60 * 1000L;
+    private final Map<String, StoredOtp> otpStorage = new ConcurrentHashMap<String, StoredOtp>();
     private final Set<String> verifiedMobiles = ConcurrentHashMap.newKeySet();
+    private final SecureRandom secureRandom = new SecureRandom();
 
-    public boolean sendOtp(String mobileNumber) {
-        Optional<TestOtpConfig> testOtp = this.testOtpRepo.findByMobileNo(mobileNumber);
+    public boolean sendOtp(String mobileNumber, Role role) {
+        Optional<TestOtpConfig> testOtp = this.testOtpRepo
+                .findByMobileNoAndRoleIgnoreCaseAndActiveTrue(mobileNumber, role.name());
         if (testOtp.isPresent()) {
-            System.out.println("TEST OTP (DB): " + testOtp.get().getOtp());
             return true;
         }
-        String otp = String.format("%04d", new Random().nextInt(10000));
+        String otp = this.generateOtp(4);
         HashMap<String, String> account = new HashMap<String, String>();
         account.put("APIKey", "pu0bTIEu90is18JmWHFwCg");
         account.put("SenderId", "KKAMKE");
@@ -76,7 +78,7 @@ public class OtpService {
             ResponseEntity response = restTemplate.postForEntity("https://www.smsgatewayhub.com/api/mt/SendSMS", request, String.class, new Object[0]);
             System.out.println("SMS Gateway Response: " + (String)response.getBody());
             if (response.getStatusCode().is2xxSuccessful() && ((String)response.getBody()).contains("\"ErrorCode\":\"000\"")) {
-                this.otpStorage.put(mobileNumber, otp);
+                this.otpStorage.put(otpKey(mobileNumber, role), new StoredOtp(otp));
                 return true;
             }
             System.err.println("SMS Gateway FAILED for " + mobileNumber + ". Response: " + (String)response.getBody());
@@ -88,13 +90,13 @@ public class OtpService {
         return false;
     }
 
-    public boolean sendPasswordResetOtp(String mobileNumber) {
-        Optional<TestOtpConfig> testOtp = this.testOtpRepo.findByMobileNo(mobileNumber);
+    public boolean sendPasswordResetOtp(String mobileNumber, Role role) {
+        Optional<TestOtpConfig> testOtp = this.testOtpRepo
+                .findByMobileNoAndRoleIgnoreCaseAndActiveTrue(mobileNumber, role.name());
         if (testOtp.isPresent()) {
-            System.out.println("TEST OTP (DB) - Password Reset: " + testOtp.get().getOtp());
             return true;
         }
-        String otp = String.format("%04d", new Random().nextInt(10000));
+        String otp = this.generateOtp(6);
         HashMap<String, String> account = new HashMap<String, String>();
         account.put("APIKey", "pu0bTIEu90is18JmWHFwCg");
         account.put("SenderId", "KKAMKE");
@@ -119,7 +121,7 @@ public class OtpService {
             ResponseEntity response = restTemplate.postForEntity("https://www.smsgatewayhub.com/api/mt/SendSMS", request, String.class, new Object[0]);
             System.out.println("SMS Gateway Response (Password Reset): " + (String)response.getBody());
             if (response.getStatusCode().is2xxSuccessful() && ((String)response.getBody()).contains("\"ErrorCode\":\"000\"")) {
-                this.otpStorage.put(mobileNumber, otp);
+                this.otpStorage.put(otpKey(mobileNumber, role), new StoredOtp(otp));
                 return true;
             }
             System.err.println("SMS Gateway FAILED (Password Reset) for " + mobileNumber + ". Response: " + (String)response.getBody());
@@ -132,7 +134,8 @@ public class OtpService {
     }
 
     public boolean verifyOtp(String mobileNumber, String otp, Role role) {
-        Optional<TestOtpConfig> testOtp = this.testOtpRepo.findByMobileNo(mobileNumber);
+        Optional<TestOtpConfig> testOtp = this.testOtpRepo
+                .findByMobileNoAndRoleIgnoreCaseAndActiveTrue(mobileNumber, role.name());
         if (testOtp.isPresent()) {
             boolean matches = otp.equals(testOtp.get().getOtp());
             if (matches) {
@@ -140,13 +143,36 @@ public class OtpService {
             }
             return matches;
         }
-        String storedOtp = this.otpStorage.get(mobileNumber);
-        if (storedOtp != null && storedOtp.equals(otp)) {
-            this.otpStorage.remove(mobileNumber);
+        String key = otpKey(mobileNumber, role);
+        StoredOtp storedOtp = this.otpStorage.get(key);
+        if (storedOtp != null && storedOtp.expiresAt >= System.currentTimeMillis() && storedOtp.value.equals(otp)) {
+            this.otpStorage.remove(key, storedOtp);
             this.verifiedMobiles.add(mobileNumber + "|" + role.name());
             return true;
         }
+        if (storedOtp != null && storedOtp.expiresAt < System.currentTimeMillis()) {
+            this.otpStorage.remove(key, storedOtp);
+        }
         return false;
+    }
+
+    private String otpKey(String mobileNumber, Role role) {
+        return mobileNumber + "|" + role.name();
+    }
+
+    String generateOtp(int digits) {
+        int upperBound = (int) Math.pow(10, digits);
+        return String.format("%0" + digits + "d", this.secureRandom.nextInt(upperBound));
+    }
+
+    private static class StoredOtp {
+        private final String value;
+        private final long expiresAt;
+
+        private StoredOtp(String value) {
+            this.value = value;
+            this.expiresAt = System.currentTimeMillis() + OTP_TTL_MILLIS;
+        }
     }
 
     public boolean isVerified(String mobileNumber, Role role) {

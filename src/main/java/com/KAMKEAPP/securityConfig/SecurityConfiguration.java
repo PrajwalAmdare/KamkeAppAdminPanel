@@ -37,6 +37,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
 import org.springframework.security.config.annotation.web.configurers.FormLoginConfigurer;
@@ -51,15 +52,42 @@ import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 
 @Configuration
+@EnableGlobalMethodSecurity(prePostEnabled = true)
 public class SecurityConfiguration {
     @Autowired
     private JwtAuthenticationFilter jwtAuthenticationFilter;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        ((HttpSecurity)http.csrf().disable()).authorizeHttpRequests(auth -> ((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)auth.antMatchers(new String[]{"/uploads/**", "/**", "/api/auth/**", "/api/admin/**", "/api/service-provider/**", "/api/customer/**", "/api/manufacturer/**", "/api/seller/**"})).permitAll().anyRequest()).authenticated()).formLogin(form -> {
-            FormLoginConfigurer cfr_ignored_0 = (FormLoginConfigurer)form.loginPage("/login").permitAll();
-        }).logout(logout -> logout.logoutRequestMatcher((RequestMatcher)new AntPathRequestMatcher("/logout")).logoutSuccessUrl("/login").invalidateHttpSession(true).clearAuthentication(true).deleteCookies(new String[]{"JSESSIONID"}).permitAll()).addFilterBefore((Filter)this.jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+        http.csrf().disable()
+                .exceptionHandling().authenticationEntryPoint((request, response, exception) -> {
+                    if (request.getRequestURI().startsWith(request.getContextPath() + "/api/")) {
+                        response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+                    } else {
+                        response.sendRedirect(request.getContextPath() + "/login");
+                    }
+                })
+                .and()
+                .authorizeRequests()
+                .antMatchers("/", "/login", "/adminLogin", "/api/auth/**", "/api/payment/webhook",
+                        "/uploads/**", "/css/**", "/js/**", "/favicon.ico").permitAll()
+                .antMatchers("/api/admin/getAllServiceOrConsultantFor")
+                    .hasAnyAuthority("ADMIN", "ROLE_ADMIN", "CUSTOMER", "ROLE_CUSTOMER")
+                .antMatchers("/api/admin/**").hasAnyAuthority("ADMIN", "ROLE_ADMIN")
+                .antMatchers("/api/customer/**").hasAnyAuthority("CUSTOMER", "ROLE_CUSTOMER")
+                .antMatchers("/api/service-provider/**").hasAnyAuthority("SERVICE_PROVIDER", "ROLE_SERVICE_PROVIDER")
+                .antMatchers("/api/seller/**").hasAnyAuthority("SELLER", "ROLE_SELLER")
+                .antMatchers("/api/manufacturer/**").hasAnyAuthority("MANUFACTURER", "ROLE_MANUFACTURER")
+                .antMatchers("/api/partner/**", "/api/wallet/**").hasAnyAuthority("SERVICE_PROVIDER", "ROLE_SERVICE_PROVIDER")
+                .antMatchers("/dashboard", "/index", "/admin/**").hasAnyAuthority("ADMIN", "ROLE_ADMIN")
+                .antMatchers("/api/**").authenticated()
+                .anyRequest().authenticated()
+                .and()
+                .formLogin().disable()
+                .logout().logoutRequestMatcher(new AntPathRequestMatcher("/logout")).logoutSuccessUrl("/login")
+                .invalidateHttpSession(true).clearAuthentication(true).deleteCookies("JSESSIONID").permitAll()
+                .and()
+                .addFilterBefore((Filter)this.jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
         return (SecurityFilterChain)http.build();
     }
 

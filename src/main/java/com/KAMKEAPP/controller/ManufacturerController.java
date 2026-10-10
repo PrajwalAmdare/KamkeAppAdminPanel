@@ -55,7 +55,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping(value={"/api/manufacturer"})
-@PreAuthorize(value="hasAuthority('MANUFACTURER')")
+@PreAuthorize(value="hasAnyAuthority('MANUFACTURER', 'ROLE_MANUFACTURER')")
 public class ManufacturerController {
     @Autowired
     private CustomerService customerService;

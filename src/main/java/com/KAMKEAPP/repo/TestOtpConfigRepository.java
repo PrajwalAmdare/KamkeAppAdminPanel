@@ -12,6 +12,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface TestOtpConfigRepository
 extends JpaRepository<TestOtpConfig, Long> {
-    public Optional<TestOtpConfig> findByMobileNo(String var1);
+    public Optional<TestOtpConfig> findByMobileNoAndRoleIgnoreCaseAndActiveTrue(String mobileNo, String role);
 }
 

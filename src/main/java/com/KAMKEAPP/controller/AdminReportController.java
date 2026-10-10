@@ -41,7 +41,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping(value={"/api/admin/reports"})
-@PreAuthorize(value="hasAuthority('ADMIN')")
+@PreAuthorize(value="hasAnyAuthority('ADMIN', 'ROLE_ADMIN')")
 public class AdminReportController {
     @Autowired
     private UserRepository userRepository;

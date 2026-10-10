@@ -18,6 +18,8 @@
 package com.KAMKEAPP.controller;
 
 import com.KAMKEAPP.DTOs.ApiResponse;
+import com.KAMKEAPP.DTOs.AdminOtpLoginRequest;
+import com.KAMKEAPP.DTOs.AdminPasswordLoginRequest;
 import com.KAMKEAPP.DTOs.AuthRequest;
 import com.KAMKEAPP.DTOs.RegistrationRequest;
 import com.KAMKEAPP.DTOs.UserResponse;
@@ -47,15 +49,22 @@ import com.KAMKEAPP.service.SellerService;
 import com.KAMKEAPP.service.ServiceProviderService;
 import com.KAMKEAPP.service.UserService;
 import java.time.LocalDate;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpSession;
 import javax.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -67,6 +76,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping(value={"/api/auth"})
 public class AuthController {
     private static final Logger log = LoggerFactory.getLogger(AuthController.class);
+    private static final String ADMIN_OTP_USER_ID = "ADMIN_OTP_USER_ID";
+    private static final String ADMIN_OTP_STARTED_AT = "ADMIN_OTP_STARTED_AT";
+    private static final long ADMIN_OTP_TTL_MILLIS = 5 * 60 * 1000L;
     @Autowired
     private TestOtpConfigRepository testOtpRepo;
     private final JwtUtil jwtUtil;
@@ -142,9 +154,10 @@ public class AuthController {
             UserResponse body = this.buildUserResponse(user, token);
             if (isNewRegistration) {
                 this.assignFreeMembership(user);
-                body.setMembershipType("FREE_TRIAL");
+                body.setMembershipType("FREE");
                 body.setMembershipStatus("ACTIVE");
-                body.setMessage("User is currently on free trial.");
+                body.setMembershipEndDate(null);
+                body.setMessage("User is currently on Free Membership.");
             } else {
                 this.populateMembershipStatus(body, user);
             }
@@ -157,17 +170,14 @@ public class AuthController {
     }
 
     private User createNew(RegistrationRequest r) {
-        List<User> admins;
         User u = new User();
         u.setUsername(r.getUsername());
         u.setPassword(this.passwordEncoder.encode((CharSequence)r.getPassword()));
         u.setMobileNo(r.getMobileNo());
         u.setRole(r.getRole());
-        u.setReferralCode(UUID.randomUUID().toString().substring(0, 8).toUpperCase());
+        u.setReferralCode(null);
         if (r.getReferredByCode() != null && !r.getReferredByCode().isEmpty()) {
-            u.setReferredByCode(r.getReferredByCode());
-        } else if (Role.SERVICE_PROVIDER.equals(r.getRole()) && (admins = this.userRepository.findByRole(Role.ADMIN)) != null && !admins.isEmpty()) {
-            u.setReferredByCode(admins.get(0).getReferralCode());
+            u.setReferredByCode(r.getReferredByCode().trim().toUpperCase());
         }
         this.userService.save(u);
         this.upsertRoleDetails(r, u);
@@ -384,8 +394,8 @@ public class AuthController {
             membership.setPlan(trial);
             membership.setRole(user.getRole());
             membership.setStartDate(LocalDate.now());
-            membership.setEndDate(LocalDate.now().plusDays(trial.getDurationInDays()));
-            membership.setFreeTrial(true);
+            membership.setEndDate(null);
+            membership.setFreeTrial(false);
             membership.setStatus("ACTIVE");
             this.userMembershipRepository.save(membership);
             log.info("Assigned free membership to {}", user.getUsername());
@@ -418,7 +428,7 @@ public class AuthController {
 
     @PostMapping(value={"/otpForCustomer"})
     public ResponseEntity<ApiResponse> sendOtp(@RequestParam String mobileNo) {
-        return this.otpService.sendOtp(mobileNo) ? this.ok("OTP sent successfully") : this.serverError("Failed to send OTP");
+        return this.otpService.sendOtp(mobileNo, Role.CUSTOMER) ? this.ok("OTP sent successfully") : this.serverError("Failed to send OTP");
     }
 
     @PostMapping(value={"/send-otp"})
@@ -435,7 +445,7 @@ public class AuthController {
             if (existingUser.isPresent()) {
                 return ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiResponse("ERROR", "Mobile number already registered as " + (selectedRole), null));
             }
-            boolean otpSent = this.otpService.sendOtp(mobileNo);
+            boolean otpSent = this.otpService.sendOtp(mobileNo, selectedRole);
             return otpSent ? ResponseEntity.ok(new ApiResponse("SUCCESS", "OTP sent successfully", null)) : ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new ApiResponse("ERROR", "Failed to send OTP", null));
         }
         catch (Exception e) {
@@ -448,8 +458,10 @@ public class AuthController {
         try {
             Role userRole = Role.valueOf(role.toUpperCase());
             User user = this.userService.findUserByMobileNoAndRole(mobileNo, userRole);
-            String message = this.userService.sendOtpForForgotPassword(mobileNo, userRole);
-            return ResponseEntity.ok(new ApiResponse("success", message, user.getUsername()));
+            this.userService.sendOtpForForgotPassword(mobileNo, userRole);
+            HashMap<String, String> data = new HashMap<String, String>();
+            data.put("username", user.getUsername());
+            return ResponseEntity.ok(new ApiResponse("success", "OTP sent successfully", data));
         }
         catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(new ApiResponse("error", e.getMessage(), null));
@@ -496,6 +508,9 @@ public class AuthController {
         try {
             log.debug("Login request: {}", req);
             if (req.getMobileNo() != null && req.getOtp() != null) {
+                if (Role.ADMIN.equals(req.getRole())) {
+                    return this.unauthorized("Admin login requires password verification before OTP.");
+                }
                 if (!this.otpService.verifyOtp(req.getMobileNo(), req.getOtp(), req.getRole())) {
                     return this.unauthorized("Invalid OTP");
                 }
@@ -520,6 +535,7 @@ public class AuthController {
                         c.setFlag(true);
                         this.customerService.save(c);
                     }
+                        this.authenticateSession(user);
                     String token = this.jwtUtil.generateToken(user.getUsername());
                     UserResponse body = this.buildUserResponse(user, token);
                     body.setNewUser(firstTime);
@@ -530,12 +546,16 @@ public class AuthController {
                     return this.unauthorized("User not registered for this role. Please register first.");
                 }
                 User user = found.get();
+                    this.authenticateSession(user);
                 String token = this.jwtUtil.generateToken(user.getUsername());
                 UserResponse response = this.buildUserResponse(user, token);
                 this.populateMembershipStatus(response, user);
                 return ResponseEntity.ok(new ApiResponse("success", "Login successful", response));
             }
             if (req.getUsername() != null && req.getPassword() != null) {
+                if (Role.ADMIN.equals(req.getRole())) {
+                    return this.unauthorized("Admin login requires password verification followed by OTP.");
+                }
                 Optional<User> found = this.userRepository.findByUsernameAndRole(req.getUsername(), req.getRole());
                 if (!found.isPresent()) {
                     return this.unauthorized("User not found");
@@ -544,6 +564,7 @@ public class AuthController {
                 if (!this.passwordEncoder.matches((CharSequence)req.getPassword(), user.getPassword())) {
                     return this.unauthorized("Invalid password");
                 }
+                    this.authenticateSession(user);
                 String token = this.jwtUtil.generateToken(user.getUsername());
                 UserResponse response = this.buildUserResponse(user, token);
                 this.populateMembershipStatus(response, user);
@@ -557,6 +578,69 @@ public class AuthController {
         }
     }
 
+    private void authenticateSession(User user) {
+        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                user.getUsername(), null, Collections.singletonList(new SimpleGrantedAuthority(user.getRole().name())));
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+    }
+
+    @PostMapping(value={"/admin/login/step1"})
+    public ResponseEntity<ApiResponse> beginAdminLogin(@RequestBody AdminPasswordLoginRequest request,
+            HttpServletRequest servletRequest) {
+        if (request.getUsername() == null || request.getPassword() == null) {
+            return ResponseEntity.badRequest().body(new ApiResponse("error", "Username and password are required.", null));
+        }
+        User admin = this.userRepository.findByUsernameAndRole(request.getUsername().trim(), Role.ADMIN).orElse(null);
+        if (admin == null || !this.passwordEncoder.matches(request.getPassword(), admin.getPassword())) {
+            return this.unauthorized("Invalid username or password.");
+        }
+        if (admin.getMobileNo() == null || !admin.getMobileNo().matches("^[0-9]{10}$")) {
+            return ResponseEntity.badRequest().body(new ApiResponse("error",
+                    "Configure a valid 10-digit mobile number for this admin before using OTP login.", null));
+        }
+        if (!this.otpService.sendOtp(admin.getMobileNo(), Role.ADMIN)) {
+            return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                    .body(new ApiResponse("error", "Could not send the admin verification code.", null));
+        }
+
+        HttpSession session = servletRequest.getSession(true);
+        session.setAttribute(ADMIN_OTP_USER_ID, admin.getId());
+        session.setAttribute(ADMIN_OTP_STARTED_AT, System.currentTimeMillis());
+        return ResponseEntity.ok(new ApiResponse("success", "Password accepted. Verification code sent to the registered admin mobile.", null));
+    }
+
+    @PostMapping(value={"/admin/login/step2"})
+    public ResponseEntity<ApiResponse> completeAdminLogin(@RequestBody AdminOtpLoginRequest request,
+            HttpServletRequest servletRequest) {
+        HttpSession session = servletRequest.getSession(false);
+        if (session == null) {
+            return this.unauthorized("Start admin login with your password first.");
+        }
+        Object userIdValue = session.getAttribute(ADMIN_OTP_USER_ID);
+        Object startedAtValue = session.getAttribute(ADMIN_OTP_STARTED_AT);
+        if (!(userIdValue instanceof Long) || !(startedAtValue instanceof Long)
+                || System.currentTimeMillis() - (Long) startedAtValue > ADMIN_OTP_TTL_MILLIS) {
+            session.removeAttribute(ADMIN_OTP_USER_ID);
+            session.removeAttribute(ADMIN_OTP_STARTED_AT);
+            return this.unauthorized("Admin login challenge expired. Start again with your password.");
+        }
+
+        User admin = this.userRepository.findById((Long) userIdValue).orElse(null);
+        if (admin == null || admin.getRole() != Role.ADMIN || request.getOtp() == null
+                || !this.otpService.verifyOtp(admin.getMobileNo(), request.getOtp(), Role.ADMIN)) {
+            return this.unauthorized("Invalid verification code.");
+        }
+
+        session.removeAttribute(ADMIN_OTP_USER_ID);
+        session.removeAttribute(ADMIN_OTP_STARTED_AT);
+        servletRequest.changeSessionId();
+        this.authenticateSession(admin);
+        String token = this.jwtUtil.generateToken(admin.getUsername());
+        UserResponse response = this.buildUserResponse(admin, token);
+        this.populateMembershipStatus(response, admin);
+        return ResponseEntity.ok(new ApiResponse("success", "Admin login successful", response));
+    }
+
     private boolean isUsernameTakenByAnother(RegistrationRequest r) {
         return this.userService.findByUsernameAndRole(r.getUsername(), r.getRole()).filter(u -> !u.getId().equals(r.getId())).isPresent();
     }
@@ -566,11 +650,10 @@ public class AuthController {
     }
 
     private void populateMembershipStatus(UserResponse response, User user) {
-        boolean isFreeMembership;
         Optional<UserMembership> optionalMembership = this.userMembershipRepository.findTopByUserIdAndRoleOrderByIdDesc(user.getId(), user.getRole());
-        response.setMembershipType("NONE");
-        response.setMembershipStatus("INACTIVE");
-        response.setMessage("No active or trial membership found. Please subscribe.");
+        response.setMembershipType("FREE");
+        response.setMembershipStatus("ACTIVE");
+        response.setMessage("User is currently on Free Membership.");
         response.setPlanId(null);
         response.setPlanName(null);
         response.setPlanDescription(null);
@@ -581,16 +664,31 @@ public class AuthController {
         }
         UserMembership membership = optionalMembership.get();
         LocalDate today = LocalDate.now();
-        if (membership.getEndDate() == null) {
-            response.setMembershipType("UNKNOWN");
-            response.setMembershipStatus("INACTIVE");
-            response.setMessage("No valid membership end date found.");
+        boolean isFreeMembership = membership.getPlan() != null
+                && "Free Membership".equalsIgnoreCase(membership.getPlan().getPlanName());
+        if (isFreeMembership || membership.isFreeTrial()) {
+            response.setMembershipType("FREE");
+            response.setMembershipStatus("ACTIVE");
+            response.setMembershipEndDate(null);
+            response.setMessage("User is currently on Free Membership.");
+            if (membership.getPlan() != null) {
+                response.setPlanId(membership.getPlan().getId());
+                response.setPlanName(membership.getPlan().getPlanName());
+                response.setPlanDescription(membership.getPlan().getDescription());
+                response.setPlanPrice(membership.getPlan().getPrice());
+                response.setPlanDurationInDays(null);
+            }
             return;
         }
-        boolean isFreeTrial = membership.isFreeTrial();
+        if (membership.getEndDate() == null) {
+            response.setMembershipType("FREE");
+            response.setMembershipStatus("ACTIVE");
+            response.setMembershipEndDate(null);
+            response.setMessage("User is currently on Free Membership.");
+            return;
+        }
         LocalDate endDate = membership.getEndDate();
-        boolean bl = isFreeMembership = membership.getPlan() != null && "Free Membership".equalsIgnoreCase(membership.getPlan().getPlanName());
-        response.setMembershipType(isFreeMembership ? "FREE" : (isFreeTrial ? "FREE_TRIAL" : "PAID"));
+        response.setMembershipType("ACTIVE");
         response.setMembershipEndDate(endDate);
         MembershipPlan plan = membership.getPlan();
         if (plan != null) {
@@ -600,15 +698,9 @@ public class AuthController {
             response.setPlanPrice(plan.getPrice());
             response.setPlanDurationInDays(plan.getDurationInDays());
         }
-        if (endDate.isAfter(today) || isFreeMembership || isFreeTrial) {
+        if (!endDate.isBefore(today)) {
             response.setMembershipStatus("ACTIVE");
-            if (isFreeMembership) {
-                response.setMessage("User is currently on Free Membership.");
-            } else if (isFreeTrial) {
-                response.setMessage("User is currently on a free trial (Extended Indefinitely).");
-            } else {
-                response.setMessage("User has an active paid membership until " + endDate);
-            }
+            response.setMessage("User has an active membership until " + endDate);
         } else {
             response.setMembershipStatus("EXPIRED");
             response.setMessage("Membership expired on " + endDate + ". Please renew to continue premium benefits.");

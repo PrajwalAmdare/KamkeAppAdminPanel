@@ -726,7 +726,7 @@ implements UserDetailsService {
         if (this.isMobileUsedByOther(userId, newMobileNo, role)) {
             throw new RuntimeException("Mobile number already linked to another " + (role) + ".");
         }
-        boolean sent = this.otpService.sendOtp(newMobileNo);
+        boolean sent = this.otpService.sendOtp(newMobileNo, role);
         if (!sent) {
             throw new RuntimeException("Failed to send OTP. Try again later.");
         }
@@ -797,9 +797,9 @@ implements UserDetailsService {
     }
 
     public String sendOtpForForgotPassword(String mobileNo, Role role) {
-        com.KAMKEAPP.model.User user = this.findUserByMobileNoAndRole(mobileNo, role);
-        if (this.otpService.sendPasswordResetOtp(mobileNo)) {
-            return "OTP sent successfully. Your username is: " + user.getUsername();
+        this.findUserByMobileNoAndRole(mobileNo, role);
+        if (this.otpService.sendPasswordResetOtp(mobileNo, role)) {
+            return "OTP sent successfully";
         }
         throw new RuntimeException("Failed to send OTP. Please try again later.");
     }

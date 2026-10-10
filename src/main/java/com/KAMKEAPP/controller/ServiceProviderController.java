@@ -40,7 +40,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping(value={"/api/service-provider"})
-@PreAuthorize(value="hasAuthority('SERVICE_PROVIDER')")
+@PreAuthorize(value="hasAnyAuthority('SERVICE_PROVIDER', 'ROLE_SERVICE_PROVIDER')")
 public class ServiceProviderController {
     @Autowired
     private CustomerService customerService;

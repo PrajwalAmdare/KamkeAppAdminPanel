@@ -51,7 +51,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping(value={"/api/seller"})
-@PreAuthorize(value="hasAuthority('SELLER')")
+@PreAuthorize(value="hasAnyAuthority('SELLER', 'ROLE_SELLER')")
 public class SellerController {
     private final ExpertiseRepository expertiseRepository;
     @Autowired

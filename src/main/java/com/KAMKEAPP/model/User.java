@@ -54,6 +54,8 @@ implements UserDetails {
     private String referredByCode;
     @Column(nullable=true)
     private Double walletBalance = 0.0;
+    @Column(nullable=true)
+    private String razorpayFundAccountId;
 
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return null;
@@ -149,6 +151,14 @@ implements UserDetails {
 
     public void setWalletBalance(Double walletBalance) {
         this.walletBalance = walletBalance;
+    }
+
+    public String getRazorpayFundAccountId() {
+        return razorpayFundAccountId;
+    }
+
+    public void setRazorpayFundAccountId(String razorpayFundAccountId) {
+        this.razorpayFundAccountId = razorpayFundAccountId;
     }
 }
 

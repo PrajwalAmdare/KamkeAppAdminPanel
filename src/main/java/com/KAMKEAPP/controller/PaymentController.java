@@ -16,7 +16,9 @@
 package com.KAMKEAPP.controller;
 
 import com.KAMKEAPP.model.Role;
+import com.KAMKEAPP.model.MembershipInitiation;
 import com.KAMKEAPP.service.PaymentService;
+import com.KAMKEAPP.service.MembershipService;
 import com.razorpay.Order;
 import java.util.HashMap;
 import java.util.Map;
@@ -37,6 +39,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping(value={"/api/payment"})
 public class PaymentController {
     private final PaymentService paymentService;
+    private final MembershipService membershipService;
     @Value(value="${razorpay.key_id}")
     private String keyId;
     @Value(value="${razorpay.key_secret}")
@@ -44,18 +47,27 @@ public class PaymentController {
     @Value(value="${razorpay.webhook.secret}")
     private String webhookSecret;
 
-    public PaymentController(PaymentService paymentService) {
+    public PaymentController(PaymentService paymentService, MembershipService membershipService) {
         this.paymentService = paymentService;
+        this.membershipService = membershipService;
     }
 
     @PostMapping(value={"/create-order"})
-    public ResponseEntity<Map<String, Object>> createOrder(@RequestParam Long planId, @RequestParam Long userId, @RequestParam Role role) throws Exception {
-        Order order = this.paymentService.createRazorpayOrder(planId, userId, role);
+    public ResponseEntity<Map<String, Object>> createOrder(@RequestParam Long planId, @RequestParam Long userId,
+            @RequestParam Role role, @RequestParam(required=false) String referralCode,
+            @RequestParam(defaultValue="1") int months) {
+        MembershipInitiation initiation = this.membershipService.initiate(userId, referralCode, months, planId, role);
         HashMap<String, Object> response = new HashMap<String, Object>();
-        response.put("orderId", order.get("id"));
-        int a = (Integer)order.get("amount");
-        response.put("amount", a / 100);
-        response.put("currency", order.get("currency"));
+        response.put("paymentType", initiation.getPaymentType());
+        response.put("membershipId", initiation.getMembershipId());
+        response.put("months", initiation.getMonths());
+        if ("ORDER".equals(initiation.getPaymentType())) {
+            response.put("orderId", initiation.getPaymentId());
+        } else {
+            response.put("subscriptionId", initiation.getPaymentId());
+        }
+        response.put("amount", initiation.getAmountPaise() / 100);
+        response.put("currency", "INR");
         response.put("key", this.keyId);
         return ResponseEntity.ok(response);
     }
