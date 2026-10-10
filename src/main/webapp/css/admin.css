@@ -8,9 +8,9 @@
 
 :root {
 	scroll-behavior: smooth;
-	--primary: #023a47;
-	--secondary: #086682;
-	--bgColor: #3a3a38;
+	--primary: #078ab8;
+	--secondary: #055367;
+	--bgColor: #f4f7f6;
 }
 
 * {
@@ -922,8 +922,8 @@ header .search-form button i {
   --kamke-light: #e0f7ff;
   --bg-body: #f4f7f6;
   --bg-surface: #ffffff;
-  --text-main: #2b3543;
-  --text-muted: #6c757d;
+  --text-main: #055367;
+  --text-muted: #4a7585;
   --border-color: #e5e9ec;
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
   --shadow-md: 0 4px 15px rgba(0, 0, 0, 0.06);
