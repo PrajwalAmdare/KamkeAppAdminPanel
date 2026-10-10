@@ -160,7 +160,7 @@ body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); font-famil
         verifyMfaBtn.disabled = true;
         verifyMfaBtn.textContent = 'Verifying...';
         try {
-            const res = await fetch(`${API_BASE}/admin/mfa/verify`, {
+            const res = await fetch(API_BASE + '/admin/mfa/verify', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
