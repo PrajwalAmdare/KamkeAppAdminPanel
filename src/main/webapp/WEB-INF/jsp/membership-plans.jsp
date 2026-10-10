@@ -28,78 +28,59 @@
 				</ol>
 			</nav>
 
-			<form id="membershipForm">
-				<input type="hidden" id="planId">
-				<div class="row plan-header">
-					<div class="col col-lg-3">
-						<select id="planFor" required class="form-control selectField">
-							<option value="">Select Plan For</option>
-							<option value="SELLER">Seller</option>
-							<option value="MANUFACTURER">BO/Mfg (Manufacturer)</option>
-							<option value="SERVICE_PROVIDER">Service Provider / Consultant</option>
-						</select>
-					</div>
+			<div class="card dashboard-card">
+				<div class="card-body">
+					<h5 class="card-title pb-3">Create New Plan</h5>
+					<form id="membershipForm">
+						<input type="hidden" id="planId">
+						<div class="row mb-3">
+							<div class="col-lg-3">
+								<select id="planFor" required class="form-control">
+									<option value="">Select Plan For</option>
+									<option value="SELLER">Seller</option>
+									<option value="MANUFACTURER">BO/Mfg (Manufacturer)</option>
+									<option value="SERVICE_PROVIDER">Service Provider / Consultant</option>
+								</select>
+							</div>
 
-					<div class="col-lg-3">
-						<div class="d-flex flex-column formFields">
-							<select id="planName" required class="form-control selectField">
-								<option value="">Select Plan Name</option>
-								<option value="Free Membership">Free Membership</option>
-								<option value="Active Membership">Active Membership</option>
-							</select>
-						</div>
-					</div>
+							<div class="col-lg-3">
+								<select id="planName" required class="form-control">
+									<option value="">Select Plan Name</option>
+									<option value="Free Membership">Free Membership</option>
+									<option value="Active Membership">Active Membership</option>
+								</select>
+							</div>
 
-					<div class="col-lg-3">
-						<div class="d-flex flex-column formFields">
-							<input type="number" id="price" step="0.01" placeholder="Price"
-								required>
-						</div>
-					</div>
+							<div class="col-lg-3">
+								<input type="number" id="price" step="0.01" class="form-control" placeholder="Price" required>
+							</div>
 
-					<div class="col-lg-3">
-						<div class="d-flex flex-column formFields">
-							<input type="number" id="durationInDays"
-								placeholder="Duration (Days)" required />
+							<div class="col-lg-3">
+								<input type="number" id="durationInDays" class="form-control" placeholder="Duration (Days)" required />
+							</div>
 						</div>
-					</div>
+						
+						<div class="row mb-3">
+							<div class="col-lg-12">
+								<textarea id="description" class="form-control" rows="2" placeholder="Plan Description" required></textarea>
+							</div>
+						</div>
+
+						<div class="row mt-4">
+							<div class="col-12 text-right">
+								<button type="button" onclick="saveMembershipPlan()" class="btn btn-primary px-4 py-2">
+									<i class="bi bi-save me-2"></i> Save Plan
+								</button>
+							</div>
+						</div>
+					</form>
 				</div>
-				<div class="row plan-header">
-					<div class="col-lg-3">
-						<div class="d-flex flex-column formFields">
-							<!-- <input type="text" name="vehicalNo" id="vehicalNo"
-								required="required" placeholder="Price" /> -->
-							<textarea id="description" placeholder="Description" required></textarea>
-						</div>
-					</div>
-				</div>
-				<!-- <input type="text" id="planName" placeholder="Plan Name" required><br>
+			</div>
 
-				<textarea id="description" placeholder="Description" required></textarea>
-				<br> <input type="number" id="price" step="0.01"
-					placeholder="Price" required><br> <input type="number"
-					id="durationInDays" placeholder="Duration (Days)" required><br> -->
-
-
-				<div class="row">
-					<div class="col-12 text-center">
-						<button type="button" onclick="saveMembershipPlan()"
-							class="btnStyle bg-primary">Save</button>
-					</div>
-				</div>
-
-
-			</form>
-
-			<!-- Middle Section: Universal Search Box -->
-			<!-- <h2>Manage Membership Plans</h2> -->
-
-			<div class="row">
-				<div class="col-lg-3">
-					<div class="d-flex flex-column formFields">
-						<input type="text" id="searchBox"
-							placeholder="Search by plan Name" onkeyup="searchTable()" />
-					</div>
+			<div class="row mb-3 mt-4">
+				<div class="col-lg-4">
+					<input type="text" id="searchBox" class="form-control"
+						placeholder="Search Plans by Name..." onkeyup="searchTable()" />
 				</div>
 			</div>
 			<!-- <input type="text" id="searchBox"
@@ -112,13 +93,11 @@
 					<div class="col-lg-12">
 						<div class="card recent-sales overflow-auto">
 
-							<div class="card-body p-0"
-								style="height: 500px; width: 100%; overflow: auto">
+							<div class="card-body p-0 data-container">
 								<table class="table table-borderless datatable"
 									id="membershipTable">
-									<thead class="table-light"
-										style="position: sticky; top: 0; left: 0">
-										<tr style="font-family: 'Poppins', sans-serif">
+									<thead class="table-light tableheading">
+										<tr>
 											<th>ID</th>
 											<th>Plan For</th>
 											<th>Plan Name</th>
