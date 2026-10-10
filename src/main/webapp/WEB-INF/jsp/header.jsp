@@ -41,18 +41,17 @@ pageEncoding="ISO-8859-1"%>
       <!-- Search Bar -->
       <div class="search-bar">
         <form
-          action=""
-          method="POST"
+          onsubmit="return false;"
           class="search-form d-flex align-items-center"
         >
           <input
             type="text"
             name="query"
-            id=""
-            placeholder="Search..."
-            title="Enter Search Keyword"
+            id="headerSearchBox"
+            placeholder="Universal Search..."
+            title="Search anywhere on this page"
           />
-          <button type="submit" title="Search">
+          <button type="button" title="Search">
             <i class="bi bi-search"></i>
           </button>
         </form>
@@ -70,6 +69,19 @@ pageEncoding="ISO-8859-1"%>
 	if (toggleSidebarBtn) {
 	  toggleSidebarBtn.addEventListener('click', handleToggleSidebar);
 	}
+	
+	// Universal Table Search Logic for Header Search Bar
+    const headerSearch = document.getElementById('headerSearchBox');
+    if (headerSearch) {
+        headerSearch.addEventListener('keyup', function() {
+            const term = this.value.toLowerCase();
+            const rows = document.querySelectorAll('table tbody tr');
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(term) ? '' : 'none';
+            });
+        });
+    }
   });
 </script>
 </html>
