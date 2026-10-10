@@ -21,7 +21,7 @@ extends JpaRepository<Service, Long> {
 
     public Service findByServiceProviderUsername(String var1);
 
-    public Optional<Service> findByServiceProvider(ServiceProvider var1);
+    public Optional<Service> findFirstByServiceProviderOrderByIdDesc(ServiceProvider var1);
 
     public Optional<Service> findByServiceProviderIdAndProviderFor(Long var1, String var2);
 

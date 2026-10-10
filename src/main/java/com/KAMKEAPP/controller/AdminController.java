@@ -1117,7 +1117,7 @@ public class AdminController {
                 map.put("membershipEndDate", membership.getEndDate());
             });
         }
-        if ((serviceOpt = this.serviceRepository.findByServiceProvider(provider)).isPresent()) {
+        if ((serviceOpt = this.serviceRepository.findFirstByServiceProviderOrderByIdDesc(provider)).isPresent()) {
             Service service = serviceOpt.get();
             map.put("providerFor", service.getProviderFor());
             map.put("experiance", service.getExperiance());
