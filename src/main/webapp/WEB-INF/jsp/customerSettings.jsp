@@ -113,7 +113,7 @@
 									Provider</h2>
 
 								<div class="data-container">
-									<div class="dashboard mt-3">
+									<div class="dashboard mt-1">
 										<div class="row">
 											<div class="col-lg-12">
 												<div class="card recent-sales overflow-auto">
@@ -226,7 +226,7 @@
 									Provider</h2>
 
 								<div class="data-container">
-									<div class="dashboard mt-3">
+									<div class="dashboard mt-1">
 										<div class="row">
 											<div class="col-lg-12">
 												<div class="card recent-sales overflow-auto">
@@ -339,7 +339,7 @@
 									of BO / MF Form</h2>
 
 								<div class="data-container">
-									<div class="dashboard mt-3">
+									<div class="dashboard mt-1">
 										<div class="row">
 											<div class="col-lg-12">
 												<div class="card recent-sales overflow-auto">

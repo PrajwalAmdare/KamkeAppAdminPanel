@@ -532,11 +532,11 @@ header .search-form button i {
 
 /* Page Title */
 .pagetitle {
-	margin-bottom: 10px;
+	margin-bottom: 5px;
 }
 
 .pagetitle h1 {
-	font-size: 24px;
+	font-size: 22px;
 	margin-bottom: 0;
 	font-weight: 600;
 	color: #005689;
@@ -544,12 +544,13 @@ header .search-form button i {
 
 .breadcrumb {
 	background: none;
+	margin-bottom: 5px !important;
 }
 
 /* Main Body */
 #main {
 	margin-top: 60px;
-	padding: 20px 30px;
+	padding: 10px 30px;
 	transition: all .3s;
 }
 
@@ -941,8 +942,8 @@ h1, h2, h3, h4, h5, h6, .card-title, .pagetitle h1 {
   border: 1px solid var(--border-color) !important;
   border-radius: 8px !important;
   box-shadow: var(--shadow-sm) !important;
-  padding: 25px !important;
-  margin-bottom: 25px;
+  padding: 15px !important;
+  margin-bottom: 15px;
 }
 
 /* Professional Table Styling */

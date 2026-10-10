@@ -34,7 +34,7 @@
 		<div class="card mt-4">
 			<div class="card-body">
 				<h5 class="card-title">Send Notification</h5>
-				<form id="notificationForm" class="mt-3">
+				<form id="notificationForm" class="mt-1">
 					<div class="mb-3">
 						<label for="targetAudience" class="form-label">Target Audience</label>
 						<select class="form-control" id="targetAudience" required>
@@ -55,7 +55,7 @@
 					</div>
 					<button type="submit" class="btn btn-primary" id="sendBtn">Send Notification</button>
 				</form>
-				<div id="responseMessage" class="mt-3"></div>
+				<div id="responseMessage" class="mt-1"></div>
 			</div>
 		</div>
 

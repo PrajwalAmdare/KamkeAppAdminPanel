@@ -51,12 +51,12 @@
                 <p class="mt-2 mb-0">Enter the current 6-digit code from your authenticator app.</p>
             </div>
             <input type="text" id="mfaCode" class="form-control" placeholder="Authenticator code or recovery code" autocomplete="one-time-code" maxlength="64">
-            <div id="recoveryCodesPanel" class="alert alert-warning mt-3 hidden">
+            <div id="recoveryCodesPanel" class="alert alert-warning mt-1 hidden">
                 <strong>Save these one-time recovery codes now.</strong>
                 <p>They are shown only once. Store them somewhere secure.</p>
                 <pre id="recoveryCodes"></pre>
             </div>
-            <button type="button" id="verifyMfaBtn" class="btn-admin mt-3">Verify and continue</button>
+            <button type="button" id="verifyMfaBtn" class="btn-admin mt-1">Verify and continue</button>
         </div>
         
         <!-- Buttons -->
@@ -182,7 +182,7 @@
                 mfaInstructions.textContent = 'Authenticator enabled successfully. Save the recovery codes, then continue to the admin panel.';
                 const continueButton = document.createElement('button');
                 continueButton.type = 'button';
-                continueButton.className = 'btn-admin mt-3';
+                continueButton.className = 'btn-admin mt-1';
                 continueButton.textContent = 'Continue to Admin Panel';
                 continueButton.onclick = () => completeLogin(result.user);
                 recoveryCodesPanel.after(continueButton);

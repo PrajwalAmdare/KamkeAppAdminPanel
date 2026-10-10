@@ -64,7 +64,7 @@
 				</ol>
 			</nav>
 
-			<div class="dashboard mt-3">
+			<div class="dashboard mt-1">
 				<div class="row">
 					<div class="col-lg-12">
 						<div class="card recent-sales overflow-auto">
