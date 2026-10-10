@@ -27,9 +27,10 @@
 					<li class="breadcrumb-item action">Add Membership Plan</li>
 				</ol>
 			</nav>
+		</div> <!-- End pagetitle -->
 
-			<div class="card dashboard-card">
-				<div class="card-body">
+		<div class="card dashboard-card">
+			<div class="card-body">
 					<h5 class="card-title pb-3">Create New Plan</h5>
 					<form id="membershipForm">
 						<input type="hidden" id="planId">
@@ -116,24 +117,9 @@
 							</div>
 							</div>
 							</div>
-							
-							<!-- <table border="1" id="membershipTable">
-				<thead>
-					<tr>
-						<th>ID</th>
-						<th>Plan For</th>
-						<th>Plan Name</th>
-						<th>Description</th>
-						<th>Price</th>
-						<th>Duration (Days)</th>
-						<th>Actions</th>
-					</tr>
-				</thead>
-				<tbody id="tableBody">
-					Data will be loaded dynamically
-				</tbody>
+			<!-- <table border="1" id="membershipTable">
+				...
 			</table> -->
-						</div>
 	</main>
 	<script src="js/Admin/membership.js"></script>
 </body>
