@@ -92,6 +92,12 @@ public class PaymentService {
             return false;
         }
     }
+
+    private boolean isPlanAvailableForRole(MembershipPlan plan, Role role) {
+        return plan.getPlanFor() != null
+                && role != null
+                && ("ALL".equalsIgnoreCase(plan.getPlanFor()) || role.name().equalsIgnoreCase(plan.getPlanFor()));
+    }
     public boolean verifyPayment(String orderId, String paymentId, String signature) throws Exception {
         String payload = orderId + "|" + paymentId;
         Mac mac = Mac.getInstance("HmacSHA256");
