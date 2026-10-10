@@ -74,12 +74,13 @@
 											<th>Address</th>
 											<th>SignUp At.</th>
 											<th>Membership</th>
+											<th>Referral Code</th>
 											<th>Actions</th>
 										</tr>
 									</thead>
 									<tbody id="tableBody">
 										<tr>
-											<td colspan="8" class="text-center">Loading data...</td>
+											<td colspan="11" class="text-center">Loading data...</td>
 										</tr>
 									</tbody>
 								</table>
@@ -213,6 +214,37 @@
 	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 	<script
 		src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.bundle.min.js"></script>
+	<!-- Modal for Viewing Referrals -->
+	<div class="modal fade" id="referralsModal" tabindex="-1" role="dialog">
+		<div class="modal-dialog modal-lg" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title" id="referralModalTitle">Referrals</h5>
+					<button type="button" class="close" data-dismiss="modal" onclick="closeReferralsModal()">&times;</button>
+				</div>
+				<div class="modal-body data-container p-0">
+					<table class="table table-striped datatable">
+						<thead class="table-light tableheading">
+							<tr>
+								<th>Sr. No</th>
+								<th>Role</th>
+								<th>Name</th>
+								<th>Mobile No</th>
+								<th>Email</th>
+							</tr>
+						</thead>
+						<tbody id="referralsTableBody">
+							<!-- Referrals dynamically loaded -->
+						</tbody>
+					</table>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="closeReferralsModal()">Close</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
 	<script src="js/Admin/activeServiceProvider.js"></script>
 </body>
 </html>

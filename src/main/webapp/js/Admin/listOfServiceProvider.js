@@ -53,6 +53,12 @@ function populateTable(providers) {
             ? '<span class="badge badge-success">Promotional Partner</span>'
             : `<span class="badge badge-secondary">${provider.membershipType || "Free Membership"}${provider.membershipStatus ? ` (${provider.membershipStatus})` : ""}</span>`;
 		
+		let refCodeDisplay = isPromotionalPartner && provider.referralCode 
+			? `<button type="button" class="btn btn-sm btn-outline-primary" onclick="viewReferrals('${provider.referralCode}')" title="View Referrals">
+				<i class="bi bi-diagram-3 me-1"></i> ${provider.referralCode}
+			   </button>` 
+			: `<span class="text-muted">${provider.referralCode || "-"}</span>`;
+			
         let row = `
             <tr>
                 <td>${index + 1}</td>
@@ -64,8 +70,8 @@ function populateTable(providers) {
                 <td>${provider.address || "N/A"}</td>
                 <td>${date +" "+ time}</td>
                 <td>${membershipText}</td>
-                <td>${provider.referralCode || "N/A"}</td>
-                <td class="action-button">
+                <td class="text-center">${refCodeDisplay}</td>
+                <td class="action-button text-center">
                     <button type="button" class="action-btns" onclick="viewProviderDetails(${provider.id})">
                         <i class="fa-solid fa-eye" style="color: green;"></i>
                     </button>
@@ -158,4 +164,39 @@ function searchTable() {
 // Close modal
 function closeModal() {
     $("#providerModal").modal("hide");
+}
+
+// View Referral Report Modal
+function viewReferrals(refCode) {
+    if(!refCode) return;
+    $.get(`api/admin/referralReport?referralCode=${refCode}`, function(response) {
+        if(response.status === "success") {
+            let referrals = response.data;
+            let tbody = "";
+            if(referrals && referrals.length > 0) {
+                referrals.forEach((user, index) => {
+                    tbody += `<tr>
+                        <td>${index + 1}</td>
+                        <td>${user.role}</td>
+                        <td>${user.name || "N/A"}</td>
+                        <td>${user.mobileNo || "N/A"}</td>
+                        <td>${user.email || "N/A"}</td>
+                    </tr>`;
+                });
+            } else {
+                tbody = "<tr><td colspan='5' class='text-center text-muted'>No users have signed up with this referral code yet.</td></tr>";
+            }
+            $("#referralModalTitle").text(`Referrals for Code: ${refCode}`);
+            $("#referralsTableBody").html(tbody);
+            $("#referralsModal").modal("show");
+        } else {
+            alert("Failed to load referrals: " + response.message);
+        }
+    }).fail(function() {
+        alert("Failed to load referrals from server.");
+    });
+}
+
+function closeReferralsModal() {
+    $("#referralsModal").modal("hide");
 }

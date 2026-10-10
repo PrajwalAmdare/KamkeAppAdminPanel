@@ -41,7 +41,9 @@ function populateTable(providers) {
 		let createdAt = provider.createdAt || "";
 		let date = createdAt.split("T")[0]; // YYYY-MM-DD
 		let time = createdAt.split("T")[1]?.split(".")[0]; // HH:MM:SS
-		let membershipText = provider.spRegMembership === "Active Membership" ? '<span class="badge badge-success">Promotional Partner</span>' : '<span class="badge badge-secondary">Free</span>';
+		let membershipType = provider.membershipType || provider.spRegMembership;
+		let membershipText = membershipType === "Active Membership" ? '<span class="badge bg-success">Promotional Partner</span>' : '<span class="badge bg-secondary">Free</span>';
+		let refCode = membershipType === "Active Membership" && provider.referralCode ? `<span class="fw-bold text-primary">${provider.referralCode}</span>` : '<span class="text-muted">-</span>';
 		
         let row = `
             <tr>
@@ -54,12 +56,13 @@ function populateTable(providers) {
                 <td>${provider.address}</td>
                 <td>${date +" "+ time}</td>
                 <td>${membershipText}</td>
+                <td class="text-center">${refCode}</td>
                 <td class="action-button">
-                    <button type="button" class="action-btns" onclick="viewProviderDetails(${provider.id})">
-                        <i class="fa-solid fa-eye" style="color: green;"></i>
+                    <button type="button" class="btn btn-sm btn-outline-success action-btns mx-1" onclick="viewProviderDetails(${provider.id})">
+                        <i class="bi bi-eye"></i>
                     </button>
-                    <button type="button" class="action-btns" onclick="deleteProvider(${provider.id})">
-                        <i class="fa-solid fa-trash" style="color: red;"></i>
+                    <button type="button" class="btn btn-sm btn-outline-danger action-btns mx-1" onclick="deleteProvider(${provider.id})">
+                        <i class="bi bi-trash"></i>
                     </button>
                 </td>
             </tr>
@@ -142,4 +145,39 @@ function searchTable() {
 // Close modal
 function closeModal() {
     $("#providerModal").modal("hide");
+}
+
+// View Referral Report Modal
+function viewReferrals(refCode) {
+    if(!refCode) return;
+    $.get(`api/admin/referralReport?referralCode=${refCode}`, function(response) {
+        if(response.status === "success") {
+            let referrals = response.data;
+            let tbody = "";
+            if(referrals && referrals.length > 0) {
+                referrals.forEach((user, index) => {
+                    tbody += `<tr>
+                        <td>${index + 1}</td>
+                        <td>${user.role}</td>
+                        <td>${user.name || "N/A"}</td>
+                        <td>${user.mobileNo || "N/A"}</td>
+                        <td>${user.email || "N/A"}</td>
+                    </tr>`;
+                });
+            } else {
+                tbody = "<tr><td colspan='5' class='text-center text-muted'>No users have signed up with this referral code yet.</td></tr>";
+            }
+            $("#referralModalTitle").text(`Referrals for Code: ${refCode}`);
+            $("#referralsTableBody").html(tbody);
+            $("#referralsModal").modal("show");
+        } else {
+            alert("Failed to load referrals: " + response.message);
+        }
+    }).fail(function() {
+        alert("Failed to load referrals from server.");
+    });
+}
+
+function closeReferralsModal() {
+    $("#referralsModal").modal("hide");
 }
