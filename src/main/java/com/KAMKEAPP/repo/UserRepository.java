@@ -36,14 +36,9 @@ extends JpaRepository<User, Long> {
     public Optional<User> findByReferralCode(String var1);
 
     public List<User> findByRole(Role var1);
-<<<<<<< HEAD
-
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select u from User u where u.id = :userId")
     public Optional<User> findByIdForUpdate(@Param("userId") Long userId);
-}
-=======
->>>>>>> 9b1c4c9600879a30b8fe5d1fa204f9d1d85b5257
 
     public Optional<User> findByMfaChallengeHash(String challengeHash);
 }

@@ -72,12 +72,15 @@ public class KamkeappApplication {
                     List<Brand> brands = brandRepository.findByBrandName(dummy);
                     brandRepository.deleteAll(brands);
                 }
-<<<<<<< HEAD
                 User admin = userRepository.findByUsernameAndRole("admin", Role.ADMIN).orElse(null);
                 if (admin == null) {
+                    String initialAdminPassword = System.getenv("ADMIN_INITIAL_PASSWORD");
+                    if (initialAdminPassword == null || initialAdminPassword.trim().isEmpty()) {
+                        initialAdminPassword = "admin";
+                    }
                     admin = new User();
                     admin.setUsername("admin");
-                    admin.setPassword(passwordEncoder.encode((CharSequence)"admin"));
+                    admin.setPassword(passwordEncoder.encode((CharSequence)initialAdminPassword));
                     admin.setRole(Role.ADMIN);
                     admin.setEnabled(true);
                 }
@@ -86,20 +89,6 @@ public class KamkeappApplication {
                 }
                 if (admin.getId() == null || (adminMobileNo != null && !adminMobileNo.trim().isEmpty())) {
                     userRepository.save(admin);
-=======
-                if (!userRepository.findByUsername("admin").isPresent()) {
-                    String initialAdminPassword = System.getenv("ADMIN_INITIAL_PASSWORD");
-                    if (initialAdminPassword == null || initialAdminPassword.trim().isEmpty()) {
-                        System.err.println("ADMIN_INITIAL_PASSWORD is not set; the default admin account was not created.");
-                    } else {
-                        User admin = new User();
-                        admin.setUsername("admin");
-                        admin.setPassword(passwordEncoder.encode(initialAdminPassword));
-                        admin.setRole(Role.ADMIN);
-                        admin.setEnabled(true);
-                        userRepository.save(admin);
-                    }
->>>>>>> 9b1c4c9600879a30b8fe5d1fa204f9d1d85b5257
                 }
                 List<MembershipPlan> existingPlans = planRepository.findAll();
                 List<String> validPlans = Arrays.asList("Free Membership", "Active Membership");

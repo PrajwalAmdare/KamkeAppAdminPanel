@@ -57,10 +57,7 @@ import java.util.Optional;
 import java.util.Map;
 import java.util.UUID;
 import javax.servlet.http.HttpServletRequest;
-<<<<<<< HEAD
-import javax.servlet.http.HttpSession;
-=======
->>>>>>> 9b1c4c9600879a30b8fe5d1fa204f9d1d85b5257
+
 import javax.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -408,13 +405,8 @@ public class AuthController {
             membership.setPlan(trial);
             membership.setRole(user.getRole());
             membership.setStartDate(LocalDate.now());
-<<<<<<< HEAD
-            membership.setEndDate(null);
-            membership.setFreeTrial(false);
-=======
             membership.setEndDate(trial.getDurationInDays() > 0 ? LocalDate.now().plusDays(trial.getDurationInDays()) : null);
             membership.setFreeTrial(true);
->>>>>>> 9b1c4c9600879a30b8fe5d1fa204f9d1d85b5257
             membership.setStatus("ACTIVE");
             this.userMembershipRepository.save(membership);
             log.info("Assigned free membership to {}", user.getUsername());
@@ -565,13 +557,10 @@ public class AuthController {
                     return this.unauthorized("User not registered for this role. Please register first.");
                 }
                 User user = found.get();
-<<<<<<< HEAD
-                    this.authenticateSession(user);
-=======
                 if (user.getRole() == Role.ADMIN) {
                     return this.beginAdminMfa(user);
                 }
->>>>>>> 9b1c4c9600879a30b8fe5d1fa204f9d1d85b5257
+                this.authenticateSession(user);
                 String token = this.jwtUtil.generateToken(user.getUsername());
                 UserResponse response = this.buildUserResponse(user, token);
                 this.populateMembershipStatus(response, user);
@@ -589,13 +578,10 @@ public class AuthController {
                 if (!this.passwordEncoder.matches((CharSequence)req.getPassword(), user.getPassword())) {
                     return this.unauthorized("Invalid password");
                 }
-<<<<<<< HEAD
-                    this.authenticateSession(user);
-=======
                 if (user.getRole() == Role.ADMIN) {
                     return this.beginAdminMfa(user);
                 }
->>>>>>> 9b1c4c9600879a30b8fe5d1fa204f9d1d85b5257
+                this.authenticateSession(user);
                 String token = this.jwtUtil.generateToken(user.getUsername());
                 UserResponse response = this.buildUserResponse(user, token);
                 this.populateMembershipStatus(response, user);
@@ -609,69 +595,12 @@ public class AuthController {
         }
     }
 
-<<<<<<< HEAD
     private void authenticateSession(User user) {
         UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
                 user.getUsername(), null, Collections.singletonList(new SimpleGrantedAuthority(user.getRole().name())));
         SecurityContextHolder.getContext().setAuthentication(authentication);
     }
 
-    @PostMapping(value={"/admin/login/step1"})
-    public ResponseEntity<ApiResponse> beginAdminLogin(@RequestBody AdminPasswordLoginRequest request,
-            HttpServletRequest servletRequest) {
-        if (request.getUsername() == null || request.getPassword() == null) {
-            return ResponseEntity.badRequest().body(new ApiResponse("error", "Username and password are required.", null));
-        }
-        User admin = this.userRepository.findByUsernameAndRole(request.getUsername().trim(), Role.ADMIN).orElse(null);
-        if (admin == null || !this.passwordEncoder.matches(request.getPassword(), admin.getPassword())) {
-            return this.unauthorized("Invalid username or password.");
-        }
-        if (admin.getMobileNo() == null || !admin.getMobileNo().matches("^[0-9]{10}$")) {
-            return ResponseEntity.badRequest().body(new ApiResponse("error",
-                    "Configure a valid 10-digit mobile number for this admin before using OTP login.", null));
-        }
-        if (!this.otpService.sendOtp(admin.getMobileNo(), Role.ADMIN)) {
-            return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
-                    .body(new ApiResponse("error", "Could not send the admin verification code.", null));
-        }
-
-        HttpSession session = servletRequest.getSession(true);
-        session.setAttribute(ADMIN_OTP_USER_ID, admin.getId());
-        session.setAttribute(ADMIN_OTP_STARTED_AT, System.currentTimeMillis());
-        return ResponseEntity.ok(new ApiResponse("success", "Password accepted. Verification code sent to the registered admin mobile.", null));
-    }
-
-    @PostMapping(value={"/admin/login/step2"})
-    public ResponseEntity<ApiResponse> completeAdminLogin(@RequestBody AdminOtpLoginRequest request,
-            HttpServletRequest servletRequest) {
-        HttpSession session = servletRequest.getSession(false);
-        if (session == null) {
-            return this.unauthorized("Start admin login with your password first.");
-        }
-        Object userIdValue = session.getAttribute(ADMIN_OTP_USER_ID);
-        Object startedAtValue = session.getAttribute(ADMIN_OTP_STARTED_AT);
-        if (!(userIdValue instanceof Long) || !(startedAtValue instanceof Long)
-                || System.currentTimeMillis() - (Long) startedAtValue > ADMIN_OTP_TTL_MILLIS) {
-            session.removeAttribute(ADMIN_OTP_USER_ID);
-            session.removeAttribute(ADMIN_OTP_STARTED_AT);
-            return this.unauthorized("Admin login challenge expired. Start again with your password.");
-        }
-
-        User admin = this.userRepository.findById((Long) userIdValue).orElse(null);
-        if (admin == null || admin.getRole() != Role.ADMIN || request.getOtp() == null
-                || !this.otpService.verifyOtp(admin.getMobileNo(), request.getOtp(), Role.ADMIN)) {
-            return this.unauthorized("Invalid verification code.");
-        }
-
-        session.removeAttribute(ADMIN_OTP_USER_ID);
-        session.removeAttribute(ADMIN_OTP_STARTED_AT);
-        servletRequest.changeSessionId();
-        this.authenticateSession(admin);
-        String token = this.jwtUtil.generateToken(admin.getUsername());
-        UserResponse response = this.buildUserResponse(admin, token);
-        this.populateMembershipStatus(response, admin);
-        return ResponseEntity.ok(new ApiResponse("success", "Admin login successful", response));
-=======
     @PostMapping(value={"/admin/mfa/verify"})
     public ResponseEntity<ApiResponse> verifyAdminMfa(
             @RequestBody Map<String, String> payload, HttpServletRequest request) {
@@ -718,7 +647,6 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
                     .body(new ApiResponse("error", e.getMessage(), null));
         }
->>>>>>> 9b1c4c9600879a30b8fe5d1fa204f9d1d85b5257
     }
 
     private boolean isUsernameTakenByAnother(RegistrationRequest r) {

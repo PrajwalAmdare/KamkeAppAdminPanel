@@ -56,9 +56,7 @@ implements UserDetails {
     @Column(nullable=true)
     private Double walletBalance = 0.0;
     @Column(nullable=true)
-<<<<<<< HEAD
     private String razorpayFundAccountId;
-=======
     private boolean mfaEnabled = false;
     @Column(length=512)
     private String mfaSecret;
@@ -71,7 +69,6 @@ implements UserDetails {
     private Instant mfaChallengeExpiresAt;
     @Column(nullable=true)
     private int mfaChallengeAttempts = 0;
->>>>>>> 9b1c4c9600879a30b8fe5d1fa204f9d1d85b5257
 
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return null;
@@ -168,7 +165,6 @@ implements UserDetails {
     public void setWalletBalance(Double walletBalance) {
         this.walletBalance = walletBalance;
     }
-<<<<<<< HEAD
 
     public String getRazorpayFundAccountId() {
         return razorpayFundAccountId;
@@ -177,9 +173,6 @@ implements UserDetails {
     public void setRazorpayFundAccountId(String razorpayFundAccountId) {
         this.razorpayFundAccountId = razorpayFundAccountId;
     }
-}
-=======
->>>>>>> 9b1c4c9600879a30b8fe5d1fa204f9d1d85b5257
 
     public boolean isMfaEnabled() {
         return mfaEnabled;
