@@ -50,7 +50,10 @@ pageEncoding="ISO-8859-1"%>
             id="headerSearchBox"
             placeholder="Universal Search..."
             title="Search anywhere on this page"
+            list="searchSuggestions"
+            autocomplete="off"
           />
+          <datalist id="searchSuggestions"></datalist>
           <button type="button" title="Search">
             <i class="bi bi-search"></i>
           </button>
@@ -72,15 +75,49 @@ pageEncoding="ISO-8859-1"%>
 	
 	// Universal Table Search Logic for Header Search Bar
     const headerSearch = document.getElementById('headerSearchBox');
-    if (headerSearch) {
-        headerSearch.addEventListener('keyup', function() {
+    const datalist = document.getElementById('searchSuggestions');
+    
+    if (headerSearch && datalist) {
+        
+        // 1. Populate Auto-Suggestions from Table Data
+        setTimeout(() => {
+            const suggestionSet = new Set();
+            const rows = document.querySelectorAll('table tbody tr');
+            
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                // Extract text from columns 2, 3, and 4 (usually Name, Email, Phone)
+                cells.forEach((cell, index) => {
+                    if (index >= 1 && index <= 3) {
+                        const text = cell.textContent.trim();
+                        if (text && text.length > 2 && text.length < 50) {
+                            suggestionSet.add(text);
+                        }
+                    }
+                });
+            });
+
+            // Append unique suggestions to datalist
+            suggestionSet.forEach(text => {
+                const option = document.createElement('option');
+                option.value = text;
+                datalist.appendChild(option);
+            });
+        }, 500); // Slight delay to ensure tables are fully rendered
+
+        // 2. Filter Table Logic
+        const filterTable = function() {
             const term = this.value.toLowerCase();
             const rows = document.querySelectorAll('table tbody tr');
             rows.forEach(row => {
                 const text = row.textContent.toLowerCase();
                 row.style.display = text.includes(term) ? '' : 'none';
             });
-        });
+        };
+
+        // Listen to both typing and clicking a suggestion
+        headerSearch.addEventListener('keyup', filterTable);
+        headerSearch.addEventListener('input', filterTable);
     }
   });
 </script>
