@@ -921,12 +921,12 @@ header .search-form button i {
   --glass-border: rgba(255, 255, 255, 0.6);
   --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
   --glass-blur: blur(14px);
-  --gradient-1: #e0c3fc;
-  --gradient-2: #8ec5fc;
-  --gradient-3: #c2e9fb;
-  --text-dark: #1e1e2d;
-  --text-muted: #5e6278;
-  --primary-accent: #0f62fe;
+  --gradient-1: #e0f7ff;
+  --gradient-2: #bde0ef;
+  --gradient-3: #cdeaf7;
+  --text-dark: #055367;
+  --text-muted: #4a7585;
+  --primary-accent: #078ab8;
 }
 
 /* Global Typography & Animations */
@@ -1010,7 +1010,7 @@ h1, h2, h3, h4, h5, h6, .card-title, .pagetitle h1 {
 }
 .admin-card-content h2 {
   color: var(--primary-accent) !important;
-  border-bottom: 2px dashed rgba(15,98,254,0.3) !important;
+  border-bottom: 2px dashed rgba(7, 138, 184, 0.3) !important;
   font-size: 1.8rem;
 }
 .admin-card-content p {
@@ -1019,7 +1019,7 @@ h1, h2, h3, h4, h5, h6, .card-title, .pagetitle h1 {
 }
 .admin-card-icon i {
   color: var(--primary-accent) !important;
-  text-shadow: 0 5px 15px rgba(15, 98, 254, 0.3);
+  text-shadow: 0 5px 15px rgba(7, 138, 184, 0.3);
   transition: all 0.4s ease;
 }
 .admin-card:hover .admin-card-icon i {
@@ -1048,7 +1048,7 @@ h1, h2, h3, h4, h5, h6, .card-title, .pagetitle h1 {
   border-spacing: 0 10px !important;
 }
 .tableheading th, thead th {
-  background: rgba(15, 98, 254, 0.1) !important;
+  background: rgba(7, 138, 184, 0.1) !important;
   color: var(--primary-accent) !important;
   border: none !important;
   padding: 15px !important;
@@ -1081,13 +1081,13 @@ tbody tr td:last-child { border-top-right-radius: 12px; border-bottom-right-radi
 
 /* Buttons Enhancement */
 button, .btn, .btn-primary, .btn-admin {
-  background: linear-gradient(135deg, #0f62fe, #4a90e2) !important;
+  background: linear-gradient(135deg, #078ab8, #055367) !important;
   border: none !important;
   border-radius: 30px !important;
   padding: 10px 25px !important;
   font-weight: 600 !important;
   color: white !important;
-  box-shadow: 0 4px 15px rgba(15, 98, 254, 0.4) !important;
+  box-shadow: 0 4px 15px rgba(7, 138, 184, 0.4) !important;
   transition: all 0.3s ease !important;
   text-transform: uppercase;
   letter-spacing: 1px;
@@ -1095,8 +1095,8 @@ button, .btn, .btn-primary, .btn-admin {
 }
 button:hover, .btn:hover, .btn-primary:hover, .btn-admin:hover {
   transform: translateY(-3px) !important;
-  box-shadow: 0 8px 25px rgba(15, 98, 254, 0.6) !important;
-  background: linear-gradient(135deg, #4a90e2, #0f62fe) !important;
+  box-shadow: 0 8px 25px rgba(7, 138, 184, 0.6) !important;
+  background: linear-gradient(135deg, #055367, #078ab8) !important;
 }
 
 /* Inputs and Forms */
@@ -1112,7 +1112,7 @@ input, select, textarea, .form-control {
 input:focus, select:focus, textarea:focus, .form-control:focus {
   outline: none !important;
   border-color: var(--primary-accent) !important;
-  box-shadow: 0 0 0 4px rgba(15, 98, 254, 0.15) !important;
+  box-shadow: 0 0 0 4px rgba(7, 138, 184, 0.15) !important;
   background: #fff !important;
 }
 
@@ -1125,11 +1125,11 @@ input:focus, select:focus, textarea:focus, .form-control:focus {
   background: rgba(255,255,255,0.1);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(15, 98, 254, 0.3);
+  background: rgba(7, 138, 184, 0.4);
   border-radius: 10px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(15, 98, 254, 0.6);
+  background: rgba(7, 138, 184, 0.7);
 }
 
 /* Status Badges */
