@@ -33,7 +33,7 @@ pageEncoding="ISO-8859-1"%>
       <!-- Logo Section -->
       <div class="d-flex align-items-center justify-content-between">
         <a href="index" class="logo d-flex align-items-center">
-          <img src="uploads/kamkelogo.jpg"/>
+          <img src="https://admin.kamke.in/uploads/kamkelogo.jpg"/>
         </a>
         <i class="bi bi-list toggle-sidebar-btn"></i>
       </div>
