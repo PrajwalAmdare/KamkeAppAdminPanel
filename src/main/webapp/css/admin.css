@@ -1,10 +1,6 @@
-@import
-	url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap')
-	;
 
-@import
-	url('https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..900;1,400..900&display=swap')
-	;
+
+
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
@@ -22,8 +18,13 @@
 }
 
 body {
-	font-family: 'Open Sans', sans-serif;
-	color: #444444;
+	font-family: 'Inter', sans-serif;
+	color: var(--text-main);
+	background-color: var(--bg-body);
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	text-rendering: optimizeLegibility;
+	line-height: 1.6;
 }
 
 a {
@@ -38,7 +39,7 @@ a:hover {
 }
 
 h1, h2, h3, h4, h5, h6 {
-	font-family: 'Nunito', sans-serif;
+	font-family: 'Inter', sans-serif;
 }
 
 .dropdown-menu {
@@ -143,7 +144,7 @@ h1, h2, h3, h4, h5, h6 {
 	font-weight: 500;
 	color: #012970;
 	letter-spacing: 1px;
-	/* font-family: 'Roboto', sans-serif; */
+	/* font-family: 'Inter', sans-serif; */
 }
 
 .card-title span {
@@ -388,7 +389,7 @@ header .search-form button i {
 	scrollbar-color: #aab7cf transparent;
 	box-shadow: 0px 0px 20px rgba(1, 41, 112, 0.1);
 	background-color: #fff;
-	font-family: 'Nunito' sans-serif;
+	font-family: 'Inter' sans-serif;
 }
 
 @media ( max-width : 1199px) {
@@ -462,7 +463,7 @@ header .search-form button i {
 	background: #fffbf6;
 	padding: 10px 15px;
 	border-radius: 4px;
-	font-family: 'Nunito', sans-serif;
+	font-family: 'Inter', sans-serif;
 }
 
 .sidebar-nav .nav-link i {
@@ -512,7 +513,7 @@ header .search-form button i {
 	color: #012970;
 	transition: .3s;
 	padding: 10px 0 10px 40px;
-	font-family: 'Nunito', sans-serif;
+	font-family: 'Inter', sans-serif;
 }
 
 .sidebar-nav .nav-content a i {
@@ -637,7 +638,7 @@ header .search-form button i {
 /* recent sales */
 .dashboard .recent-sales {
 	font-size: 14px;
-	font-family: 'Nunito', sans-serif;
+	font-family: 'Inter', sans-serif;
 }
 
 .dashboard .recent-sales .table thead {
@@ -663,7 +664,7 @@ header .search-form button i {
 /* recent activity */
 .dashboard .activity {
 	font-size: 14px;
-	font-family: 'Nunito', sans-serif;
+	font-family: 'Inter', sans-serif;
 }
 
 .dashboard .activity .activity-item .activite-label {
@@ -713,7 +714,7 @@ header .search-form button i {
 .formFields label {
 	font-size: 14px;
 	font-weight: 500;
-	font-family: 'Poppins', sans-serif;
+	font-family: 'Inter', sans-serif;
 	margin-bottom: 5px;
 	color: rgb(110, 110, 110);
 }
@@ -723,7 +724,7 @@ header .search-form button i {
 	padding: 8px;
 	outline: none;
 	border-radius: 5px;
-	font-family: 'Poppins', sans-serif;
+	font-family: 'Inter', sans-serif;
 	font-size: 14px;
 	margin-bottom: 30px;
 }
@@ -734,7 +735,7 @@ header .search-form button i {
 }
 
 .formFields .selectField option {
-	font-family: 'Poppins', sans-serif;
+	font-family: 'Inter', sans-serif;
 	font-size: 14px;
 }
 
@@ -756,7 +757,7 @@ header .search-form button i {
 	font-size: 14px;
 	cursor: pointer;
 	color: white;
-	font-family: 'Poppins', sans-serif;
+	font-family: 'Inter', sans-serif;
 	letter-spacing: .8px;
 	outline: none;
 }
