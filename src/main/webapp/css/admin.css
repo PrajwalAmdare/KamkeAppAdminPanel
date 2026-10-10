@@ -946,25 +946,36 @@ h1, h2, h3, h4, h5, h6, .card-title, .pagetitle h1 {
 }
 
 /* Professional Table Styling */
-.data-container {
+.data-container, .table-responsive {
   height: auto !important;
-  min-height: 500px;
+  max-height: calc(100vh - 280px);
+  overflow-y: auto;
+  overflow-x: auto;
+  border-radius: 8px;
+}
+.data-container::-webkit-scrollbar, .table-responsive::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
 }
 
 .MainTable, table {
   width: 100%;
-  border-collapse: collapse !important;
+  border-collapse: separate !important;
   border-spacing: 0 !important;
 }
 .tableheading th, thead th {
   background-color: #f8f9fa !important;
   color: var(--text-muted) !important;
   border-bottom: 2px solid var(--border-color) !important;
-  padding: 18px 20px !important;
+  padding: 15px 20px !important;
   font-weight: 600 !important;
   text-transform: uppercase;
   font-size: 0.85rem !important;
   letter-spacing: 0.5px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  box-shadow: 0 2px 0 0 var(--border-color);
 }
 tbody tr {
   background-color: var(--bg-surface) !important;
