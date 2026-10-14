@@ -12,6 +12,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -32,6 +33,10 @@ extends JpaRepository<UserMembership, Long> {
     public boolean existsByMobileNoAndRole(String var1, Role var2);
 
     public List<UserMembership> findByStatusIgnoreCaseAndEndDateBefore(String var1, LocalDate var2);
+
+    @Modifying
+    @Query("delete from UserMembership m where m.userId = :userId")
+    void deleteByUserId(@Param("userId") Long userId);
 
     @Query("select case when count(m) > 0 then true else false end from UserMembership m where m.userId = :userId and upper(m.status) = 'ACTIVE' and (m.endDate is null or m.endDate >= CURRENT_DATE)")
     boolean hasActiveMembership(@Param("userId") Long userId);

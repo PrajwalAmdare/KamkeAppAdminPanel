@@ -159,13 +159,12 @@ function viewReferrals(refCode) {
                     tbody += `<tr>
                         <td>${index + 1}</td>
                         <td>${user.role}</td>
-                        <td>${user.name || "N/A"}</td>
-                        <td>${user.mobileNo || "N/A"}</td>
-                        <td>${user.email || "N/A"}</td>
+                        <td>${user.username || "N/A"}</td>
+                        <td>${user.id}</td>
                     </tr>`;
                 });
             } else {
-                tbody = "<tr><td colspan='5' class='text-center text-muted'>No users have signed up with this referral code yet.</td></tr>";
+                tbody = "<tr><td colspan='4' class='text-center text-muted'>No users have signed up with this referral code yet.</td></tr>";
             }
             $("#referralModalTitle").text(`Referrals for Code: ${refCode}`);
             $("#referralsTableBody").html(tbody);

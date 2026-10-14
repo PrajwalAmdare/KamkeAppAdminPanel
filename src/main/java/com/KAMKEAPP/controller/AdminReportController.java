@@ -26,6 +26,7 @@ import com.KAMKEAPP.repo.UserRepository;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -79,7 +80,15 @@ public class AdminReportController {
     @GetMapping(value={"/referrals/{code}"})
     public ResponseEntity<ApiResponse> getReferralsByCode(@PathVariable String code) {
         try {
-            List<User> users = this.userRepository.findAll().stream().filter(u -> code.equals(u.getReferredByCode())).collect(Collectors.toList());
+            List<Map<String, Object>> users = this.userRepository.findByReferredByCode(code).stream()
+                    .map(user -> {
+                        HashMap<String, Object> result = new HashMap<String, Object>();
+                        result.put("id", user.getId());
+                        result.put("username", user.getUsername());
+                        result.put("role", user.getRole());
+                        return result;
+                    })
+                    .collect(Collectors.toList());
             return ResponseEntity.ok(new ApiResponse("success", "Referred users fetched successfully", users));
         }
         catch (Exception e) {

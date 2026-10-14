@@ -10,6 +10,7 @@
  */
 package com.KAMKEAPP.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
@@ -23,6 +24,7 @@ public class DeviceToken {
     @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Long id;
     private Long userId;
+    @JsonIgnore
     private String token;
     private String deviceType;
 

@@ -39,8 +39,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping(value={"/api/service-provider"})
-@PreAuthorize(value="hasAnyAuthority('SERVICE_PROVIDER', 'ROLE_SERVICE_PROVIDER')")
+@RequestMapping(value = { "/api/service-provider" })
+@PreAuthorize(value = "hasAnyAuthority('SERVICE_PROVIDER', 'ROLE_SERVICE_PROVIDER')")
 public class ServiceProviderController {
     @Autowired
     private CustomerService customerService;
@@ -61,7 +61,7 @@ public class ServiceProviderController {
     @Autowired
     ServiceProviderAnalyticsRepo analyticsRepo;
 
-    @GetMapping(value={"/getAllServiceProviders"})
+    @GetMapping(value = { "/getAllServiceProviders" })
     public ApiResponse getAllServiceProviders() {
         List<ServiceProvider> providers = this.serviceProviderService.getAllServiceProviders();
         if (providers != null && !providers.isEmpty()) {
@@ -70,28 +70,27 @@ public class ServiceProviderController {
         return new ApiResponse("failure", "No service providers found.", null);
     }
 
-    @GetMapping(value={"/GetServiceProviderStateByUsername/{username}"})
+    @GetMapping(value = { "/GetServiceProviderStateByUsername/{username}" })
     public ResponseEntity<ServiceProviderStatsDTO> getProviderStats(@PathVariable String username) {
         ServiceProviderStatsDTO stats = this.serviceProviderService.getStatsForProvider(username);
         return ResponseEntity.ok(stats);
     }
 
-    @PostMapping(value={"/PostServiceProviderStateByUsername/{serviceProviderUsername}"})
-    public ResponseEntity<Void> addAnalyticsEvent(@PathVariable String serviceProviderUsername, @RequestParam String eventType) {
+    @PostMapping(value = { "/PostServiceProviderStateByUsername/{serviceProviderUsername}" })
+    public ResponseEntity<Void> addAnalyticsEvent(@PathVariable String serviceProviderUsername,
+            @RequestParam String eventType) {
         this.serviceProviderService.createAnalyticsEvent(serviceProviderUsername, eventType);
         return ResponseEntity.ok().build();
     }
 
-    @GetMapping(value={"/myRatings/{id}"})
+    @GetMapping(value = { "/myRatings/{id}" })
     public ResponseEntity<ApiResponse> getMyRatings(@PathVariable Long id) {
         try {
             List<RatingAndFeedback> ratings = this.ratingAndFeedbackRepository.findByServiceProviderId(id);
             return ResponseEntity.ok(new ApiResponse("success", "Ratings fetched successfully", ratings));
-        }
-        catch (Exception e) {
-            return ResponseEntity.status((int)500).body(new ApiResponse("error", "Error fetching ratings: " + e.getMessage(), null));
+        } catch (Exception e) {
+            return ResponseEntity.status((int) 500)
+                    .body(new ApiResponse("error", "Error fetching ratings: " + e.getMessage(), null));
         }
     }
 }
-
-

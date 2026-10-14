@@ -54,8 +54,8 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 @RestController
-@RequestMapping(value={"/api/manufacturer"})
-@PreAuthorize(value="hasAnyAuthority('MANUFACTURER', 'ROLE_MANUFACTURER')")
+@RequestMapping(value = { "/api/manufacturer" })
+@PreAuthorize(value = "hasAnyAuthority('MANUFACTURER', 'ROLE_MANUFACTURER')")
 public class ManufacturerController {
     @Autowired
     private CustomerService customerService;
@@ -69,28 +69,31 @@ public class ManufacturerController {
     private ServiceProviderService serviceProviderService;
     @Autowired
     private UserService userService;
-    @Value(value="${upload.directory}")
+    @Value(value = "${upload.directory}")
     private String uploadDirectory;
     @Autowired
     private ProductInfoTemplateRepository productInfoTemplateRepository;
     @Autowired
     FileStorageService fileStorageService;
 
-    @PostMapping(value={"/saveBrand/{username}"})
-    public ResponseEntity<ApiResponse> saveBrand(@PathVariable String username, @RequestParam String brandName, @RequestParam MultipartFile brandLogo, @RequestParam String brandDescription) {
+    @PostMapping(value = { "/saveBrand/{username}" })
+    public ResponseEntity<ApiResponse> saveBrand(@PathVariable String username, @RequestParam String brandName,
+            @RequestParam MultipartFile brandLogo, @RequestParam String brandDescription) {
         try {
-            String uniqueFilename = this.fileStorageService.generateUniqueFilename(brandLogo.getOriginalFilename(), "brand");
+            String uniqueFilename = this.fileStorageService.generateUniqueFilename(brandLogo.getOriginalFilename(),
+                    "brand");
             String storedFilename = this.fileStorageService.storeFile(brandLogo, uniqueFilename);
             Brand brand = new Brand(username, brandName, storedFilename, brandDescription, "Seller");
             this.manufacturerService.saveBrand(brand);
-            return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse("success", "Brand saved successfully", brand));
-        }
-        catch (Exception e) {
-            return ResponseEntity.internalServerError().body(new ApiResponse("error", "Failed to save brand", e.getMessage()));
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(new ApiResponse("success", "Brand saved successfully", brand));
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError()
+                    .body(new ApiResponse("error", "Failed to save brand", e.getMessage()));
         }
     }
 
-    @GetMapping(value={"/getAllBrands"})
+    @GetMapping(value = { "/getAllBrands" })
     public ResponseEntity<ApiResponse> getAllBrands() {
         List<Brand> brands = this.manufacturerService.getAllBrands();
         if (brands.isEmpty()) {
@@ -99,21 +102,22 @@ public class ManufacturerController {
         return new ResponseEntity(new ApiResponse("success", "Brands fetched successfully", brands), HttpStatus.OK);
     }
 
-    @GetMapping(value={"/getBrandsByUsername/{username}"})
+    @GetMapping(value = { "/getBrandsByUsername/{username}" })
     public ResponseEntity<ApiResponse> getBrandsByUsername(@PathVariable String username, HttpServletRequest req) {
         try {
             List<Brand> brands = this.manufacturerService.getBrandsByUsername(username);
             if (brands.isEmpty()) {
-                return new ResponseEntity(new ApiResponse("success", "No brands found for username: " + username, null), HttpStatus.OK);
+                return new ResponseEntity(new ApiResponse("success", "No brands found for username: " + username, null),
+                        HttpStatus.OK);
             }
             return new ResponseEntity(new ApiResponse("success", "Brands fetched successfully", brands), HttpStatus.OK);
-        }
-        catch (Exception e) {
-            return new ResponseEntity(new ApiResponse("error", "Error while fetching brands", e.getMessage()), HttpStatus.INTERNAL_SERVER_ERROR);
+        } catch (Exception e) {
+            return new ResponseEntity(new ApiResponse("error", "Error while fetching brands", e.getMessage()),
+                    HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
-    @DeleteMapping(value={"/deleteBrand/{brandId}"})
+    @DeleteMapping(value = { "/deleteBrand/{brandId}" })
     public ResponseEntity<ApiResponse> deleteBrand(@PathVariable Long brandId) {
         try {
             Optional<Brand> optionalBrand = this.manufacturerService.getBrandById(brandId);
@@ -124,104 +128,118 @@ public class ManufacturerController {
             this.fileStorageService.deleteFile(brand.getBrandLogo());
             this.manufacturerService.deleteBrandById(brandId);
             return new ResponseEntity(new ApiResponse("success", "Brand deleted successfully", null), HttpStatus.OK);
-        }
-        catch (Exception e) {
-            return new ResponseEntity(new ApiResponse("error", "Error deleting brand", e.getMessage()), HttpStatus.INTERNAL_SERVER_ERROR);
+        } catch (Exception e) {
+            return new ResponseEntity(new ApiResponse("error", "Error deleting brand", e.getMessage()),
+                    HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
-    @PostMapping(value={"/uploadProductInfoTemplate"})
-    public ResponseEntity<ApiResponse> uploadFile(@RequestParam(value="file") MultipartFile file, @RequestParam(value="username") String username) {
+    @PostMapping(value = { "/uploadProductInfoTemplate" })
+    public ResponseEntity<ApiResponse> uploadFile(@RequestParam(value = "file") MultipartFile file,
+            @RequestParam(value = "username") String username) {
         if (file == null || file.isEmpty()) {
             return ResponseEntity.badRequest().body(new ApiResponse("error", "File is missing or empty", null));
         }
         String originalName = file.getOriginalFilename();
         if (originalName == null || !originalName.endsWith(".xlsx") && !originalName.endsWith(".xls")) {
-            return ResponseEntity.badRequest().body(new ApiResponse("error", "Only .xlsx or .xls files are accepted", null));
+            return ResponseEntity.badRequest()
+                    .body(new ApiResponse("error", "Only .xlsx or .xls files are accepted", null));
         }
         try {
             Optional<Manufacturer> manuOpt = this.manufacturerRepository.findByUsername(username);
             if (!manuOpt.isPresent()) {
-                return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("success", "Manufacturer with username '" + username + "' not found", null));
+                return ResponseEntity.status(HttpStatus.OK).body(
+                        new ApiResponse("success", "Manufacturer with username '" + username + "' not found", null));
             }
             this.userService.saveProductsFromExcel(file, username);
             String msg = "File uploaded and data saved successfully for brand owner: " + username;
             return ResponseEntity.ok(new ApiResponse("success", msg, null));
-        }
-        catch (IOException io) {
-            return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("error", "File could not be read: " + io.getMessage(), null));
-        }
-        catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new ApiResponse("error", "Unexpected error while processing file", e.getMessage()));
+        } catch (IOException io) {
+            return ResponseEntity.status(HttpStatus.OK)
+                    .body(new ApiResponse("error", "File could not be read: " + io.getMessage(), null));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ApiResponse("error", "Unexpected error while processing file", e.getMessage()));
         }
     }
 
-    @GetMapping(value={"/downloadProductInfoTemplateByUsername/{username}"})
+    @GetMapping(value = { "/downloadProductInfoTemplateByUsername/{username}" })
     public void downloadFile(@PathVariable String username, HttpServletResponse response) throws Exception {
         this.userService.generateExcelForBrandOwner(username, response);
     }
 
-    @GetMapping(value={"/getProductsByBrandAndUsername/{brandName}/{username}"})
-    public ResponseEntity<ApiResponse> getProductsByBrandAndUsername(@PathVariable String brandName, @PathVariable String username) {
+    @GetMapping(value = { "/getProductsByBrandAndUsername/{brandName}/{username}" })
+    public ResponseEntity<ApiResponse> getProductsByBrandAndUsername(@PathVariable String brandName,
+            @PathVariable String username) {
         try {
-            List<ProductInfoTemplate> products = this.productInfoTemplateRepository.findByBrandNameAndUsername(brandName, username);
+            List<ProductInfoTemplate> products = this.productInfoTemplateRepository
+                    .findByBrandNameAndUsername(brandName, username);
             if (products.isEmpty()) {
-                return new ResponseEntity(new ApiResponse("success", "No products found for brand: " + brandName + " and username: " + username, null), HttpStatus.OK);
+                return new ResponseEntity(
+                        new ApiResponse("success",
+                                "No products found for brand: " + brandName + " and username: " + username, null),
+                        HttpStatus.OK);
             }
-            return new ResponseEntity(new ApiResponse("success", "Products fetched successfully", products), HttpStatus.OK);
-        }
-        catch (Exception e) {
-            return new ResponseEntity(new ApiResponse("error", "Error while fetching products", e.getMessage()), HttpStatus.INTERNAL_SERVER_ERROR);
+            return new ResponseEntity(new ApiResponse("success", "Products fetched successfully", products),
+                    HttpStatus.OK);
+        } catch (Exception e) {
+            return new ResponseEntity(new ApiResponse("error", "Error while fetching products", e.getMessage()),
+                    HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
-    @GetMapping(value={"/getProductsByBrandName/{brandName}"})
+    @GetMapping(value = { "/getProductsByBrandName/{brandName}" })
     public ResponseEntity<ApiResponse> getProductsByBrandName(@PathVariable String brandName) {
         try {
             List<ProductInfoTemplate> products = this.productInfoTemplateRepository.findByBrandName(brandName);
             if (products.isEmpty()) {
-                return new ResponseEntity(new ApiResponse("success", "No products found for brand: " + brandName, null), HttpStatus.OK);
+                return new ResponseEntity(new ApiResponse("success", "No products found for brand: " + brandName, null),
+                        HttpStatus.OK);
             }
-            return new ResponseEntity(new ApiResponse("success", "Products fetched successfully", products), HttpStatus.OK);
-        }
-        catch (Exception e) {
-            return new ResponseEntity(new ApiResponse("error", "Error while fetching products", e.getMessage()), HttpStatus.INTERNAL_SERVER_ERROR);
+            return new ResponseEntity(new ApiResponse("success", "Products fetched successfully", products),
+                    HttpStatus.OK);
+        } catch (Exception e) {
+            return new ResponseEntity(new ApiResponse("error", "Error while fetching products", e.getMessage()),
+                    HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
-    @GetMapping(value={"/getProductsByUsername/{username}"})
+    @GetMapping(value = { "/getProductsByUsername/{username}" })
     public ResponseEntity<ApiResponse> getProductsByUsername(@PathVariable String username) {
         try {
-            List products = Optional.ofNullable(this.productInfoTemplateRepository.findByUsername(username)).orElse(Collections.emptyList());
+            List products = Optional.ofNullable(this.productInfoTemplateRepository.findByUsername(username))
+                    .orElse(Collections.emptyList());
             if (products.isEmpty()) {
-                return new ResponseEntity(new ApiResponse("success", "No products found for user: " + username, null), HttpStatus.OK);
+                return new ResponseEntity(new ApiResponse("success", "No products found for user: " + username, null),
+                        HttpStatus.OK);
             }
-            return new ResponseEntity(new ApiResponse("success", "Products fetched successfully", products), HttpStatus.OK);
-        }
-        catch (Exception e) {
-            return new ResponseEntity(new ApiResponse("error", "Error while fetching products", e.getMessage()), HttpStatus.INTERNAL_SERVER_ERROR);
+            return new ResponseEntity(new ApiResponse("success", "Products fetched successfully", products),
+                    HttpStatus.OK);
+        } catch (Exception e) {
+            return new ResponseEntity(new ApiResponse("error", "Error while fetching products", e.getMessage()),
+                    HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
-    @DeleteMapping(value={"/deleteProduct/{productId}"})
+    @DeleteMapping(value = { "/deleteProduct/{productId}" })
     public ResponseEntity<ApiResponse> deleteProduct(@PathVariable Long productId) {
         try {
             boolean deleted = this.manufacturerService.deleteProductById(productId);
             if (deleted) {
-                return new ResponseEntity(new ApiResponse("success", "Product deleted successfully", null), HttpStatus.OK);
+                return new ResponseEntity(new ApiResponse("success", "Product deleted successfully", null),
+                        HttpStatus.OK);
             }
             return new ResponseEntity(new ApiResponse("success", "Product not found", null), HttpStatus.OK);
-        }
-        catch (Exception e) {
-            return new ResponseEntity(new ApiResponse("error", "Error deleting product", e.getMessage()), HttpStatus.INTERNAL_SERVER_ERROR);
+        } catch (Exception e) {
+            return new ResponseEntity(new ApiResponse("error", "Error deleting product", e.getMessage()),
+                    HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
-    @GetMapping(value={"/manufacturer-stats/{manufacturerUsername}"})
-    public ResponseEntity<ManufacturerSellerStatsDTO> getManufacturerSellerStats(@PathVariable String manufacturerUsername) {
+    @GetMapping(value = { "/manufacturer-stats/{manufacturerUsername}" })
+    public ResponseEntity<ManufacturerSellerStatsDTO> getManufacturerSellerStats(
+            @PathVariable String manufacturerUsername) {
         ManufacturerSellerStatsDTO dto = this.manufacturerService.getManufacturerSellerStats(manufacturerUsername);
         return ResponseEntity.ok(dto);
     }
 }
-
-

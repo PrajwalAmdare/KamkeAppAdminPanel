@@ -64,14 +64,18 @@ public class ServiceProviderService {
     }
 
     public ServiceProviderStatsDTO getStatsForProvider(String username) {
-        long callsCount = this.serviceProviderAnalyticsEventRepository.countEventsByType(username, ServiceProviderAnalyticsEvent.EventType.CALL_RECEIVED);
-        long searchCount = this.serviceProviderAnalyticsEventRepository.countEventsByType(username, ServiceProviderAnalyticsEvent.EventType.SEARCH);
-        long viewCount = this.serviceProviderAnalyticsEventRepository.countEventsByType(username, ServiceProviderAnalyticsEvent.EventType.VIEW);
+        long callsCount = this.serviceProviderAnalyticsEventRepository.countEventsByType(username,
+                ServiceProviderAnalyticsEvent.EventType.CALL_RECEIVED);
+        long searchCount = this.serviceProviderAnalyticsEventRepository.countEventsByType(username,
+                ServiceProviderAnalyticsEvent.EventType.SEARCH);
+        long viewCount = this.serviceProviderAnalyticsEventRepository.countEventsByType(username,
+                ServiceProviderAnalyticsEvent.EventType.VIEW);
         return new ServiceProviderStatsDTO(searchCount, viewCount, callsCount);
     }
 
     public void createAnalyticsEvent(String serviceProviderUsername, String eventType) {
-        ServiceProvider provider = this.serviceProviderRepository.findByUsername(serviceProviderUsername).orElseThrow(() -> new RuntimeException("Provider not found"));
+        ServiceProvider provider = this.serviceProviderRepository.findByUsername(serviceProviderUsername)
+                .orElseThrow(() -> new RuntimeException("Provider not found"));
         ServiceProviderAnalyticsEvent event = new ServiceProviderAnalyticsEvent();
         event.setServiceProvider(provider);
         event.setEventType(ServiceProviderAnalyticsEvent.EventType.valueOf(eventType));
@@ -79,4 +83,3 @@ public class ServiceProviderService {
         this.serviceProviderAnalyticsEventRepository.save(event);
     }
 }
-

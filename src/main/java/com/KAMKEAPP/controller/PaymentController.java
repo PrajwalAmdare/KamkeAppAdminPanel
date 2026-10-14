@@ -1,18 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  com.razorpay.Order
- *  org.json.JSONObject
- *  org.springframework.beans.factory.annotation.Value
- *  org.springframework.http.ResponseEntity
- *  org.springframework.web.bind.annotation.PostMapping
- *  org.springframework.web.bind.annotation.RequestBody
- *  org.springframework.web.bind.annotation.RequestHeader
- *  org.springframework.web.bind.annotation.RequestMapping
- *  org.springframework.web.bind.annotation.RequestParam
- *  org.springframework.web.bind.annotation.RestController
- */
 package com.KAMKEAPP.controller;
 
 import com.KAMKEAPP.model.Role;
@@ -20,13 +5,12 @@ import com.KAMKEAPP.model.MembershipInitiation;
 import com.KAMKEAPP.service.PaymentService;
 import com.KAMKEAPP.service.MembershipService;
 import com.razorpay.Order;
+import com.razorpay.Utils;
 import java.util.HashMap;
 import java.util.Map;
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
-import javax.xml.bind.DatatypeConverter;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -42,8 +26,6 @@ public class PaymentController {
     private final MembershipService membershipService;
     @Value(value="${razorpay.key_id}")
     private String keyId;
-    @Value(value="${razorpay.key_secret}")
-    private String keySecret;
     @Value(value="${razorpay.webhook.secret}")
     private String webhookSecret;
 
@@ -94,26 +76,24 @@ public class PaymentController {
     }
 
     @PostMapping(value={"/webhook"})
-    public ResponseEntity<String> handleWebhook(@RequestHeader(value="X-Razorpay-Signature") String sig, @RequestBody String payload) {
+    public ResponseEntity<?> handleWebhook(
+            @RequestHeader(value="X-Razorpay-Signature", required=false) String sig,
+            @RequestBody String payload) {
         try {
-            if (this.isValidWebhook(payload, sig)) {
-                this.paymentService.handleWebhook(new JSONObject(payload));
-                return ResponseEntity.ok("Processed");
+            if (!Utils.verifyWebhookSignature(payload, sig, this.webhookSecret)) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
             }
-            return ResponseEntity.badRequest().body("Invalid Signature");
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        try {
+            this.paymentService.handleWebhook(new JSONObject(payload));
+            return ResponseEntity.ok().build();
         }
         catch (Exception e) {
-            return ResponseEntity.internalServerError().body(("Webhook Error: " + e.getMessage()));
+            return ResponseEntity.internalServerError().build();
         }
-    }
-
-    private boolean isValidWebhook(String payload, String receivedSignature) throws Exception {
-        Mac mac = Mac.getInstance("HmacSHA256");
-        SecretKeySpec secret = new SecretKeySpec(this.webhookSecret.getBytes(), "HmacSHA256");
-        mac.init(secret);
-        byte[] result = mac.doFinal(payload.getBytes());
-        String calculated = DatatypeConverter.printHexBinary(result).toLowerCase();
-        return calculated.equals(receivedSignature);
     }
 }
 

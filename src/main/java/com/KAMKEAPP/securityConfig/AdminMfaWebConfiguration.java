@@ -39,6 +39,18 @@ public class AdminMfaWebConfiguration implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(new AdminSessionInterceptor(userRepository, objectMapper))
                 .addPathPatterns("/api/admin/**")
+                .excludePathPatterns(
+                        "/api/admin/getAllServiceOrConsultantFor",
+                        "/api/admin/getAllServiceOrConsultantForByProfession/**",
+                        "/api/admin/getAllBannerImages",
+                        "/api/admin/getAllTypeOfProfession",
+                        "/api/admin/getSellerType",
+                        "/api/admin/getQualification",
+                        "/api/admin/getAllMembershipPlansByPlanFor",
+                        "/api/admin/getworkIsForbyProviderFor/**",
+                        "/api/admin/getInstallmentWorkbyProviderFor/**",
+                        "/api/admin/getRepairingWorkbyProviderFor/**",
+                        "/api/admin/getConsultancybyProviderFor/**")
                 .addPathPatterns(ADMIN_PAGES);
     }
 

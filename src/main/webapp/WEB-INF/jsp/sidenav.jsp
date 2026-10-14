@@ -243,6 +243,7 @@
 			</li>
 		</ul>
 	</aside>
+	<script src="js/adminCsrf.js"></script>
 	<script>
 		function confirmLogout(event) {
 			event.preventDefault(); // Stop immediate navigation

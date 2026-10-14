@@ -16,6 +16,7 @@
 package com.KAMKEAPP.model;
 
 import com.KAMKEAPP.model.Role;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.util.Collection;
 import java.time.Instant;
 import javax.persistence.Column;
@@ -39,12 +40,14 @@ implements UserDetails {
     @Column(nullable=true)
     private String username;
     @Column(nullable=true)
+    @JsonIgnore
     private String password;
     @Column(nullable=true)
     private boolean enabled = true;
     @Column(nullable=true)
     private String mobileNo;
     @Column(nullable=true)
+    @JsonIgnore
     private String otp;
     @Enumerated(value=EnumType.STRING)
     @Column(nullable=true)
@@ -59,15 +62,21 @@ implements UserDetails {
     private String razorpayFundAccountId;
     private boolean mfaEnabled = false;
     @Column(length=512)
+    @JsonIgnore
     private String mfaSecret;
     @Column(length=512)
+    @JsonIgnore
     private String pendingMfaSecret;
     @Column(length=1024)
+    @JsonIgnore
     private String mfaRecoveryCodeHashes;
     @Column(length=64)
+    @JsonIgnore
     private String mfaChallengeHash;
+    @JsonIgnore
     private Instant mfaChallengeExpiresAt;
     @Column(nullable=true)
+    @JsonIgnore
     private Integer mfaChallengeAttempts = 0;
 
     public Collection<? extends GrantedAuthority> getAuthorities() {

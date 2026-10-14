@@ -78,7 +78,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping(value={"/api/auth"})
+@RequestMapping(value = { "/api/auth" })
 public class AuthController {
     private static final Logger log = LoggerFactory.getLogger(AuthController.class);
     private static final String ADMIN_OTP_USER_ID = "ADMIN_OTP_USER_ID";
@@ -110,7 +110,11 @@ public class AuthController {
     @Autowired
     private AdminMfaService adminMfaService;
 
-    public AuthController(JwtUtil jwtUtil, UserRepository userRepository, UserService userService, PasswordEncoder passwordEncoder, CustomerService customerService, ManufacturerService manufacturerService, SellerService sellerService, ServiceProviderService serviceProviderService, OtpService otpService, ServiceProviderRepository serviceProviderRepository, SellerRepository sellerRepository, CustomerRepository customerRepository, ManufacturerRepository manufacturerRepository) {
+    public AuthController(JwtUtil jwtUtil, UserRepository userRepository, UserService userService,
+            PasswordEncoder passwordEncoder, CustomerService customerService, ManufacturerService manufacturerService,
+            SellerService sellerService, ServiceProviderService serviceProviderService, OtpService otpService,
+            ServiceProviderRepository serviceProviderRepository, SellerRepository sellerRepository,
+            CustomerRepository customerRepository, ManufacturerRepository manufacturerRepository) {
         this.jwtUtil = jwtUtil;
         this.userRepository = userRepository;
         this.userService = userService;
@@ -126,13 +130,14 @@ public class AuthController {
         this.manufacturerRepository = manufacturerRepository;
     }
 
-    @PostMapping(value={"/registerOrUpdate"})
+    @PostMapping(value = { "/registerOrUpdate" })
     @Transactional
     public ResponseEntity<ApiResponse> registerOrUpdate(@RequestBody RegistrationRequest req) {
         try {
             if (req.getRole() == Role.ADMIN) {
                 return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                        .body(new ApiResponse("error", "Admin accounts cannot be registered through this endpoint.", null));
+                        .body(new ApiResponse("error", "Admin accounts cannot be registered through this endpoint.",
+                                null));
             }
             boolean isNewRegistration;
             if (Role.CUSTOMER.equals(req.getRole())) {
@@ -173,9 +178,8 @@ public class AuthController {
                 this.populateMembershipStatus(body, user);
             }
             return ResponseEntity.ok(new ApiResponse("success", "User registered/updated successfully", body));
-        }
-        catch (Exception ex) {
-            log.error("registerOrUpdate failed", (Throwable)ex);
+        } catch (Exception ex) {
+            log.error("registerOrUpdate failed", (Throwable) ex);
             return this.serverError(ex);
         }
     }
@@ -183,7 +187,7 @@ public class AuthController {
     private User createNew(RegistrationRequest r) {
         User u = new User();
         u.setUsername(r.getUsername());
-        u.setPassword(this.passwordEncoder.encode((CharSequence)r.getPassword()));
+        u.setPassword(this.passwordEncoder.encode((CharSequence) r.getPassword()));
         u.setMobileNo(r.getMobileNo());
         u.setRole(r.getRole());
         u.setReferralCode(null);
@@ -207,7 +211,7 @@ public class AuthController {
             u.setRole(r.getRole());
         }
         if (r.getPassword() != null && !r.getPassword().isEmpty()) {
-            u.setPassword(this.passwordEncoder.encode((CharSequence)r.getPassword()));
+            u.setPassword(this.passwordEncoder.encode((CharSequence) r.getPassword()));
         }
         this.userService.save(u);
         this.upsertRoleDetails(r, u);
@@ -371,29 +375,35 @@ public class AuthController {
         if (user.getRole() == Role.ADMIN) {
             return;
         }
-        boolean trialUsedForMobileAndRole = this.userMembershipRepository.existsByMobileNoAndRole(user.getMobileNo(), user.getRole());
+        boolean trialUsedForMobileAndRole = this.userMembershipRepository.existsByMobileNoAndRole(user.getMobileNo(),
+                user.getRole());
         if (trialUsedForMobileAndRole) {
             log.info("Free membership already used for mobile={} role={}", user.getMobileNo(), user.getRole());
             return;
         }
         boolean alreadyMember = this.userMembershipRepository.existsByUserIdAndRole(user.getId(), user.getRole());
         if (!alreadyMember) {
-            MembershipPlan trial = this.membershipPlanRepository.findFirstByPlanNameAndPlanFor("Free Membership", "ALL").orElseGet(() -> {
-                MembershipPlan plan = new MembershipPlan("ALL", "Free Membership", "Free platform access with no expiry", 0.0, 0);
-                return (MembershipPlan)this.membershipPlanRepository.save(plan);
-            });
+            MembershipPlan trial = this.membershipPlanRepository.findFirstByPlanNameAndPlanFor("Free Membership", "ALL")
+                    .orElseGet(() -> {
+                        MembershipPlan plan = new MembershipPlan("ALL", "Free Membership",
+                                "Free platform access with no expiry", 0.0, 0);
+                        return (MembershipPlan) this.membershipPlanRepository.save(plan);
+                    });
             Long roleEntityId = null;
             switch (user.getRole()) {
                 case SELLER: {
-                    roleEntityId = this.sellerService.findByUsername(user.getUsername()).map(s -> s.getId()).orElse(null);
+                    roleEntityId = this.sellerService.findByUsername(user.getUsername()).map(s -> s.getId())
+                            .orElse(null);
                     break;
                 }
                 case SERVICE_PROVIDER: {
-                    roleEntityId = this.serviceProviderService.findByUsername(user.getUsername()).map(sp -> sp.getId()).orElse(null);
+                    roleEntityId = this.serviceProviderService.findByUsername(user.getUsername()).map(sp -> sp.getId())
+                            .orElse(null);
                     break;
                 }
                 case MANUFACTURER: {
-                    roleEntityId = this.manufacturerService.findByUsername(user.getUsername()).map(m -> m.getId()).orElse(null);
+                    roleEntityId = this.manufacturerService.findByUsername(user.getUsername()).map(m -> m.getId())
+                            .orElse(null);
                     break;
                 }
             }
@@ -405,7 +415,8 @@ public class AuthController {
             membership.setPlan(trial);
             membership.setRole(user.getRole());
             membership.setStartDate(LocalDate.now());
-            membership.setEndDate(trial.getDurationInDays() > 0 ? LocalDate.now().plusDays(trial.getDurationInDays()) : null);
+            membership.setEndDate(
+                    trial.getDurationInDays() > 0 ? LocalDate.now().plusDays(trial.getDurationInDays()) : null);
             membership.setFreeTrial(true);
             membership.setStatus("ACTIVE");
             this.userMembershipRepository.save(membership);
@@ -413,59 +424,63 @@ public class AuthController {
         }
     }
 
-    @PostMapping(value={"sendOtpForUpdateMobile"})
-    public ResponseEntity<ApiResponse> requestMobileUpdate(@RequestParam String role, @RequestParam Long id, @RequestParam String newMobileNo) {
+    @PostMapping(value = { "sendOtpForUpdateMobile" })
+    public ResponseEntity<ApiResponse> requestMobileUpdate(@RequestParam String role, @RequestParam Long id,
+            @RequestParam String newMobileNo) {
         try {
             Role userRole = Role.fromString(role);
             String message = this.userService.requestMobileUpdate(id, newMobileNo, userRole);
             return ResponseEntity.ok(new ApiResponse("success", message, null));
-        }
-        catch (RuntimeException e) {
+        } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(new ApiResponse("error", e.getMessage(), null));
         }
     }
 
-    @PostMapping(value={"UpdateMobile"})
-    public ResponseEntity<ApiResponse> verifyAndUpdateMobile(@RequestParam String role, @RequestParam Long id, @RequestParam String newMobileNo, @RequestParam String otp) {
+    @PostMapping(value = { "UpdateMobile" })
+    public ResponseEntity<ApiResponse> verifyAndUpdateMobile(@RequestParam String role, @RequestParam Long id,
+            @RequestParam String newMobileNo, @RequestParam String otp) {
         try {
             Role userRole = Role.valueOf(role.toUpperCase());
             Object updatedUser = this.userService.verifyAndUpdateMobile(id, newMobileNo, otp, userRole);
             return ResponseEntity.ok(new ApiResponse("success", "Mobile number updated successfully", updatedUser));
-        }
-        catch (RuntimeException e) {
+        } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(new ApiResponse("error", e.getMessage(), null));
         }
     }
 
-    @PostMapping(value={"/otpForCustomer"})
+    @PostMapping(value = { "/otpForCustomer" })
     public ResponseEntity<ApiResponse> sendOtp(@RequestParam String mobileNo) {
-        return this.otpService.sendOtp(mobileNo, Role.CUSTOMER) ? this.ok("OTP sent successfully") : this.serverError("Failed to send OTP");
+        return this.otpService.sendOtp(mobileNo, Role.CUSTOMER) ? this.ok("OTP sent successfully")
+                : this.serverError("Failed to send OTP");
     }
 
-    @PostMapping(value={"/sendOtp", "/send-otp"})
+    @PostMapping(value = { "/sendOtp", "/send-otp" })
     public ResponseEntity<ApiResponse> sendOtp(@RequestParam String mobileNo, @RequestParam String role) {
         try {
             Role selectedRole;
             try {
                 selectedRole = Role.valueOf(role.toUpperCase());
-            }
-            catch (IllegalArgumentException e) {
+            } catch (IllegalArgumentException e) {
                 return ResponseEntity.badRequest().body(new ApiResponse("ERROR", "Invalid role: " + role, null));
             }
             Optional<User> existingUser = this.userRepository.findByMobileNoAndRole(mobileNo, selectedRole);
             if (existingUser.isPresent()) {
-                return ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiResponse("ERROR", "Mobile number already registered as " + (selectedRole), null));
+                return ResponseEntity.status(HttpStatus.CONFLICT)
+                        .body(new ApiResponse("ERROR", "Mobile number already registered as " + (selectedRole), null));
             }
             boolean otpSent = this.otpService.sendOtp(mobileNo, selectedRole);
-            return otpSent ? ResponseEntity.ok(new ApiResponse("SUCCESS", "OTP sent successfully", null)) : ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new ApiResponse("ERROR", "Failed to send OTP", null));
-        }
-        catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new ApiResponse("ERROR", "Exception while sending OTP: " + e.getMessage(), null));
+            return otpSent ? ResponseEntity.ok(new ApiResponse("SUCCESS", "OTP sent successfully", null))
+                    : ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                            .body(new ApiResponse("ERROR", "Failed to send OTP", null));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ApiResponse("ERROR", "Exception while sending OTP: " + e.getMessage(), null));
         }
     }
 
-    @PostMapping(value={"/forgotPassword/sendOtp"})
-    public ResponseEntity<ApiResponse> sendOtpForForgotPassword(@RequestParam String role, @RequestParam String mobileNo) {
+    @PostMapping(value = { "/forgotPassword/sendOtp" })
+    public ResponseEntity<ApiResponse> sendOtpForForgotPassword(@RequestParam String role,
+            @RequestParam String mobileNo) {
         try {
             Role userRole = Role.valueOf(role.toUpperCase());
             User user = this.userService.findUserByMobileNoAndRole(mobileNo, userRole);
@@ -473,48 +488,50 @@ public class AuthController {
             HashMap<String, String> data = new HashMap<String, String>();
             data.put("username", user.getUsername());
             return ResponseEntity.ok(new ApiResponse("success", "OTP sent successfully", data));
-        }
-        catch (RuntimeException e) {
+        } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(new ApiResponse("error", e.getMessage(), null));
         }
     }
 
-    @PostMapping(value={"/forgotPassword/verifyAndReset"})
-    public ResponseEntity<ApiResponse> verifyOtpAndResetPassword(@RequestParam String role, @RequestParam String mobileNo, @RequestParam String otp, @RequestParam String newPassword) {
+    @PostMapping(value = { "/forgotPassword/verifyAndReset" })
+    public ResponseEntity<ApiResponse> verifyOtpAndResetPassword(@RequestParam String role,
+            @RequestParam String mobileNo, @RequestParam String otp, @RequestParam String newPassword) {
         try {
             Role userRole = Role.valueOf(role.toUpperCase());
             User user = this.userService.findUserByMobileNoAndRole(mobileNo, userRole);
             String message = this.userService.verifyOtpAndResetPassword(mobileNo, otp, newPassword, userRole);
             return ResponseEntity.ok(new ApiResponse("success", message, user.getUsername()));
-        }
-        catch (RuntimeException e) {
+        } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(new ApiResponse("error", e.getMessage(), null));
         }
     }
 
-    @PostMapping(value={"/verify-otp-for-registration"})
-    public ResponseEntity<ApiResponse> verifyOtp(@RequestParam String mobileNo, @RequestParam String otp, @RequestParam String role) {
+    @PostMapping(value = { "/verify-otp-for-registration" })
+    public ResponseEntity<ApiResponse> verifyOtp(@RequestParam String mobileNo, @RequestParam String otp,
+            @RequestParam String role) {
         try {
             Role selectedRole;
             try {
                 selectedRole = Role.valueOf(role.toUpperCase());
-            }
-            catch (IllegalArgumentException e) {
+            } catch (IllegalArgumentException e) {
                 return ResponseEntity.badRequest().body(new ApiResponse("ERROR", "Invalid role: " + role, null));
             }
             Optional<User> existingUser = this.userRepository.findByMobileNoAndRole(mobileNo, selectedRole);
             if (existingUser.isPresent()) {
-                return ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiResponse("ERROR", "Mobile number already registered as " + (selectedRole), null));
+                return ResponseEntity.status(HttpStatus.CONFLICT)
+                        .body(new ApiResponse("ERROR", "Mobile number already registered as " + (selectedRole), null));
             }
             boolean isVerified = this.otpService.verifyOtp(mobileNo, otp, selectedRole);
-            return isVerified ? ResponseEntity.ok(new ApiResponse("SUCCESS", "OTP verified successfully", null)) : ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("ERROR", "Invalid or Expired OTP", null));
-        }
-        catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new ApiResponse("ERROR", "Error verifying OTP: " + e.getMessage(), null));
+            return isVerified ? ResponseEntity.ok(new ApiResponse("SUCCESS", "OTP verified successfully", null))
+                    : ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                            .body(new ApiResponse("ERROR", "Invalid or Expired OTP", null));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ApiResponse("ERROR", "Error verifying OTP: " + e.getMessage(), null));
         }
     }
 
-    @PostMapping(value={"/loginByOTPorPassword"})
+    @PostMapping(value = { "/loginByOTPorPassword" })
     public ResponseEntity<ApiResponse> login(@RequestBody AuthRequest req) {
         try {
             log.debug("Login request: {}", req);
@@ -538,7 +555,7 @@ public class AuthController {
                         user.setUsername(req.getMobileNo());
                         user.setMobileNo(req.getMobileNo());
                         user.setRole(Role.CUSTOMER);
-                        user.setPassword(this.passwordEncoder.encode((CharSequence)UUID.randomUUID().toString()));
+                        user.setPassword(this.passwordEncoder.encode((CharSequence) UUID.randomUUID().toString()));
                         this.userService.save(user);
                         Customer c = new Customer();
                         c.setUsername(user.getUsername());
@@ -546,11 +563,12 @@ public class AuthController {
                         c.setFlag(true);
                         this.customerService.save(c);
                     }
-                        this.authenticateSession(user);
+                    this.authenticateSession(user);
                     String token = this.jwtUtil.generateToken(user.getUsername());
                     UserResponse body = this.buildUserResponse(user, token);
                     body.setNewUser(firstTime);
-                    return ResponseEntity.ok(new ApiResponse("success", firstTime ? "Customer registered and logged in" : "Login successful", body));
+                    return ResponseEntity.ok(new ApiResponse("success",
+                            firstTime ? "Customer registered and logged in" : "Login successful", body));
                 }
                 Optional<User> found = this.userRepository.findByMobileNoAndRole(req.getMobileNo(), req.getRole());
                 if (!found.isPresent()) {
@@ -572,7 +590,7 @@ public class AuthController {
                     return this.unauthorized("User not found");
                 }
                 User user = found.get();
-                if (!this.passwordEncoder.matches((CharSequence)req.getPassword(), user.getPassword())) {
+                if (!this.passwordEncoder.matches((CharSequence) req.getPassword(), user.getPassword())) {
                     return this.unauthorized("Invalid password");
                 }
                 if (user.getRole() == Role.ADMIN) {
@@ -585,9 +603,8 @@ public class AuthController {
                 return ResponseEntity.ok(new ApiResponse("success", "Login successful", response));
             }
             return this.unauthorized("Provide either (mobile+OTP) or (username+password)");
-        }
-        catch (Exception ex) {
-            log.error("login failed", (Throwable)ex);
+        } catch (Exception ex) {
+            log.error("login failed", (Throwable) ex);
             return this.serverError(ex);
         }
     }
@@ -598,7 +615,7 @@ public class AuthController {
         SecurityContextHolder.getContext().setAuthentication(authentication);
     }
 
-    @PostMapping(value={"/admin/mfa/verify"})
+    @PostMapping(value = { "/admin/mfa/verify" })
     public ResponseEntity<ApiResponse> verifyAdminMfa(
             @RequestBody Map<String, String> payload, HttpServletRequest request) {
         if (payload == null) {
@@ -609,7 +626,8 @@ public class AuthController {
                     payload.get("challengeToken"), payload.get("code"), request);
             Long userId = (Long) verification.get("userId");
             User user = userRepository.findById(userId)
-                    .orElseThrow(() -> new IllegalStateException("Admin account was not found after MFA verification."));
+                    .orElseThrow(
+                            () -> new IllegalStateException("Admin account was not found after MFA verification."));
             SecurityContextHolder.getContext().setAuthentication(
                     new UsernamePasswordAuthenticationToken(
                             user.getUsername(), null,
@@ -635,7 +653,8 @@ public class AuthController {
         try {
             Map<String, Object> challenge = adminMfaService.startLogin(user);
             String status = Boolean.TRUE.equals(challenge.get("mfaSetupRequired"))
-                    ? "mfa_setup_required" : "mfa_required";
+                    ? "mfa_setup_required"
+                    : "mfa_required";
             String message = "mfa_setup_required".equals(status)
                     ? "Set up an authenticator app to continue."
                     : "Enter the current authenticator code to continue.";
@@ -647,15 +666,18 @@ public class AuthController {
     }
 
     private boolean isUsernameTakenByAnother(RegistrationRequest r) {
-        return this.userService.findByUsernameAndRole(r.getUsername(), r.getRole()).filter(u -> !u.getId().equals(r.getId())).isPresent();
+        return this.userService.findByUsernameAndRole(r.getUsername(), r.getRole())
+                .filter(u -> !u.getId().equals(r.getId())).isPresent();
     }
 
     private boolean isMobileTakenByAnother(RegistrationRequest r) {
-        return this.userService.findByMobileNoAndRole(r.getMobileNo(), r.getRole()).filter(u -> !u.getId().equals(r.getId())).isPresent();
+        return this.userService.findByMobileNoAndRole(r.getMobileNo(), r.getRole())
+                .filter(u -> !u.getId().equals(r.getId())).isPresent();
     }
 
     private void populateMembershipStatus(UserResponse response, User user) {
-        Optional<UserMembership> optionalMembership = this.userMembershipRepository.findTopByUserIdAndRoleOrderByIdDesc(user.getId(), user.getRole());
+        Optional<UserMembership> optionalMembership = this.userMembershipRepository
+                .findTopByUserIdAndRoleOrderByIdDesc(user.getId(), user.getRole());
         response.setMembershipType("FREE");
         response.setMembershipStatus("ACTIVE");
         response.setMessage("User is currently on Free Membership.");

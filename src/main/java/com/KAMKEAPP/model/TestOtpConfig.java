@@ -10,6 +10,7 @@
  */
 package com.KAMKEAPP.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
@@ -24,6 +25,7 @@ public class TestOtpConfig {
     private Long id;
     private String mobileNo;
     private String role;
+    @JsonIgnore
     private String otp;
     private boolean active;
 

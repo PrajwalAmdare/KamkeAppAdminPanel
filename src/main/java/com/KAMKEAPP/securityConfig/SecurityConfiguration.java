@@ -59,7 +59,14 @@ public class SecurityConfiguration {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http.csrf().disable()
+        http.csrf()
+                .requireCsrfProtectionMatcher(request -> request.getRequestURI().contains("/api/admin/")
+                        && request.getHeader("Authorization") == null
+                        && !java.util.Arrays.asList("GET", "HEAD", "OPTIONS", "TRACE")
+                                .contains(request.getMethod()))
+                .csrfTokenRepository(org.springframework.security.web.csrf.CookieCsrfTokenRepository
+                        .withHttpOnlyFalse())
+                .and()
                 .exceptionHandling().authenticationEntryPoint((request, response, exception) -> {
                     if (request.getRequestURI().startsWith(request.getContextPath() + "/api/")) {
                         response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
@@ -70,16 +77,43 @@ public class SecurityConfiguration {
                 .and()
                 .authorizeRequests()
                 .antMatchers("/", "/login", "/adminLogin", "/api/auth/**", "/api/payment/webhook",
-                        "/uploads/**", "/css/**", "/js/**", "/favicon.ico").permitAll()
-                .antMatchers("/api/admin/getAllServiceOrConsultantFor")
-                    .hasAnyAuthority("ADMIN", "ROLE_ADMIN", "CUSTOMER", "ROLE_CUSTOMER")
+                        "/uploads/**", "/css/**", "/js/**", "/favicon.ico")
+                .permitAll()
+                .antMatchers(
+                        "/api/admin/getAllServiceOrConsultantFor",
+                        "/api/admin/getAllServiceOrConsultantForByProfession/**",
+                        "/api/admin/getAllBannerImages",
+                        "/api/admin/getAllTypeOfProfession",
+                        "/api/admin/getSellerType",
+                        "/api/admin/getQualification",
+                        "/api/admin/getAllMembershipPlansByPlanFor",
+                        "/api/admin/getAllMembershipsPlansByPlanFor")
+                .permitAll()
+                .antMatchers(
+                        "/api/admin/getworkIsForbyProviderFor/**",
+                        "/api/admin/getWorksForbyProviderFor/**",
+                        "/api/admin/getInstallmentWorkbyProviderFor/**",
+                        "/api/admin/getInstallationWorkbyProviderFor/**",
+                        "/api/admin/getRepairingWorkbyProviderFor/**",
+                        "/api/admin/getRepairingWorkByProviderFor/**",
+                        "/api/admin/getConsultancybyProviderFor/**",
+                        "/api/admin/getConsultancyByProviderFor/**")
+                .authenticated()
                 .antMatchers("/api/admin/**").hasAnyAuthority("ADMIN", "ROLE_ADMIN")
-                .antMatchers("/api/customer/**").hasAnyAuthority("CUSTOMER", "ROLE_CUSTOMER")
+                .antMatchers("/api/customer/**").hasAnyAuthority("CUSTOMER", "ROLE_CUSTOMER", "SERVICE_PROVIDER", "ROLE_SERVICE_PROVIDER")
                 .antMatchers("/api/service-provider/**").hasAnyAuthority("SERVICE_PROVIDER", "ROLE_SERVICE_PROVIDER")
-                .antMatchers("/api/seller/**").hasAnyAuthority("SELLER", "ROLE_SELLER")
-                .antMatchers("/api/manufacturer/**").hasAnyAuthority("MANUFACTURER", "ROLE_MANUFACTURER")
-                .antMatchers("/api/partner/**", "/api/wallet/**").hasAnyAuthority("SERVICE_PROVIDER", "ROLE_SERVICE_PROVIDER")
-                .antMatchers("/dashboard", "/index", "/admin/**").hasAnyAuthority("ADMIN", "ROLE_ADMIN")
+                .antMatchers("/api/seller/**").hasAnyAuthority("SELLER", "ROLE_SELLER", "CUSTOMER", "ROLE_CUSTOMER", "MANUFACTURER", "ROLE_MANUFACTURER")
+                .antMatchers("/api/manufacturer/**").hasAnyAuthority("MANUFACTURER", "ROLE_MANUFACTURER", "SELLER", "ROLE_SELLER")
+                .antMatchers("/api/partner/**", "/api/wallet/**")
+                .hasAnyAuthority("SERVICE_PROVIDER", "ROLE_SERVICE_PROVIDER")
+                .antMatchers("/dashboard", "/index", "/admin/**",
+                        "/brand", "/membership", "/pushNotification", "/analytics",
+                        "/customerSettings", "/serviceProviderSettings", "/bannerImage",
+                        "/listOfServiceProvider", "/listOfSeller", "/listOfManufactuere", "/listOfCustomer",
+                        "/verifiedServiceProvider", "/unverifiedServiceProvider",
+                        "/verifiedBomfg", "/unverifiedBomfg", "/verifiedSellers", "/unverifiedSellers",
+                        "/otherMasterSetting", "/quoteRequestForm")
+                .hasAnyAuthority("ADMIN", "ROLE_ADMIN")
                 .antMatchers("/api/**").authenticated()
                 .anyRequest().authenticated()
                 .and()
@@ -87,12 +121,13 @@ public class SecurityConfiguration {
                 .logout().logoutRequestMatcher(new AntPathRequestMatcher("/logout")).logoutSuccessUrl("/login")
                 .invalidateHttpSession(true).clearAuthentication(true).deleteCookies("JSESSIONID").permitAll()
                 .and()
-                .addFilterBefore((Filter)this.jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
-        return (SecurityFilterChain)http.build();
+                .addFilterBefore((Filter) this.jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+        return (SecurityFilterChain) http.build();
     }
 
     @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) throws Exception {
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration)
+            throws Exception {
         return authenticationConfiguration.getAuthenticationManager();
     }
 
@@ -103,9 +138,10 @@ public class SecurityConfiguration {
 
     @Bean
     public AuthenticationSuccessHandler adminSuccessHandler() {
-        return new AuthenticationSuccessHandler(){
+        return new AuthenticationSuccessHandler() {
 
-            public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException, ServletException {
+            public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
+                    Authentication authentication) throws IOException, ServletException {
                 if (authentication.getAuthorities().contains(new SimpleGrantedAuthority("ADMIN"))) {
                     response.sendRedirect("/KAMKEAPP/");
                 } else {
@@ -115,4 +151,3 @@ public class SecurityConfiguration {
         };
     }
 }
-

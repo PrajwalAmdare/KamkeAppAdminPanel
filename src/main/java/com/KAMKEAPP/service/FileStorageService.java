@@ -51,23 +51,15 @@ public class FileStorageService {
     }
 
     public String storeFile(MultipartFile file, String fileName) {
-        String originalFileName = StringUtils.cleanPath((String)file.getOriginalFilename());
-        if (originalFileName.contains("..")) {
-            throw new FileStorageException("Invalid file path sequence: " + originalFileName);
+        String finalName = fileName == null ? "" : fileName;
+        if (finalName.contains("..") || finalName.contains("/") || finalName.contains("\\")) {
+            throw new FileStorageException("Invalid file path: " + finalName);
         }
-        String fileExtension = "";
         try {
-            int dotIndex = originalFileName.lastIndexOf(".");
-            if (dotIndex != -1) {
-                fileExtension = originalFileName.substring(dotIndex);
+            Path targetLocation = this.fileStorageLocation.resolve(finalName).normalize();
+            if (!targetLocation.getParent().equals(this.fileStorageLocation)) {
+                throw new FileStorageException("Invalid file path: " + finalName);
             }
-        }
-        catch (Exception dotIndex) {
-            // empty catch block
-        }
-        String finalName = fileName + fileExtension;
-        try {
-            Path targetLocation = this.fileStorageLocation.resolve(finalName);
             Files.copy(file.getInputStream(), targetLocation, StandardCopyOption.REPLACE_EXISTING);
             logger.info("File saved at: {}", targetLocation.toString());
             return finalName;
@@ -106,8 +98,16 @@ public class FileStorageService {
     }
 
     public String generateUniqueFilename(String originalFilename, String prefix) {
-        String randomSuffix = UUID.randomUUID().toString().substring(0, 8);
-        return prefix + "_" + System.currentTimeMillis() + "_" + randomSuffix;
+        if (originalFilename == null || originalFilename.contains("..")
+                || originalFilename.contains("/") || originalFilename.contains("\\")
+                || prefix == null || prefix.contains("..") || prefix.contains("/") || prefix.contains("\\")) {
+            throw new IllegalArgumentException("Invalid file name");
+        }
+        String extension = StringUtils.getFilenameExtension(originalFilename);
+        if (extension == null || extension.trim().isEmpty()) {
+            throw new IllegalArgumentException("File extension is required");
+        }
+        return prefix + "_" + UUID.randomUUID() + "." + extension;
     }
 }
 

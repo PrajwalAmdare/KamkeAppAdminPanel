@@ -228,9 +228,8 @@
 							<tr>
 								<th>Sr. No</th>
 								<th>Role</th>
-								<th>Name</th>
-								<th>Mobile No</th>
-								<th>Email</th>
+								<th>Username</th>
+								<th>User ID</th>
 							</tr>
 						</thead>
 						<tbody id="referralsTableBody">
