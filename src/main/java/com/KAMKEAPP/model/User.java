@@ -26,12 +26,19 @@ import javax.persistence.Enumerated;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.Index;
 import javax.persistence.Table;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 @Entity
-@Table(name="users")
+@Table(
+    name = "users",
+    indexes = {
+        @Index(name = "idx_users_referral_code", columnList = "referral_code"),
+        @Index(name = "idx_users_referred_by_user_id", columnList = "referred_by_user_id")
+    }
+)
 public class User
 implements UserDetails {
     @Id
@@ -52,12 +59,18 @@ implements UserDetails {
     @Enumerated(value=EnumType.STRING)
     @Column(nullable=true)
     private Role role;
-    @Column(nullable=true, unique=true)
+    @Column(name = "referral_code", nullable=true, unique=true)
     private String referralCode;
-    @Column(nullable=true)
+    @Column(name = "referred_by_code", nullable=true)
     private String referredByCode;
+    @Column(name="referred_by_user_id", nullable=true)
+    private Long referredByUserId;
+    @Column(name="referral_code_used", nullable=true)
+    private String referralCodeUsed;
     @Column(nullable=true)
     private Double walletBalance = 0.0;
+    @Column(nullable=true)
+    private String razorpayContactId;
     @Column(nullable=true)
     private String razorpayFundAccountId;
     private boolean mfaEnabled = false;
@@ -167,12 +180,36 @@ implements UserDetails {
         this.referredByCode = referredByCode;
     }
 
+    public Long getReferredByUserId() {
+        return this.referredByUserId;
+    }
+
+    public void setReferredByUserId(Long referredByUserId) {
+        this.referredByUserId = referredByUserId;
+    }
+
+    public String getReferralCodeUsed() {
+        return this.referralCodeUsed;
+    }
+
+    public void setReferralCodeUsed(String referralCodeUsed) {
+        this.referralCodeUsed = referralCodeUsed;
+    }
+
     public Double getWalletBalance() {
         return this.walletBalance;
     }
 
     public void setWalletBalance(Double walletBalance) {
         this.walletBalance = walletBalance;
+    }
+
+    public String getRazorpayContactId() {
+        return razorpayContactId;
+    }
+
+    public void setRazorpayContactId(String razorpayContactId) {
+        this.razorpayContactId = razorpayContactId;
     }
 
     public String getRazorpayFundAccountId() {

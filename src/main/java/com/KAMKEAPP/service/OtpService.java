@@ -41,7 +41,7 @@ public class OtpService {
     private final String senderId = "KKAMKE";
     private final String entityId = "1701174435810055108";
     private final String templateId = "1707175023390923148";
-    private final String passwordResetTemplateId = "170717517927566096";
+    private final String passwordResetTemplateId = "1707175179272566096";
     private static final long OTP_TTL_MILLIS = 5 * 60 * 1000L;
     private final Map<String, StoredOtp> otpStorage = new ConcurrentHashMap<String, StoredOtp>();
     private final Set<String> verifiedMobiles = ConcurrentHashMap.newKeySet();
@@ -62,10 +62,10 @@ public class OtpService {
         account.put("SchedTime", null);
         account.put("GroupId", null);
         account.put("EntityId", "1701174435810055108");
-        String messageText = "Hi KAMKE user. OTP for login in www.kamke.in is " + otp + ". Do not share it with anyone. -KAMKE";
+        String messageText = "Hi KAMKE user. OTP for login in www.kamke.in is " + otp + ". Do not share it with anyone. - KAMKE";
         HashMap<String, String> message = new HashMap<String, String>();
         message.put("Text", messageText);
-        message.put("DLTTemplateId", "1707175023390923148");
+        message.put("DLTTemplateId", this.templateId);
         message.put("Number", mobileNumber);
         HashMap<String, Object> payload = new HashMap<String, Object>();
         payload.put("Account", account);
@@ -108,7 +108,7 @@ public class OtpService {
         String messageText = "Hi KAMKE user. For password reset to your account in www.kamke.in the OTP is " + otp + ". Do not share it with anyone. - KAMKE";
         HashMap<String, String> message = new HashMap<String, String>();
         message.put("Text", messageText);
-        message.put("DLTTemplateId", "170717517927566096");
+        message.put("DLTTemplateId", this.passwordResetTemplateId);
         message.put("Number", mobileNumber);
         HashMap<String, Object> payload = new HashMap<String, Object>();
         payload.put("Account", account);

@@ -95,6 +95,23 @@ public class PaymentController {
             return ResponseEntity.internalServerError().build();
         }
     }
+
+    @PostMapping(value={"/payout-webhook"})
+    public ResponseEntity<?> handlePayoutWebhook(
+            @RequestHeader(value="X-Razorpay-Signature", required=false) String sig,
+            @RequestBody String payload) {
+        try {
+            if (this.webhookSecret != null && !this.webhookSecret.trim().isEmpty()) {
+                if (sig == null || !Utils.verifyWebhookSignature(payload, sig, this.webhookSecret)) {
+                    return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+                }
+            }
+            this.paymentService.handleWebhook(new JSONObject(payload));
+            return ResponseEntity.ok().build();
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
 }
 
 

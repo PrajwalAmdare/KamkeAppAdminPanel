@@ -1,7 +1,9 @@
 package com.KAMKEAPP.service;
 
-import com.KAMKEAPP.model.MembershipPlan;
 import com.KAMKEAPP.model.MembershipInitiation;
+import com.KAMKEAPP.model.MembershipPaymentSource;
+import com.KAMKEAPP.model.MembershipPaymentType;
+import com.KAMKEAPP.model.MembershipPlan;
 import com.KAMKEAPP.model.PlanInfo;
 import com.KAMKEAPP.model.PlanType;
 import com.KAMKEAPP.model.Role;
@@ -15,6 +17,7 @@ import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Optional;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,12 +31,21 @@ public class MembershipService {
     private final ReferralEarningService referralEarningService;
     private final RazorpayGateway razorpayGateway;
     private final ReferralCodeGenerator referralCodeGenerator;
+    private final PromotionalPartnerService promotionalPartnerService;
+    private final ReferralLedgerService referralLedgerService;
     private final Clock clock;
 
-    public MembershipService(UserRepository userRepository, MembershipPlanRepository planRepository,
-            UserMembershipRepository membershipRepository, AppSettingService appSettingService,
-            @Lazy ReferralEarningService referralEarningService, RazorpayGateway razorpayGateway,
-            ReferralCodeGenerator referralCodeGenerator, Clock clock) {
+    @Autowired
+    public MembershipService(UserRepository userRepository,
+                             MembershipPlanRepository planRepository,
+                             UserMembershipRepository membershipRepository,
+                             AppSettingService appSettingService,
+                             @Lazy ReferralEarningService referralEarningService,
+                             RazorpayGateway razorpayGateway,
+                             ReferralCodeGenerator referralCodeGenerator,
+                             PromotionalPartnerService promotionalPartnerService,
+                             ReferralLedgerService referralLedgerService,
+                             Clock clock) {
         this.userRepository = userRepository;
         this.planRepository = planRepository;
         this.membershipRepository = membershipRepository;
@@ -41,6 +53,8 @@ public class MembershipService {
         this.referralEarningService = referralEarningService;
         this.razorpayGateway = razorpayGateway;
         this.referralCodeGenerator = referralCodeGenerator;
+        this.promotionalPartnerService = promotionalPartnerService;
+        this.referralLedgerService = referralLedgerService;
         this.clock = clock;
     }
 
@@ -66,7 +80,7 @@ public class MembershipService {
         }
         boolean firstPaidActivation = !membershipRepository.hasSuccessfulPaidMembership(userId);
         if (firstPaidActivation) {
-            linkFirstReferral(user, referralCode);
+            promotionalPartnerService.linkFirstReferral(user, referralCode);
         }
 
         BigDecimal monthlyAmount = appSettingService.getDecimal("active_membership_amount").setScale(2, RoundingMode.HALF_UP);
@@ -83,6 +97,8 @@ public class MembershipService {
         membership.setPlanFor(plan.getPlanFor());
         membership.setAmountPaid(monthlyAmount.doubleValue());
         membership.setStatus("PENDING");
+        membership.setPaymentType(firstPaidActivation ? MembershipPaymentType.ACTIVATION : MembershipPaymentType.RENEWAL);
+        membership.setPaymentSource(MembershipPaymentSource.GATEWAY);
         membership.setFreeTrial(false);
         membership.setBillingMonths(months);
         if (months == 1) {
@@ -105,14 +121,19 @@ public class MembershipService {
                 .filter(candidate -> BigDecimal.valueOf(candidate.getPrice()).compareTo(configuredAmount) == 0)
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException("No active membership plan matches the configured wallet amount."));
-            return activate(user, plan);
+        return activate(user, plan, null);
     }
 
     @Transactional
     public UserMembership activateWithWallet(Long userId, Long planId) {
+        return activateWithWallet(userId, planId, null);
+    }
+
+    @Transactional
+    public UserMembership activateWithWallet(Long userId, Long planId, String referralCode) {
         User user = userRepository.findById(userId).orElseThrow(() -> new IllegalArgumentException("User not found."));
         MembershipPlan plan = planRepository.findById(planId).orElseThrow(() -> new IllegalArgumentException("Membership plan not found."));
-        return activate(user, plan);
+        return activate(user, plan, referralCode);
     }
 
     public BigDecimal getPlanAmount(Long planId) {
@@ -148,15 +169,19 @@ public class MembershipService {
         }
         membership.setStatus("ACTIVE");
         membership.setPaymentId(paymentId);
+        membership.setPaymentType(firstPaidActivation ? MembershipPaymentType.ACTIVATION : MembershipPaymentType.RENEWAL);
+        membership.setPaymentSource(MembershipPaymentSource.GATEWAY);
         membership.setStartDate(start);
         membership.setEndDate(start.plusDays(membership.getPlan().getDurationInDays()));
         membership.setFreeTrial(false);
         membership = membershipRepository.save(membership);
 
         if (firstPaidActivation) {
-            generatePartnerCodeIfEligible(user);
+            promotionalPartnerService.assignReferralCodeIfEligible(user, membership);
         }
         userRepository.save(user);
+
+        // Credit commission to upline referrer
         referralEarningService.creditForMembership(membership);
         return membership;
     }
@@ -183,6 +208,8 @@ public class MembershipService {
         renewal.setPlanFor(subscription.getPlanFor());
         renewal.setAmountPaid(subscription.getAmountPaid());
         renewal.setStatus("PENDING");
+        renewal.setPaymentType(MembershipPaymentType.RENEWAL);
+        renewal.setPaymentSource(MembershipPaymentSource.GATEWAY);
         renewal.setFreeTrial(false);
         renewal.setOrderId(subscriptionId + "_" + paymentId);
         UserMembership savedRenewal = membershipRepository.save(renewal);
@@ -197,10 +224,10 @@ public class MembershipService {
         return new PlanInfo(PlanType.ACTIVE, activeMembership.get().getEndDate());
     }
 
-    private UserMembership activate(User user, MembershipPlan plan) {
+    private UserMembership activate(User user, MembershipPlan plan, String referralCode) {
         boolean firstPaidActivation = !membershipRepository.hasSuccessfulPaidMembership(user.getId());
         if (firstPaidActivation) {
-            linkFirstReferral(user, null);
+            promotionalPartnerService.linkFirstReferral(user, referralCode);
         }
         LocalDate start = LocalDate.now(clock);
         UserMembership latest = membershipRepository
@@ -217,6 +244,8 @@ public class MembershipService {
         membership.setPlanFor(plan.getPlanFor());
         membership.setStatus("ACTIVE");
         membership.setAmountPaid(plan.getPrice());
+        membership.setPaymentType(firstPaidActivation ? MembershipPaymentType.ACTIVATION : MembershipPaymentType.RENEWAL);
+        membership.setPaymentSource(MembershipPaymentSource.REFERRAL_BALANCE);
         membership.setOrderId("WALLET_" + System.nanoTime());
         membership.setPaymentId("WALLET_" + System.nanoTime());
         membership.setStartDate(start);
@@ -224,33 +253,17 @@ public class MembershipService {
         membership.setFreeTrial(false);
         UserMembership savedMembership = membershipRepository.save(membership);
 
+        // Debit the referral ledger with row-level locking
+        referralLedgerService.debitMembership(user.getId(), savedMembership.getId(), BigDecimal.valueOf(plan.getPrice()));
+
         if (firstPaidActivation) {
-            generatePartnerCodeIfEligible(user);
+            promotionalPartnerService.assignReferralCodeIfEligible(user, savedMembership);
         }
         userRepository.save(user);
+
+        // Default: membership paid from referral balance generates commission for upline
         referralEarningService.creditForMembership(savedMembership);
         return savedMembership;
-    }
-
-    private void linkFirstReferral(User user, String requestedCode) {
-        String code = user.getReferredByCode();
-        if (code == null || code.trim().isEmpty()) {
-            code = requestedCode;
-        }
-        if (code == null || code.trim().isEmpty()) {
-            throw new ReferralCodeRequiredException("A referral code is required for the first paid membership.");
-        }
-        code = code.trim().toUpperCase();
-        if (!"KAMKEADMIN".equals(code)) {
-            User referrer = userRepository.findByReferralCode(code)
-                    .orElseThrow(() -> new InvalidReferralCodeException("Invalid referral code."));
-            if (user.getId().equals(referrer.getId())
-                    || (referrer.getRole() != Role.SERVICE_PROVIDER && referrer.getRole() != Role.ADMIN)) {
-                throw new InvalidReferralCodeException("Invalid referral code.");
-            }
-        }
-        user.setReferredByCode(code);
-        userRepository.save(user);
     }
 
     private MembershipPlan resolveActivePlan(User user, BigDecimal monthlyAmount, Long planId) {
@@ -271,16 +284,5 @@ public class MembershipService {
             throw new IllegalArgumentException("Selected plan is not the configured active membership plan.");
         }
         return plan;
-    }
-
-    private void generatePartnerCodeIfEligible(User user) {
-        if (user.getRole() != Role.SERVICE_PROVIDER || (user.getReferralCode() != null && !user.getReferralCode().trim().isEmpty())) {
-            return;
-        }
-        String code;
-        do {
-            code = referralCodeGenerator.generate();
-        } while (userRepository.findByReferralCode(code).isPresent());
-        user.setReferralCode(code);
     }
 }

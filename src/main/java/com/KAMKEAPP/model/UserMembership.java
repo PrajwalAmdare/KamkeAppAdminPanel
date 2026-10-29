@@ -45,6 +45,12 @@ public class UserMembership {
     private String paymentId;
     private String status;
     private double amountPaid;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "payment_type", nullable = true)
+    private MembershipPaymentType paymentType;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "payment_source", nullable = true)
+    private MembershipPaymentSource paymentSource;
     private LocalDate startDate;
     private LocalDate endDate;
     private boolean freeTrial;
@@ -178,6 +184,22 @@ public class UserMembership {
 
     public void setRole(Role role) {
         this.role = role;
+    }
+
+    public MembershipPaymentType getPaymentType() {
+        return this.paymentType;
+    }
+
+    public void setPaymentType(MembershipPaymentType paymentType) {
+        this.paymentType = paymentType;
+    }
+
+    public MembershipPaymentSource getPaymentSource() {
+        return this.paymentSource;
+    }
+
+    public void setPaymentSource(MembershipPaymentSource paymentSource) {
+        this.paymentSource = paymentSource;
     }
 }
 

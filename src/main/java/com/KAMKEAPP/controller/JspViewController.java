@@ -60,7 +60,7 @@ public class JspViewController {
 
     @GetMapping(value={"/pushNotification"})
     public String pushNotificationPage() {
-        return "pushNotification";
+        return "partnerNotifications";
     }
 
     @GetMapping(value={"/customerSettings"})
@@ -141,6 +141,36 @@ public class JspViewController {
     @GetMapping(value={"/analytics"})
     public String analyticsPage() {
         return "analytics";
+    }
+
+    @GetMapping(value={"/partnerOverview", "/partnerMembers"})
+    public String partnerOverview() {
+        return "partnerOverview";
+    }
+
+    @GetMapping(value={"/partnerCodeReport"})
+    public String partnerCodeReport() {
+        return "partnerCodeReport";
+    }
+
+    @GetMapping(value={"/partnerServices"})
+    public String partnerServices() {
+        return "partnerServices";
+    }
+
+    @GetMapping(value={"/partnerNotifications"})
+    public String partnerNotifications() {
+        return "partnerNotifications";
+    }
+
+    @GetMapping(value={"/partnerRevenue"})
+    public String partnerRevenue() {
+        return "partnerRevenue";
+    }
+
+    @GetMapping(value={"/partnerWithdrawalsSettings", "/partnerWithdrawals", "/partnerSettings", "/withdrawals", "/settings"})
+    public String partnerWithdrawalsSettings() {
+        return "partnerWithdrawalsSettings";
     }
 }
 

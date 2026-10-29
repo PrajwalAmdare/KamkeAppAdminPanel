@@ -46,5 +46,9 @@ extends JpaRepository<UserMembership, Long> {
 
     @Query("select m from UserMembership m where m.userId = :userId and m.freeTrial = false and upper(m.status) = 'ACTIVE' and m.amountPaid > 0 and m.endDate >= CURRENT_DATE and m.id = (select max(m2.id) from UserMembership m2 where m2.userId = :userId and m2.freeTrial = false and upper(m2.status) = 'ACTIVE' and m2.amountPaid > 0 and m2.endDate >= CURRENT_DATE)")
     Optional<UserMembership> findActive(@Param("userId") Long userId);
+
+    List<UserMembership> findByUserIdOrderByIdDesc(Long userId);
+
+    List<UserMembership> findByStartDateBetween(LocalDate startDate, LocalDate endDate);
 }
 

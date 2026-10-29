@@ -43,6 +43,7 @@ class WalletServiceTest {
     private MembershipService membershipService;
     private NotificationService notificationService;
     private UserRepository userRepository;
+    private ReferralLedgerService referralLedgerService;
 
     @BeforeEach
     void setUp() {
@@ -54,6 +55,7 @@ class WalletServiceTest {
         membershipService = mock(MembershipService.class);
         notificationService = mock(NotificationService.class);
         userRepository = mock(UserRepository.class);
+        referralLedgerService = mock(ReferralLedgerService.class);
 
         User user = new User();
         user.setId(USER_ID);
@@ -69,11 +71,12 @@ class WalletServiceTest {
     private WalletService serviceOn(int day) {
         Clock clock = Clock.fixed(LocalDate.of(2026, 11, day).atTime(10, 0).atZone(IST).toInstant(), IST);
         return new WalletService(userRepository, transactionRepository, withdrawalRepository, membershipRepository,
-                settings, payoutGateway, membershipService, notificationService, clock);
+                settings, payoutGateway, membershipService, notificationService, referralLedgerService, clock);
     }
 
     private void balance(String value) {
         when(transactionRepository.currentBalance(USER_ID)).thenReturn(new BigDecimal(value));
+        when(referralLedgerService.getAvailableBalance(USER_ID)).thenReturn(new BigDecimal(value));
     }
 
     private void membershipActive(boolean active) {
@@ -177,5 +180,81 @@ class WalletServiceTest {
                 .isInstanceOf(InsufficientBalanceException.class);
         verify(transactionRepository, never()).save(any(WalletTransaction.class));
         verifyNoInteractions(membershipService);
+    }
+
+    @Test
+    void withdrawalRejectedWhenConcurrentRequestPendingOrProcessing() {
+        balance("500");
+        membershipActive(true);
+        when(withdrawalRepository.existsByUserIdAndStatusIn(eq(USER_ID), any())).thenReturn(true);
+
+        assertThatThrownBy(() -> serviceOn(2).withdraw(USER_ID, new BigDecimal("200")))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("already have an active withdrawal request pending or processing");
+
+        verifyNoInteractions(payoutGateway);
+        verify(referralLedgerService, never()).debitWithdrawal(anyLong(), anyLong(), any());
+    }
+
+    @Test
+    void withdrawalDebitsLedgerOnRequestCreation() {
+        balance("500");
+        membershipActive(true);
+        when(payoutGateway.pay(eq(USER_ID), any(BigDecimal.class))).thenReturn("pout_success");
+
+        WithdrawalRequest request = serviceOn(2).withdraw(USER_ID, new BigDecimal("200"));
+
+        assertThat(request).isNotNull();
+        verify(referralLedgerService).debitWithdrawal(eq(USER_ID), any(), eq(new BigDecimal("200.00")));
+    }
+
+    @Test
+    void payoutWebhookProcessedMarksRequestProcessedAndNotifies() throws Exception {
+        WithdrawalRequest request = new WithdrawalRequest(USER_ID, 200.0);
+        request.setId(101L);
+        request.setStatus(WithdrawalStatus.PENDING);
+        request.setRazorpayPayoutId("pout_123");
+        when(withdrawalRepository.findByRazorpayPayoutId("pout_123")).thenReturn(Optional.of(request));
+
+        String json = "{\"event\":\"payout.processed\",\"payload\":{\"payout\":{\"entity\":{\"id\":\"pout_123\"}}}}";
+        serviceOn(2).handlePayoutWebhook(new org.json.JSONObject(json));
+
+        assertThat(request.getStatus()).isEqualTo(WithdrawalStatus.PROCESSED);
+        assertThat(request.getProcessedAt()).isNotNull();
+        verify(withdrawalRepository).save(request);
+        verify(notificationService).notifyWithdrawalProcessed(eq(USER_ID), eq(new BigDecimal("200.00")));
+    }
+
+    @Test
+    void payoutWebhookFailedReversesLedgerAndNotifies() throws Exception {
+        WithdrawalRequest request = new WithdrawalRequest(USER_ID, 200.0);
+        request.setId(102L);
+        request.setStatus(WithdrawalStatus.PENDING);
+        request.setRazorpayPayoutId("pout_456");
+        when(withdrawalRepository.findByRazorpayPayoutId("pout_456")).thenReturn(Optional.of(request));
+
+        String json = "{\"event\":\"payout.failed\",\"payload\":{\"payout\":{\"entity\":{\"id\":\"pout_456\",\"failure_reason\":\"Account closed\"}}}}";
+        serviceOn(2).handlePayoutWebhook(new org.json.JSONObject(json));
+
+        assertThat(request.getStatus()).isEqualTo(WithdrawalStatus.FAILED);
+        assertThat(request.getFailureReason()).isEqualTo("Account closed");
+        verify(withdrawalRepository).save(request);
+        verify(referralLedgerService).reverseWithdrawal(eq(USER_ID), eq(102L), eq(new BigDecimal("200.00")), eq("Account closed"));
+    }
+
+    @Test
+    void payoutWebhookReversedReversesLedgerAndNotifies() throws Exception {
+        WithdrawalRequest request = new WithdrawalRequest(USER_ID, 300.0);
+        request.setId(103L);
+        request.setStatus(WithdrawalStatus.PENDING);
+        request.setRazorpayPayoutId("pout_789");
+        when(withdrawalRepository.findByRazorpayPayoutId("pout_789")).thenReturn(Optional.of(request));
+
+        String json = "{\"event\":\"payout.reversed\",\"payload\":{\"payout\":{\"entity\":{\"id\":\"pout_789\",\"failure_reason\":\"Bank reversed\"}}}}";
+        serviceOn(2).handlePayoutWebhook(new org.json.JSONObject(json));
+
+        assertThat(request.getStatus()).isEqualTo(WithdrawalStatus.REVERSED);
+        verify(withdrawalRepository).save(request);
+        verify(referralLedgerService).reverseWithdrawal(eq(USER_ID), eq(103L), eq(new BigDecimal("300.00")), eq("Bank reversed"));
     }
 }

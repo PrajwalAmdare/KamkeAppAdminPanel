@@ -24,20 +24,28 @@ public class AdminMfaWebConfiguration implements WebMvcConfigurer {
         "/listOfServiceProvider", "/listOfSeller", "/listOfManufactuere",
         "/listOfCustomer", "/verifiedServiceProvider", "/unverifiedServiceProvider",
         "/verifiedBomfg", "/unverifiedBomfg", "/verifiedSellers", "/unverifiedSellers",
-        "/otherMasterSetting", "/quoteRequestForm"
+        "/otherMasterSetting", "/quoteRequestForm",
+        "/partnerOverview", "/partnerCodeReport", "/partnerServices",
+        "/partnerNotifications", "/partnerRevenue", "/partnerWithdrawalsSettings",
+        "/partnerWithdrawals", "/partnerSettings"
     };
 
     private final UserRepository userRepository;
     private final ObjectMapper objectMapper;
+    private final boolean mfaEnabled;
 
-    public AdminMfaWebConfiguration(UserRepository userRepository, ObjectMapper objectMapper) {
+    public AdminMfaWebConfiguration(
+            UserRepository userRepository,
+            ObjectMapper objectMapper,
+            @org.springframework.beans.factory.annotation.Value("${security.admin-mfa.enabled:false}") boolean mfaEnabled) {
         this.userRepository = userRepository;
         this.objectMapper = objectMapper;
+        this.mfaEnabled = mfaEnabled;
     }
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(new AdminSessionInterceptor(userRepository, objectMapper))
+        registry.addInterceptor(new AdminSessionInterceptor(userRepository, objectMapper, mfaEnabled))
                 .addPathPatterns("/api/admin/**")
                 .excludePathPatterns(
                         "/api/admin/getAllServiceOrConsultantFor",
@@ -57,17 +65,36 @@ public class AdminMfaWebConfiguration implements WebMvcConfigurer {
     private static final class AdminSessionInterceptor implements HandlerInterceptor {
         private final UserRepository userRepository;
         private final ObjectMapper objectMapper;
+        private final boolean mfaEnabled;
 
-        private AdminSessionInterceptor(UserRepository userRepository, ObjectMapper objectMapper) {
+        private AdminSessionInterceptor(UserRepository userRepository, ObjectMapper objectMapper, boolean mfaEnabled) {
             this.userRepository = userRepository;
             this.objectMapper = objectMapper;
+            this.mfaEnabled = mfaEnabled;
         }
 
         @Override
         public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
                 throws IOException {
+            org.springframework.security.core.Authentication auth =
+                    org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+            boolean hasAdminAuth = auth != null && auth.isAuthenticated()
+                    && auth.getAuthorities().stream().anyMatch(a -> "ADMIN".equals(a.getAuthority()) || "ROLE_ADMIN".equals(a.getAuthority()));
+
+            if (!mfaEnabled && hasAdminAuth) {
+                return true;
+            }
+
             HttpSession session = request.getSession(false);
             Object userId = session == null ? null : session.getAttribute("adminUserId");
+
+            if (!mfaEnabled && session != null && userId instanceof Long) {
+                Optional<User> user = userRepository.findById((Long) userId);
+                if (user.isPresent() && user.get().isEnabled() && user.get().getRole() == Role.ADMIN) {
+                    return true;
+                }
+            }
+
             boolean authenticated = session != null
                     && Boolean.TRUE.equals(session.getAttribute("adminMfaAuthenticated"))
                     && userId instanceof Long;
@@ -75,7 +102,7 @@ public class AdminMfaWebConfiguration implements WebMvcConfigurer {
                 Optional<User> user = userRepository.findById((Long) userId);
                 authenticated = user.isPresent()
                         && user.get().isEnabled()
-                        && user.get().isMfaEnabled()
+                        && (!mfaEnabled || user.get().isMfaEnabled())
                         && user.get().getRole() == Role.ADMIN;
             }
             if (authenticated) {

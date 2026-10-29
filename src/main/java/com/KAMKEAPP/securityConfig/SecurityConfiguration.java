@@ -76,7 +76,9 @@ public class SecurityConfiguration {
                 })
                 .and()
                 .authorizeRequests()
-                .antMatchers("/", "/login", "/adminLogin", "/api/auth/**", "/api/payment/webhook",
+                .antMatchers("/", "/login", "/adminLogin", "/api/auth/**",
+                        "/api/payment/webhook", "/api/payment/payout-webhook",
+                        "/r/**", "/api/referral/validate",
                         "/uploads/**", "/css/**", "/js/**", "/favicon.ico")
                 .permitAll()
                 .antMatchers(
@@ -104,22 +106,25 @@ public class SecurityConfiguration {
                 .antMatchers("/api/service-provider/**").hasAnyAuthority("SERVICE_PROVIDER", "ROLE_SERVICE_PROVIDER")
                 .antMatchers("/api/seller/**").hasAnyAuthority("SELLER", "ROLE_SELLER", "CUSTOMER", "ROLE_CUSTOMER", "MANUFACTURER", "ROLE_MANUFACTURER")
                 .antMatchers("/api/manufacturer/**").hasAnyAuthority("MANUFACTURER", "ROLE_MANUFACTURER", "SELLER", "ROLE_SELLER")
-                .antMatchers("/api/partner/**", "/api/wallet/**")
-                .hasAnyAuthority("SERVICE_PROVIDER", "ROLE_SERVICE_PROVIDER")
+                .antMatchers("/api/partner/**", "/api/promo-partner/**", "/api/wallet/**", "/api/membership/**")
+                .hasAnyAuthority("SERVICE_PROVIDER", "ROLE_SERVICE_PROVIDER", "ADMIN", "ROLE_ADMIN", "SELLER", "ROLE_SELLER")
                 .antMatchers("/dashboard", "/index", "/admin/**",
                         "/brand", "/membership", "/pushNotification", "/analytics",
                         "/customerSettings", "/serviceProviderSettings", "/bannerImage",
                         "/listOfServiceProvider", "/listOfSeller", "/listOfManufactuere", "/listOfCustomer",
                         "/verifiedServiceProvider", "/unverifiedServiceProvider",
                         "/verifiedBomfg", "/unverifiedBomfg", "/verifiedSellers", "/unverifiedSellers",
-                        "/otherMasterSetting", "/quoteRequestForm")
+                        "/otherMasterSetting", "/quoteRequestForm",
+                        "/partnerOverview", "/partnerCodeReport", "/partnerServices",
+                        "/partnerNotifications", "/partnerRevenue", "/partnerWithdrawalsSettings",
+                        "/partnerWithdrawals", "/partnerSettings")
                 .hasAnyAuthority("ADMIN", "ROLE_ADMIN")
                 .antMatchers("/api/**").authenticated()
                 .anyRequest().authenticated()
                 .and()
                 .formLogin().disable()
                 .logout().logoutRequestMatcher(new AntPathRequestMatcher("/logout")).logoutSuccessUrl("/login")
-                .invalidateHttpSession(true).clearAuthentication(true).deleteCookies("JSESSIONID").permitAll()
+                .invalidateHttpSession(true).clearAuthentication(true).deleteCookies("JSESSIONID", "jwtToken").permitAll()
                 .and()
                 .addFilterBefore((Filter) this.jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
         return (SecurityFilterChain) http.build();

@@ -1,0 +1,155 @@
+package com.KAMKEAPP.controller;
+
+import com.KAMKEAPP.DTOs.ApiResponse;
+import com.KAMKEAPP.model.MembershipInitiation;
+import com.KAMKEAPP.model.Role;
+import com.KAMKEAPP.model.User;
+import com.KAMKEAPP.model.UserMembership;
+import com.KAMKEAPP.repo.UserRepository;
+import com.KAMKEAPP.service.MembershipService;
+import com.KAMKEAPP.service.ReferralLedgerService;
+import java.math.BigDecimal;
+import java.util.HashMap;
+import java.util.Map;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/membership")
+@org.springframework.security.access.prepost.PreAuthorize("hasAnyAuthority('SERVICE_PROVIDER', 'ROLE_SERVICE_PROVIDER', 'ADMIN', 'ROLE_ADMIN', 'SELLER', 'ROLE_SELLER')")
+public class MembershipActivationController {
+
+    @Autowired
+    private MembershipService membershipService;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private com.KAMKEAPP.repo.UserMembershipRepository membershipRepository;
+
+    @Autowired
+    private com.KAMKEAPP.service.ReferralCodeService referralCodeService;
+
+    @Autowired
+    private ReferralLedgerService referralLedgerService;
+
+    @Value("${razorpay.key_id:}")
+    private String razorpayKeyId;
+
+    private User resolveUser(Authentication auth, Long userIdParam) {
+        if (userIdParam != null) {
+            return userRepository.findById(userIdParam)
+                    .orElseThrow(() -> new IllegalArgumentException("User not found with id: " + userIdParam));
+        }
+        if (auth != null && auth.getName() != null) {
+            return userRepository.findByUsername(auth.getName())
+                    .orElseGet(() -> userRepository.findByMobileNo(auth.getName())
+                            .orElseThrow(() -> new IllegalArgumentException("User not found: " + auth.getName())));
+        }
+        throw new IllegalArgumentException("Authentication or userId is required.");
+    }
+
+    /**
+     * POST /api/membership/activate
+     * Accepts: { referralCode, payWith: "GATEWAY" | "REFERRAL_BALANCE", planId, months }
+     */
+    @PostMapping("/activate")
+    public ResponseEntity<ApiResponse> activateMembership(
+            Authentication auth,
+            @RequestBody Map<String, Object> request) {
+        try {
+            Long userId = null;
+            if (request.containsKey("userId")) {
+                userId = Long.valueOf(request.get("userId").toString());
+            }
+            User user = resolveUser(auth, userId);
+
+            String referralCode = request.containsKey("referralCode") && request.get("referralCode") != null
+                    ? request.get("referralCode").toString().trim() : null;
+
+            String payWith = request.containsKey("payWith") && request.get("payWith") != null
+                    ? request.get("payWith").toString().trim().toUpperCase() : "GATEWAY";
+
+            Long planId = request.containsKey("planId") && request.get("planId") != null
+                    ? Long.valueOf(request.get("planId").toString()) : null;
+
+            int months = 1;
+            if (request.containsKey("months") && request.get("months") != null) {
+                months = Integer.parseInt(request.get("months").toString());
+            }
+
+            // Enforce referral code requirement on first activation
+            boolean isFirstActivation = !membershipRepository.hasSuccessfulPaidMembership(user.getId());
+            if (isFirstActivation) {
+                String existingCode = user.getReferralCodeUsed();
+                if (existingCode == null || existingCode.trim().isEmpty()) {
+                    existingCode = user.getReferredByCode();
+                }
+                if ((existingCode == null || existingCode.trim().isEmpty())
+                        && (referralCode == null || referralCode.trim().isEmpty())) {
+                    return ResponseEntity.badRequest().body(new ApiResponse("error",
+                            "Referral code is required on first activation.", null));
+                }
+            }
+
+            // If a referral code was passed, validate it before proceeding
+            if (referralCode != null && !referralCode.trim().isEmpty() && referralCodeService != null) {
+                com.KAMKEAPP.service.ReferralCodeValidationResult validation =
+                        referralCodeService.validateCode(referralCode, user.getId());
+                if (!validation.isValid()) {
+                    return ResponseEntity.badRequest().body(new ApiResponse("error", validation.getMessage(), null));
+                }
+            }
+
+            if ("REFERRAL_BALANCE".equalsIgnoreCase(payWith)) {
+                UserMembership membership;
+                if (planId != null) {
+                    membership = membershipService.activateWithWallet(user.getId(), planId, referralCode);
+                } else {
+                    membership = membershipService.activateWithWallet(user.getId());
+                }
+                BigDecimal remainingBalance = referralLedgerService.getAvailableBalance(user.getId());
+
+                Map<String, Object> data = new HashMap<>();
+                data.put("payWith", "REFERRAL_BALANCE");
+                data.put("membershipId", membership.getId());
+                data.put("status", membership.getStatus());
+                data.put("startDate", membership.getStartDate());
+                data.put("endDate", membership.getEndDate());
+                data.put("remainingReferralBalance", remainingBalance);
+                data.put("referralCode", user.getReferralCode());
+
+                return ResponseEntity.ok(new ApiResponse("success", "Membership successfully activated using referral balance.", data));
+            } else {
+                // Default to GATEWAY
+                MembershipInitiation initiation = membershipService.initiate(user.getId(), referralCode, months, planId, user.getRole());
+
+                Map<String, Object> responseData = new HashMap<>();
+                responseData.put("payWith", "GATEWAY");
+                responseData.put("paymentType", initiation.getPaymentType());
+                responseData.put("membershipId", initiation.getMembershipId());
+                responseData.put("months", initiation.getMonths());
+                if ("ORDER".equals(initiation.getPaymentType())) {
+                    responseData.put("orderId", initiation.getPaymentId());
+                } else {
+                    responseData.put("subscriptionId", initiation.getPaymentId());
+                }
+                responseData.put("amount", initiation.getAmountPaise() / 100);
+                responseData.put("amountPaise", initiation.getAmountPaise());
+                responseData.put("currency", "INR");
+                responseData.put("key", razorpayKeyId);
+
+                return ResponseEntity.ok(new ApiResponse("success", "Membership order initiated.", responseData));
+            }
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(new ApiResponse("error", e.getMessage(), null));
+        }
+    }
+}

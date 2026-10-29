@@ -37,6 +37,11 @@ import org.springframework.security.web.authentication.WebAuthenticationDetailsS
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import javax.servlet.http.Cookie;
+import javax.servlet.http.HttpSession;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import com.KAMKEAPP.model.Role;
+
 @Component
 public class JwtAuthenticationFilter
 extends OncePerRequestFilter {
@@ -52,12 +57,42 @@ extends OncePerRequestFilter {
         String username = null;
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             token = authHeader.substring(7);
-            username = this.jwtUtil.extractUsername(token);
+        } else if (request.getCookies() != null) {
+            for (Cookie cookie : request.getCookies()) {
+                if ("jwtToken".equals(cookie.getName()) || "token".equals(cookie.getName())) {
+                    token = cookie.getValue();
+                    break;
+                }
+            }
         }
-        if (username != null && SecurityContextHolder.getContext().getAuthentication() == null && this.jwtUtil.validateToken(token, userDetails = this.userDetailsService.loadUserByUsername(username))) {
-            UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-            authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-            SecurityContextHolder.getContext().setAuthentication((Authentication)authToken);
+        if (token != null && !token.trim().isEmpty()) {
+            try {
+                username = this.jwtUtil.extractUsername(token);
+            } catch (Exception ignored) {
+            }
+        }
+        if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+            try {
+                userDetails = this.userDetailsService.loadUserByUsername(username);
+                if (this.jwtUtil.validateToken(token, userDetails)) {
+                    UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+                    authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                    SecurityContextHolder.getContext().setAuthentication((Authentication)authToken);
+
+                    boolean isAdmin = userDetails.getAuthorities().stream()
+                            .anyMatch(a -> "ADMIN".equals(a.getAuthority()) || "ROLE_ADMIN".equals(a.getAuthority()));
+                    if (isAdmin) {
+                        HttpSession session = request.getSession(true);
+                        session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, authToken);
+                        session.setAttribute("adminMfaAuthenticated", Boolean.TRUE);
+                        if (session.getAttribute("adminUserId") == null) {
+                            this.userDetailsService.findByUsernameAndRole(username, Role.ADMIN)
+                                    .ifPresent(u -> session.setAttribute("adminUserId", u.getId()));
+                        }
+                    }
+                }
+            } catch (Exception ignored) {
+            }
         }
         chain.doFilter((ServletRequest)request, (ServletResponse)response);
     }

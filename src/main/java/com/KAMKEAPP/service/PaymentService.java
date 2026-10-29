@@ -132,6 +132,9 @@ public class PaymentService {
             String chargedPaymentId = payloadData.getJSONObject("payment").getJSONObject("entity").getString("id");
             this.membershipService.onSubscriptionCharged(subscriptionId, chargedPaymentId);
         }
+        if (event != null && event.startsWith("payout.")) {
+            this.walletService.handlePayoutWebhook(payload);
+        }
     }
 
     private void updateStatusByPaymentId(String paymentId, String status) {

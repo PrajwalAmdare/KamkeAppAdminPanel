@@ -215,6 +215,40 @@
 
 				</ul></li>
 
+			<!-- Promotional Partner Nav -->
+			<li class="nav-item"><a class="nav-link collapsed"
+				data-bs-target="#partner-nav" data-bs-toggle="collapse" href="#">
+					<div class="d-flex">
+						<i class="fa-solid fa-handshake-angle" style="color: #078ab8;"></i> <span
+							style="font-family: 'Poppins', sans-serif">Promotional Partner</span>
+					</div> <i class="bi bi-chevron-down"></i>
+			</a>
+
+				<ul id="partner-nav" class="nav-content collapse"
+					data-bs-parent="#sidebar-nav">
+					<li><a href="partnerOverview"> <i class="bi bi-circle"></i> <span
+							style="font-family: 'Poppins', sans-serif">Members</span>
+					</a></li>
+					<li><a href="partnerCodeReport"> <i class="bi bi-circle"></i> <span
+							style="font-family: 'Poppins', sans-serif">Code-Based Report</span>
+					</a></li>
+					<li><a href="partnerServices"> <i class="bi bi-circle"></i> <span
+							style="font-family: 'Poppins', sans-serif">Services</span>
+					</a></li>
+					<li><a href="partnerNotifications"> <i class="bi bi-circle"></i> <span
+							style="font-family: 'Poppins', sans-serif">Push Notifications</span>
+					</a></li>
+					<li><a href="partnerRevenue"> <i class="bi bi-circle"></i> <span
+							style="font-family: 'Poppins', sans-serif">Revenue Report</span>
+					</a></li>
+					<li><a href="partnerWithdrawals"> <i class="bi bi-circle"></i> <span
+							style="font-family: 'Poppins', sans-serif">Withdrawals</span>
+					</a></li>
+					<li><a href="partnerSettings"> <i class="bi bi-circle"></i> <span
+							style="font-family: 'Poppins', sans-serif">Settings</span>
+					</a></li>
+				</ul></li>
+
 			<!-- Analytics Nav -->
 			<li class="nav-item"><a class="nav-link collapsed"
 				href="analytics">
@@ -252,6 +286,34 @@
 				window.location.href = "${pageContext.request.contextPath}/logout"; // Redirect to logout endpoint
 			}
 		}
+
+		// Auto-highlight active nav link & open parent submenu
+		document.addEventListener("DOMContentLoaded", function () {
+			try {
+				const currentPath = window.location.pathname;
+				const pageName = currentPath.substring(currentPath.lastIndexOf("/") + 1);
+				if (!pageName) return;
+
+				const links = document.querySelectorAll("#sidebar-nav a");
+				links.forEach(link => {
+					const href = link.getAttribute("href");
+					if (href && href === pageName) {
+						link.classList.add("active");
+						const parentUl = link.closest("ul.nav-content");
+						if (parentUl) {
+							parentUl.classList.add("show");
+							const toggleBtn = document.querySelector('[data-bs-target="#' + parentUl.id + '"]');
+							if (toggleBtn) {
+								toggleBtn.classList.remove("collapsed");
+								toggleBtn.setAttribute("aria-expanded", "true");
+							}
+						}
+					}
+				});
+			} catch (e) {
+				console.error("Sidebar active highlight error:", e);
+			}
+		});
 	</script>
 </body>
 </html>

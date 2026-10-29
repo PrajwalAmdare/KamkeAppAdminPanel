@@ -57,6 +57,9 @@ import java.util.Optional;
 import java.util.Map;
 import java.util.UUID;
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpSession;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 
 import javax.transaction.Transactional;
 import org.slf4j.Logger;
@@ -68,9 +71,6 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -109,6 +109,8 @@ public class AuthController {
     private UserMembershipRepository userMembershipRepository;
     @Autowired
     private AdminMfaService adminMfaService;
+    @Value("${security.admin-mfa.enabled:false}")
+    private boolean adminMfaEnabled;
 
     public AuthController(JwtUtil jwtUtil, UserRepository userRepository, UserService userService,
             PasswordEncoder passwordEncoder, CustomerService customerService, ManufacturerService manufacturerService,
@@ -532,7 +534,7 @@ public class AuthController {
     }
 
     @PostMapping(value = { "/loginByOTPorPassword" })
-    public ResponseEntity<ApiResponse> login(@RequestBody AuthRequest req) {
+    public ResponseEntity<ApiResponse> login(@RequestBody AuthRequest req, HttpServletRequest request) {
         try {
             log.debug("Login request: {}", req);
             if (req.getMobileNo() != null && req.getOtp() != null) {
@@ -563,7 +565,7 @@ public class AuthController {
                         c.setFlag(true);
                         this.customerService.save(c);
                     }
-                    this.authenticateSession(user);
+                    this.authenticateSession(user, request);
                     String token = this.jwtUtil.generateToken(user.getUsername());
                     UserResponse body = this.buildUserResponse(user, token);
                     body.setNewUser(firstTime);
@@ -576,9 +578,11 @@ public class AuthController {
                 }
                 User user = found.get();
                 if (user.getRole() == Role.ADMIN) {
-                    return this.beginAdminMfa(user);
+                    if (this.adminMfaEnabled) {
+                        return this.beginAdminMfa(user);
+                    }
                 }
-                this.authenticateSession(user);
+                this.authenticateSession(user, request);
                 String token = this.jwtUtil.generateToken(user.getUsername());
                 UserResponse response = this.buildUserResponse(user, token);
                 this.populateMembershipStatus(response, user);
@@ -594,9 +598,11 @@ public class AuthController {
                     return this.unauthorized("Invalid password");
                 }
                 if (user.getRole() == Role.ADMIN) {
-                    return this.beginAdminMfa(user);
+                    if (this.adminMfaEnabled) {
+                        return this.beginAdminMfa(user);
+                    }
                 }
-                this.authenticateSession(user);
+                this.authenticateSession(user, request);
                 String token = this.jwtUtil.generateToken(user.getUsername());
                 UserResponse response = this.buildUserResponse(user, token);
                 this.populateMembershipStatus(response, user);
@@ -609,10 +615,20 @@ public class AuthController {
         }
     }
 
-    private void authenticateSession(User user) {
+    private void authenticateSession(User user, HttpServletRequest request) {
         UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
                 user.getUsername(), null, Collections.singletonList(new SimpleGrantedAuthority(user.getRole().name())));
         SecurityContextHolder.getContext().setAuthentication(authentication);
+        if (request != null) {
+            HttpSession session = request.getSession(true);
+            session.setAttribute(
+                    HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
+                    authentication);
+            if (user.getRole() == Role.ADMIN) {
+                session.setAttribute("adminMfaAuthenticated", Boolean.TRUE);
+                session.setAttribute("adminUserId", user.getId());
+            }
+        }
     }
 
     @PostMapping(value = { "/admin/mfa/verify" })
@@ -628,10 +644,18 @@ public class AuthController {
             User user = userRepository.findById(userId)
                     .orElseThrow(
                             () -> new IllegalStateException("Admin account was not found after MFA verification."));
-            SecurityContextHolder.getContext().setAuthentication(
-                    new UsernamePasswordAuthenticationToken(
-                            user.getUsername(), null,
-                            java.util.Collections.singletonList(new SimpleGrantedAuthority("ADMIN"))));
+            UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
+                    user.getUsername(), null,
+                    java.util.Collections.singletonList(new SimpleGrantedAuthority("ADMIN")));
+            SecurityContextHolder.getContext().setAuthentication(authToken);
+            if (request != null) {
+                HttpSession session = request.getSession(true);
+                session.setAttribute(
+                        HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
+                        authToken);
+                session.setAttribute("adminMfaAuthenticated", Boolean.TRUE);
+                session.setAttribute("adminUserId", user.getId());
+            }
             UserResponse userResponse = buildUserResponse(user, jwtUtil.generateToken(user.getUsername()));
             Map<String, Object> response = new java.util.HashMap<>();
             response.put("user", userResponse);

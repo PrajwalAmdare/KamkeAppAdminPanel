@@ -12,20 +12,33 @@ package com.KAMKEAPP.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import javax.persistence.Entity;
+import javax.persistence.Column;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.Index;
 import javax.persistence.Table;
 
 @Entity
-@Table(name="device_tokens")
+@Table(
+    name = "device_tokens",
+    indexes = {
+        @Index(name = "idx_device_tokens_user", columnList = "user_id")
+    }
+)
 public class DeviceToken {
     @Id
     @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "user_id", nullable = false)
     private Long userId;
+
+    @Column(name = "token", nullable = false, length = 512)
     @JsonIgnore
     private String token;
+
+    @Column(name = "device_type", length = 50)
     private String deviceType;
 
     public DeviceToken() {

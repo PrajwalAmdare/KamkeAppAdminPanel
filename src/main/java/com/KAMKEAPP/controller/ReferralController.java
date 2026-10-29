@@ -176,6 +176,75 @@ public class ReferralController {
             return ResponseEntity.badRequest().body(new ApiResponse("error", e.getMessage(), null));
         }
     }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.KAMKEAPP.service.ReferralCodeService referralCodeService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.KAMKEAPP.service.PromotionalPartnerService promotionalPartnerService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.KAMKEAPP.securityConfig.RequestRateLimiter requestRateLimiter;
+
+    @PostMapping(value={"/validate"})
+    public ResponseEntity<ApiResponse> validateReferralCode(
+            @org.springframework.web.bind.annotation.RequestBody(required = false) java.util.Map<String, Object> body,
+            @RequestParam(required = false) String code,
+            @RequestParam(required = false) String referralCode,
+            @RequestParam(required = false) Long userId,
+            org.springframework.security.core.Authentication auth,
+            javax.servlet.http.HttpServletRequest request) {
+        try {
+            String clientIp = request.getHeader("X-Forwarded-For");
+            if (clientIp == null || clientIp.isEmpty()) {
+                clientIp = request.getRemoteAddr();
+            }
+            String rateLimitKey = "ref-val:" + (clientIp != null ? clientIp : "anon");
+
+            if (!requestRateLimiter.tryAcquire(rateLimitKey)) {
+                return ResponseEntity.status(org.springframework.http.HttpStatus.TOO_MANY_REQUESTS)
+                        .body(new ApiResponse("error", "Rate limit exceeded. Please wait a moment before trying again.", null));
+            }
+
+            String targetCode = null;
+            if (body != null) {
+                if (body.containsKey("code") && body.get("code") != null) {
+                    targetCode = body.get("code").toString();
+                } else if (body.containsKey("referralCode") && body.get("referralCode") != null) {
+                    targetCode = body.get("referralCode").toString();
+                }
+            }
+            if (targetCode == null || targetCode.trim().isEmpty()) {
+                targetCode = code != null && !code.trim().isEmpty() ? code : referralCode;
+            }
+
+            Long currentUserId = null;
+            if (auth != null && auth.getName() != null) {
+                Optional<User> curUser = userRepository.findByUsername(auth.getName());
+                if (curUser.isPresent()) {
+                    currentUserId = curUser.get().getId();
+                }
+            }
+            if (currentUserId == null) {
+                if (userId != null) {
+                    currentUserId = userId;
+                } else if (body != null && body.containsKey("userId") && body.get("userId") != null) {
+                    try {
+                        currentUserId = Long.valueOf(body.get("userId").toString());
+                    } catch (NumberFormatException ignored) {}
+                }
+            }
+
+            com.KAMKEAPP.service.ReferralCodeValidationResult validationResult =
+                    referralCodeService.validateCode(targetCode, currentUserId);
+            if (!validationResult.isValid()) {
+                return ResponseEntity.badRequest().body(new ApiResponse("error", validationResult.getMessage(), validationResult));
+            }
+            return ResponseEntity.ok(new ApiResponse("success", validationResult.getMessage(), validationResult));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(new ApiResponse("error", e.getMessage(), null));
+        }
+    }
 }
 
 

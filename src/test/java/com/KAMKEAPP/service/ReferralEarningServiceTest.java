@@ -44,8 +44,11 @@ class ReferralEarningServiceTest {
         notificationService = mock(NotificationService.class);
         userRepository = mock(UserRepository.class);
         referralHistoryRepository = mock(ReferralHistoryRepository.class);
-        service = new ReferralEarningService(earningRepository, walletService, appSettingService, notificationService,
-            userRepository, referralHistoryRepository);
+        com.KAMKEAPP.repo.ReferralLedgerRepository ledgerRepository = mock(com.KAMKEAPP.repo.ReferralLedgerRepository.class);
+        ReferralLedgerService referralLedgerService = mock(ReferralLedgerService.class);
+        PromotionalPartnerService promotionalPartnerService = mock(PromotionalPartnerService.class);
+        service = new ReferralEarningService(earningRepository, ledgerRepository, referralLedgerService,
+                walletService, appSettingService, notificationService, userRepository, referralHistoryRepository, promotionalPartnerService);
 
         partner = new User();
         partner.setId(10L);

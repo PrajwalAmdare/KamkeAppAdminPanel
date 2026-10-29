@@ -52,8 +52,12 @@ class MembershipServiceTest {
         razorpay = mock(RazorpayGateway.class);
         referralEarningService = mock(ReferralEarningService.class);
         codeGenerator = new ReferralCodeGenerator();
+        PromotionalPartnerService promotionalPartnerService = new PromotionalPartnerService(
+                userRepository, membershipRepository, mock(com.KAMKEAPP.repo.ServiceProviderRepository.class),
+                mock(com.KAMKEAPP.repo.SellerRepository.class), settings);
+        ReferralLedgerService referralLedgerService = mock(ReferralLedgerService.class);
         service = new MembershipService(userRepository, planRepository, membershipRepository, settings,
-                referralEarningService, razorpay, codeGenerator, Clock.systemUTC());
+                referralEarningService, razorpay, codeGenerator, promotionalPartnerService, referralLedgerService, Clock.systemUTC());
 
         user = new User();
         user.setId(1L);
@@ -76,15 +80,17 @@ class MembershipServiceTest {
         when(userRepository.findByReferralCode("ADMIN001")).thenReturn(Optional.of(admin));
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(membershipRepository.save(any(UserMembership.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(razorpay.createOrder(anyLong(), anyLong())).thenReturn("order_test");
+        when(razorpay.createSubscription(anyLong(), anyLong(), anyInt())).thenReturn("sub_test");
     }
 
     @Test
-    void firstActivationWithoutCodeFails() {
+    void firstActivationWithoutCodeDefaultsToAdminCode() {
         when(membershipRepository.hasSuccessfulPaidMembership(1L)).thenReturn(false);
 
-        assertThatThrownBy(() -> service.initiate(1L, null, 1))
-                .isInstanceOf(ReferralCodeRequiredException.class);
-        verifyNoInteractions(razorpay);
+        service.initiate(1L, null, 1);
+
+        assertThat(user.getReferredByCode()).isEqualTo("KAMKEADMIN");
     }
 
     @Test
