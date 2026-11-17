@@ -68,10 +68,10 @@ public class SecurityConfiguration {
                         .withHttpOnlyFalse())
                 .and()
                 .exceptionHandling().authenticationEntryPoint((request, response, exception) -> {
-                    if (request.getRequestURI().startsWith(request.getContextPath() + "/api/")) {
+                    if (AppUrlUtil.isApiRequest(request)) {
                         response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
                     } else {
-                        response.sendRedirect(request.getContextPath() + "/login");
+                        response.sendRedirect(AppUrlUtil.resolveRedirectUrl(request, "/login"));
                     }
                 })
                 .and()
@@ -80,6 +80,10 @@ public class SecurityConfiguration {
                         "/api/payment/webhook", "/api/payment/payout-webhook",
                         "/r/**", "/api/referral/validate",
                         "/uploads/**", "/css/**", "/js/**", "/favicon.ico")
+                .permitAll()
+                .antMatchers(
+                        "/api/seller/getSellerProductCategories",
+                        "/api/manufacturer/getAllBrands")
                 .permitAll()
                 .antMatchers(
                         "/api/admin/getAllServiceOrConsultantFor",
@@ -101,8 +105,14 @@ public class SecurityConfiguration {
                         "/api/admin/getConsultancybyProviderFor/**",
                         "/api/admin/getConsultancyByProviderFor/**")
                 .authenticated()
-                .antMatchers("/api/admin/**").hasAnyAuthority("ADMIN", "ROLE_ADMIN")
-                .antMatchers("/api/customer/**").hasAnyAuthority("CUSTOMER", "ROLE_CUSTOMER", "SERVICE_PROVIDER", "ROLE_SERVICE_PROVIDER")
+                        .antMatchers("/api/admin/getMembershipByService/**")
+                        .hasAnyAuthority("ADMIN", "ROLE_ADMIN", "SERVICE_PROVIDER", "ROLE_SERVICE_PROVIDER")
+                        .antMatchers("/api/admin/**").hasAnyAuthority("ADMIN", "ROLE_ADMIN")
+                        .antMatchers("/api/seller/getReviewsBySeller/**")
+                        .hasAnyAuthority("CUSTOMER", "ROLE_CUSTOMER", "SERVICE_PROVIDER", "ROLE_SERVICE_PROVIDER",
+                                "SELLER", "ROLE_SELLER", "MANUFACTURER", "ROLE_MANUFACTURER", "ADMIN", "ROLE_ADMIN")
+                        .antMatchers("/api/customer/**", "/api/reviews/**")
+                .hasAnyAuthority("CUSTOMER", "ROLE_CUSTOMER", "SERVICE_PROVIDER", "ROLE_SERVICE_PROVIDER", "SELLER", "ROLE_SELLER", "ADMIN", "ROLE_ADMIN")
                 .antMatchers("/api/service-provider/**").hasAnyAuthority("SERVICE_PROVIDER", "ROLE_SERVICE_PROVIDER")
                 .antMatchers("/api/seller/**").hasAnyAuthority("SELLER", "ROLE_SELLER", "CUSTOMER", "ROLE_CUSTOMER", "MANUFACTURER", "ROLE_MANUFACTURER")
                 .antMatchers("/api/manufacturer/**").hasAnyAuthority("MANUFACTURER", "ROLE_MANUFACTURER", "SELLER", "ROLE_SELLER")
@@ -148,9 +158,9 @@ public class SecurityConfiguration {
             public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
                     Authentication authentication) throws IOException, ServletException {
                 if (authentication.getAuthorities().contains(new SimpleGrantedAuthority("ADMIN"))) {
-                    response.sendRedirect("/KAMKEAPP/");
+                    response.sendRedirect(AppUrlUtil.resolveRedirectUrl(request, "/"));
                 } else {
-                    response.sendRedirect("/KAMKEAPP/login?error=not_admin");
+                    response.sendRedirect(AppUrlUtil.resolveRedirectUrl(request, "/login?error=not_admin"));
                 }
             }
         };

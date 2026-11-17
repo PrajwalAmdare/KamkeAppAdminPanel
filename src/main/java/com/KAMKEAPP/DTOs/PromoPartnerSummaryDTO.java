@@ -98,6 +98,40 @@ public class PromoPartnerSummaryDTO {
             return isOpen;
         }
 
+        public boolean getIsOpen() {
+            return isOpen;
+        }
+
+        public String getOpenDate() {
+            return ordinal(startDay);
+        }
+
+        public String getCloseDate() {
+            return ordinal(endDay);
+        }
+
+        public String getMessage() {
+            return "Monthly withdrawal window is " + (isOpen ? "open now" : "closed")
+                    + " (day " + startDay + " to " + endDay + ").";
+        }
+
+        private String ordinal(int day) {
+            int lastTwoDigits = day % 100;
+            if (lastTwoDigits >= 11 && lastTwoDigits <= 13) {
+                return day + "th";
+            }
+            switch (day % 10) {
+                case 1:
+                    return day + "st";
+                case 2:
+                    return day + "nd";
+                case 3:
+                    return day + "rd";
+                default:
+                    return day + "th";
+            }
+        }
+
         public void setOpen(boolean open) {
             isOpen = open;
         }

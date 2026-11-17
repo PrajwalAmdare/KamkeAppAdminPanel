@@ -75,7 +75,9 @@ public class SellerController {
         this.expertiseRepository = expertiseRepository;
     }
 
-    @GetMapping(value = { "/myRatings/{id}" })
+    @GetMapping(value = { "/myRatings/{id}", "/getReviewsBySeller/{id}" })
+    @PreAuthorize("hasAnyAuthority('CUSTOMER', 'ROLE_CUSTOMER', 'SERVICE_PROVIDER', 'ROLE_SERVICE_PROVIDER', "
+            + "'SELLER', 'ROLE_SELLER', 'MANUFACTURER', 'ROLE_MANUFACTURER', 'ADMIN', 'ROLE_ADMIN')")
     public ResponseEntity<ApiResponse> getMyRatings(@PathVariable Long id) {
         try {
             List<RatingAndFeedback> ratings = this.ratingAndFeedbackRepository.findBySellerId(id);
@@ -112,6 +114,7 @@ public class SellerController {
     }
 
     @GetMapping(value = { "/getSellerProductCategories" })
+    @PreAuthorize("permitAll()")
     public ResponseEntity<ApiResponse> getSellerProductCategories() {
         try {
             return ResponseEntity.ok(new ApiResponse("success", "Product categories fetched successfully",

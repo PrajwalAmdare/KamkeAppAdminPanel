@@ -94,6 +94,7 @@ public class ManufacturerController {
     }
 
     @GetMapping(value = { "/getAllBrands" })
+    @PreAuthorize("permitAll()")
     public ResponseEntity<ApiResponse> getAllBrands() {
         List<Brand> brands = this.manufacturerService.getAllBrands();
         if (brands.isEmpty()) {

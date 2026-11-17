@@ -109,13 +109,13 @@ public class AdminMfaWebConfiguration implements WebMvcConfigurer {
                 return true;
             }
 
-            if (request.getRequestURI().startsWith(request.getContextPath() + "/api/")) {
+            if (AppUrlUtil.isApiRequest(request)) {
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                 response.setContentType(MediaType.APPLICATION_JSON_VALUE);
                 objectMapper.writeValue(response.getWriter(),
                         new ApiResponse("error", "Admin MFA login is required.", null));
             } else {
-                response.sendRedirect(request.getContextPath() + "/login");
+                response.sendRedirect(AppUrlUtil.resolveRedirectUrl(request, "/login"));
             }
             return false;
         }

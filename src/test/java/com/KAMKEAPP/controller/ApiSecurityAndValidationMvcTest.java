@@ -14,14 +14,25 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.KAMKEAPP.model.Role;
 import com.KAMKEAPP.model.User;
 import com.KAMKEAPP.repo.BrandRepository;
+import com.KAMKEAPP.repo.ExpertiseRepository;
+import com.KAMKEAPP.repo.ManufacturerRepository;
 import com.KAMKEAPP.repo.MembershipPlanRepository;
 import com.KAMKEAPP.repo.NotificationRepository;
+import com.KAMKEAPP.repo.ProductInfoTemplateRepository;
+import com.KAMKEAPP.repo.RatingAndFeedbackRepository;
+import com.KAMKEAPP.repo.SellerProductRepository;
+import com.KAMKEAPP.repo.SellerRepository;
 import com.KAMKEAPP.repo.UserMembershipRepository;
 import com.KAMKEAPP.repo.UserRepository;
 import com.KAMKEAPP.securityConfig.SecurityConfiguration;
 import com.KAMKEAPP.securityConfig.JwtUtil;
+import com.KAMKEAPP.service.CustomerService;
+import com.KAMKEAPP.service.FileStorageService;
+import com.KAMKEAPP.service.ManufacturerService;
 import com.KAMKEAPP.service.MembershipInactiveException;
 import com.KAMKEAPP.service.PromotionalPartnerService;
+import com.KAMKEAPP.service.SellerService;
+import com.KAMKEAPP.service.ServiceProviderService;
 import com.KAMKEAPP.service.WalletService;
 import com.KAMKEAPP.service.WithdrawalWindowClosedException;
 import com.KAMKEAPP.service.UserService;
@@ -37,9 +48,17 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-@WebMvcTest(controllers = {PromotionalPartnerController.class, AdminReportController.class, WalletController.class})
-@Import({SecurityConfiguration.class, AppExceptionsHandler.class})
+@WebMvcTest(controllers = {
+        PromotionalPartnerController.class,
+        AdminReportController.class,
+        WalletController.class,
+        SellerController.class,
+        ManufacturerController.class
+})
+@Import({SecurityConfiguration.class, AppExceptionsHandler.class, ApiSecurityAndValidationMvcTest.ApiAccessProbe.class})
 class ApiSecurityAndValidationMvcTest {
     @Autowired
     private MockMvc mvc;
@@ -62,6 +81,28 @@ class ApiSecurityAndValidationMvcTest {
     private JwtUtil jwtUtil;
     @MockBean
     private UserService userService;
+    @MockBean
+    private ExpertiseRepository expertiseRepository;
+    @MockBean
+    private SellerService sellerService;
+    @MockBean
+    private CustomerService customerService;
+    @MockBean
+    private ManufacturerService manufacturerService;
+    @MockBean
+    private ServiceProviderService serviceProviderService;
+    @MockBean
+    private SellerRepository sellerRepository;
+    @MockBean
+    private SellerProductRepository sellerProductRepository;
+    @MockBean
+    private FileStorageService fileStorageService;
+    @MockBean
+    private RatingAndFeedbackRepository ratingAndFeedbackRepository;
+    @MockBean
+    private ManufacturerRepository manufacturerRepository;
+    @MockBean
+    private ProductInfoTemplateRepository productInfoTemplateRepository;
 
     @Test
     @WithMockUser(roles = "SERVICE_PROVIDER")
@@ -114,6 +155,26 @@ class ApiSecurityAndValidationMvcTest {
 
     @Test
     @WithMockUser(roles = "SERVICE_PROVIDER")
+    void serviceProviderCanReadProviderOwnedCustomerRoutes() throws Exception {
+        mvc.perform(get("/api/customer/getServiceByProviderUsername/provider"))
+                .andExpect(status().isOk());
+        mvc.perform(get("/api/customer/getBookingByProviderId/113"))
+                .andExpect(status().isOk());
+        mvc.perform(get("/api/customer/getRequestsByProvider/113"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void guestCanReadPublicCatalogRoutes() throws Exception {
+        when(manufacturerService.getAllBrands()).thenReturn(Collections.emptyList());
+        mvc.perform(get("/api/seller/getSellerProductCategories"))
+                .andExpect(status().isOk());
+        mvc.perform(get("/api/manufacturer/getAllBrands"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = "SERVICE_PROVIDER")
     void withdrawalOutsideWindowReturnsConflictCode() throws Exception {
         stubCurrentUser();
         when(walletService.withdraw(eq(1L), any(BigDecimal.class)))
@@ -152,5 +213,24 @@ class ApiSecurityAndValidationMvcTest {
         user.setId(1L);
         user.setRole(Role.SERVICE_PROVIDER);
         when(userRepository.findByUsername("user")).thenReturn(Optional.of(user));
+    }
+
+    @RestController
+    static class ApiAccessProbe {
+        @GetMapping("/api/customer/getServiceByProviderUsername/{username}")
+        String services() {
+            return "ok";
+        }
+
+        @GetMapping("/api/customer/getBookingByProviderId/{providerId}")
+        String bookings() {
+            return "ok";
+        }
+
+        @GetMapping("/api/customer/getRequestsByProvider/{providerId}")
+        String requests() {
+            return "ok";
+        }
+
     }
 }

@@ -48,7 +48,7 @@ public class Seller {
     @Column(nullable=true)
     private String address;
     @Column(nullable=true)
-    private boolean flag;
+    private boolean flag = true;
     @Column(nullable=true)
     private String sellerType;
     @Column(nullable=true)

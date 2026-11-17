@@ -18,12 +18,14 @@ import com.KAMKEAPP.model.MembershipInitiation;
 import com.KAMKEAPP.model.MembershipPaymentSource;
 import com.KAMKEAPP.model.MembershipPaymentType;
 import com.KAMKEAPP.model.MembershipPlan;
+import com.KAMKEAPP.model.PayoutBankAccount;
 import com.KAMKEAPP.model.Role;
 import com.KAMKEAPP.model.ServiceProvider;
 import com.KAMKEAPP.model.User;
 import com.KAMKEAPP.model.UserMembership;
 import com.KAMKEAPP.model.WithdrawalRequest;
 import com.KAMKEAPP.model.WithdrawalStatus;
+import com.KAMKEAPP.DTOs.PayoutBankAccountResponseDTO;
 import com.KAMKEAPP.repo.ReferralLedgerRepository;
 import com.KAMKEAPP.repo.SellerRepository;
 import com.KAMKEAPP.repo.ServiceProviderRepository;
@@ -35,6 +37,7 @@ import com.KAMKEAPP.service.MembershipService;
 import com.KAMKEAPP.service.ReferralCodeService;
 import com.KAMKEAPP.service.ReferralCodeValidationResult;
 import com.KAMKEAPP.service.ReferralLedgerService;
+import com.KAMKEAPP.service.PayoutBankAccountService;
 import com.KAMKEAPP.service.WalletService;
 import java.lang.reflect.Field;
 import java.math.BigDecimal;
@@ -46,6 +49,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -64,6 +69,7 @@ class PromoPartnerAndActivationControllerTest {
     private ReferralCodeService referralCodeService;
     private WalletService walletService;
     private WithdrawalRequestRepository withdrawalRequestRepository;
+    private PayoutBankAccountService payoutBankAccountService;
 
     private User provider;
 
@@ -79,6 +85,7 @@ class PromoPartnerAndActivationControllerTest {
         referralCodeService = mock(ReferralCodeService.class);
         walletService = mock(WalletService.class);
         withdrawalRequestRepository = mock(WithdrawalRequestRepository.class);
+        payoutBankAccountService = mock(PayoutBankAccountService.class);
 
         // Setup PromoPartnerController
         PromoPartnerController promoController = new PromoPartnerController();
@@ -91,6 +98,7 @@ class PromoPartnerAndActivationControllerTest {
         injectField(promoController, "appSettingService", appSettingService);
         injectField(promoController, "serviceProviderRepository", serviceProviderRepository);
         injectField(promoController, "sellerRepository", mock(SellerRepository.class));
+        injectField(promoController, "payoutBankAccountService", payoutBankAccountService);
         partnerMvc = MockMvcBuilders.standaloneSetup(promoController).build();
 
         // Setup MembershipActivationController
@@ -157,6 +165,24 @@ class PromoPartnerAndActivationControllerTest {
     }
 
     @Test
+    @DisplayName("GET /api/promo-partner/withdrawal-window returns current withdrawal settings")
+    void testGetWithdrawalWindow() throws Exception {
+        when(appSettingService.getInt("withdrawal_start_day")).thenReturn(1);
+        when(appSettingService.getInt("withdrawal_end_day")).thenReturn(31);
+
+        partnerMvc.perform(get("/api/promo-partner/withdrawal-window"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("success"))
+                .andExpect(jsonPath("$.data.startDay").value(1))
+                .andExpect(jsonPath("$.data.endDay").value(31))
+                .andExpect(jsonPath("$.data.open").value(true))
+                .andExpect(jsonPath("$.data.isOpen").value(true))
+                .andExpect(jsonPath("$.data.openDate").value("1st"))
+                .andExpect(jsonPath("$.data.closeDate").value("31st"))
+                .andExpect(jsonPath("$.data.message").isString());
+    }
+
+    @Test
     @DisplayName("2. GET /api/promo-partner/referrals returns Sr no, name, main service, mobile, membership status, amount, referral income, plus total")
     void testGetReferrals_ReturnsFormattedReferralListAndTotal() throws Exception {
         User referred = new User();
@@ -199,6 +225,115 @@ class PromoPartnerAndActivationControllerTest {
                 .andExpect(jsonPath("$.data.referrals.content[0].referralIncome").value(30.00))
                 .andExpect(jsonPath("$.data.total").value(30.00))
                 .andExpect(jsonPath("$.data.totalIncome").value(30.00));
+    }
+
+    @Test
+    @DisplayName("GET /api/promo-partner/withdrawal-history is an alias for withdrawal history")
+    void testGetWithdrawalHistoryAlias() throws Exception {
+        partnerMvc.perform(get("/api/promo-partner/withdrawal-history")
+                        .param("userId", "201"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("success"))
+                .andExpect(jsonPath("$.data").isArray());
+    }
+
+    @Test
+    @DisplayName("A provider cannot submit a withdrawal for another user")
+    void testWithdrawalRejectsAnotherUsersId() throws Exception {
+        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                "partner_user", null, Collections.singletonList(new SimpleGrantedAuthority("ROLE_SERVICE_PROVIDER")));
+
+        partnerMvc.perform(post("/api/promo-partner/withdraw")
+                        .principal(authentication)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"userId\":999,\"amount\":100}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.status").value("error"));
+
+        verify(walletService, never()).withdraw(anyLong(), any(BigDecimal.class));
+    }
+
+    @Test
+    @DisplayName("POST /api/promo-partner/request-withdrawal uses the saved verified bank account")
+    void testRequestWithdrawalAlias() throws Exception {
+        when(payoutBankAccountService.getVerifiedAccountForPayout(201L)).thenReturn(new PayoutBankAccount());
+        when(walletService.withdraw(eq(201L), any(BigDecimal.class))).thenReturn(new WithdrawalRequest());
+        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                "partner_user", null, Collections.singletonList(new SimpleGrantedAuthority("ROLE_SERVICE_PROVIDER")));
+
+        partnerMvc.perform(post("/api/promo-partner/request-withdrawal")
+                        .principal(authentication)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"amount\":100}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("success"));
+
+        verify(walletService).withdraw(eq(201L), any(BigDecimal.class));
+    }
+
+    @Test
+    @DisplayName("Withdrawal requests cannot submit unverified inline bank details")
+    void testRequestWithdrawalRejectsInlineBankDetails() throws Exception {
+        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                "partner_user", null, Collections.singletonList(new SimpleGrantedAuthority("ROLE_SERVICE_PROVIDER")));
+
+        partnerMvc.perform(post("/api/promo-partner/request-withdrawal")
+                        .principal(authentication)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"amount\":100,\"accountNumber\":\"1234567890\",\"ifsc\":\"HDFC0001234\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value("error"));
+
+        verify(walletService, never()).withdraw(anyLong(), any(BigDecimal.class));
+    }
+
+    @Test
+    @DisplayName("GET /api/promo-partner/bank-details returns only masked account details")
+    void testGetBankDetailsReturnsMaskedAccount() throws Exception {
+        PayoutBankAccountResponseDTO response = new PayoutBankAccountResponseDTO();
+        PayoutBankAccount account = new PayoutBankAccount();
+        account.setId(88L);
+        account.setUserId(201L);
+        account.setAccountHolderName("Payout Test User");
+        account.setBankName("Example Bank");
+        account.setIfscCode("HDFC0000001");
+        account.setAccountNumberLastFour("1234");
+        account.setStatus(com.KAMKEAPP.model.PayoutBankAccountStatus.PENDING);
+        response = PayoutBankAccountResponseDTO.from(account);
+        when(payoutBankAccountService.getForUser(201L)).thenReturn(Optional.of(response));
+
+        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                "partner_user", null, Collections.singletonList(new SimpleGrantedAuthority("ROLE_SERVICE_PROVIDER")));
+        partnerMvc.perform(get("/api/promo-partner/bank-details").principal(authentication))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.accountNumberLastFour").value("1234"))
+                .andExpect(jsonPath("$.data.status").value("PENDING"))
+                .andExpect(jsonPath("$.data.accountNumber").doesNotExist());
+    }
+
+    @Test
+    @DisplayName("POST /api/promo-partner/bank-details submits a bank account for review")
+    void testSubmitBankDetails() throws Exception {
+        PayoutBankAccountResponseDTO response = new PayoutBankAccountResponseDTO();
+        PayoutBankAccount account = new PayoutBankAccount();
+        account.setId(88L);
+        account.setUserId(201L);
+        account.setAccountNumberLastFour("1234");
+        account.setStatus(com.KAMKEAPP.model.PayoutBankAccountStatus.PENDING);
+        response = PayoutBankAccountResponseDTO.from(account);
+        when(payoutBankAccountService.submit(eq(201L), any())).thenReturn(response);
+        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                "partner_user", null, Collections.singletonList(new SimpleGrantedAuthority("ROLE_SERVICE_PROVIDER")));
+
+        partnerMvc.perform(post("/api/promo-partner/bank-details")
+                        .principal(authentication)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"accountHolderName\":\"Payout Test User\",\"bankName\":\"Example Bank\","
+                                + "\"ifscCode\":\"HDFC0000001\",\"accountNumber\":\"12345678901234\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.accountNumberLastFour").value("1234"))
+                .andExpect(jsonPath("$.data.status").value("PENDING"))
+                .andExpect(jsonPath("$.data.accountNumber").doesNotExist());
     }
 
     @Test

@@ -307,8 +307,8 @@
 		</div>
 	</main>
 	<script>
-    // JSP will inject your app's context path here
-    var baseUrl = "${pageContext.request.contextPath}";
+    // Automatically detect app context path
+    var baseUrl = window.location.pathname.startsWith('/KAMKEAPP') ? '/KAMKEAPP' : '';
     console.log("Base URL:", baseUrl);
 </script>
 	<!-- <script src="/js/Admin/membership.js"></script> -->

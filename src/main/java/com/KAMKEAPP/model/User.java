@@ -50,7 +50,7 @@ implements UserDetails {
     @JsonIgnore
     private String password;
     @Column(nullable=true)
-    private boolean enabled = true;
+    private Boolean enabled = true;
     @Column(nullable=true)
     private String mobileNo;
     @Column(nullable=true)
@@ -117,7 +117,7 @@ implements UserDetails {
     }
 
     public boolean isEnabled() {
-        return this.enabled;
+        return Boolean.TRUE.equals(this.enabled);
     }
 
     public Long getId() {
@@ -160,7 +160,7 @@ implements UserDetails {
         this.password = password;
     }
 
-    public void setEnabled(boolean enabled) {
+    public void setEnabled(Boolean enabled) {
         this.enabled = enabled;
     }
 

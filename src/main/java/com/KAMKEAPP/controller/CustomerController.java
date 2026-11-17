@@ -1,24 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  javax.transaction.Transactional
- *  org.springframework.beans.factory.annotation.Autowired
- *  org.springframework.beans.factory.annotation.Value
- *  org.springframework.http.HttpStatus
- *  org.springframework.http.ResponseEntity
- *  org.springframework.security.access.prepost.PreAuthorize
- *  org.springframework.web.bind.annotation.DeleteMapping
- *  org.springframework.web.bind.annotation.GetMapping
- *  org.springframework.web.bind.annotation.PathVariable
- *  org.springframework.web.bind.annotation.PostMapping
- *  org.springframework.web.bind.annotation.PutMapping
- *  org.springframework.web.bind.annotation.RequestBody
- *  org.springframework.web.bind.annotation.RequestMapping
- *  org.springframework.web.bind.annotation.RequestParam
- *  org.springframework.web.bind.annotation.RestController
- *  org.springframework.web.multipart.MultipartFile
- */
 package com.KAMKEAPP.controller;
 
 import com.KAMKEAPP.DTOs.ApiResponse;
@@ -62,6 +41,7 @@ import java.nio.file.Paths;
 import java.nio.file.attribute.FileAttribute;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import javax.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -82,7 +62,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping(value = { "/api/customer" })
-@PreAuthorize(value = "hasAnyAuthority('CUSTOMER', 'ROLE_CUSTOMER')")
+@PreAuthorize(value = "hasAnyAuthority('CUSTOMER', 'ROLE_CUSTOMER', 'SERVICE_PROVIDER', 'ROLE_SERVICE_PROVIDER', 'SELLER', 'ROLE_SELLER', 'ADMIN', 'ROLE_ADMIN')")
 public class CustomerController {
     @Value(value = "${upload.directory}")
     private String uploadDirectory;
@@ -471,28 +451,65 @@ public class CustomerController {
         }
     }
 
-    @PostMapping(value = { "/rating" })
-    public ResponseEntity<ApiResponse> submitRating(@RequestParam Long customerId,
-            @RequestParam(required = false) Long providerId, @RequestParam(required = false) Long sellerId,
-            @RequestParam Integer rating, @RequestParam(required = false) String feedback) {
+    @PostMapping(value = { "/rating", "/addReview" })
+    public ResponseEntity<ApiResponse> submitRating(
+            @RequestBody(required = false) Map<String, Object> body,
+            @RequestParam(required = false) Long customerId,
+            @RequestParam(required = false) Long providerId,
+            @RequestParam(required = false) Long sellerId,
+            @RequestParam(required = false) Integer rating,
+            @RequestParam(required = false) String feedback) {
         try {
-            Seller seller;
-            ServiceProvider provider;
-            Customer customer = this.customerRepository.findById(customerId).orElse(null);
+            Long effectiveCustomerId = customerId;
+            Long effectiveProviderId = providerId;
+            Long effectiveSellerId = sellerId;
+            Integer effectiveRating = rating;
+            String effectiveFeedback = feedback;
+
+            if (body != null) {
+                if (body.get("customerId") != null) {
+                    effectiveCustomerId = Long.valueOf(body.get("customerId").toString());
+                }
+                if (body.get("providerId") != null) {
+                    effectiveProviderId = Long.valueOf(body.get("providerId").toString());
+                }
+                if (body.get("sellerId") != null) {
+                    effectiveSellerId = Long.valueOf(body.get("sellerId").toString());
+                }
+                if (body.get("rating") != null) {
+                    effectiveRating = Integer.valueOf(body.get("rating").toString());
+                }
+                if (body.get("feedback") != null) {
+                    effectiveFeedback = body.get("feedback").toString();
+                }
+            }
+
+            if (effectiveCustomerId == null || effectiveRating == null) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body(new ApiResponse("error", "customerId and rating are required", null));
+            }
+
+            Customer customer = this.customerRepository.findById(effectiveCustomerId).orElse(null);
             if (customer == null) {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                         .body(new ApiResponse("error", "Customer not found", null));
             }
             RatingAndFeedback review = new RatingAndFeedback();
             review.setCustomer(customer);
-            review.setRating(rating);
-            review.setFeedback(feedback);
-            if (providerId != null && (provider = (ServiceProvider) this.serviceProviderRepository.findById(providerId)
-                    .orElse(null)) != null) {
-                review.setServiceProvider(provider);
+            review.setRating(effectiveRating);
+            review.setFeedback(effectiveFeedback);
+            if (effectiveProviderId != null) {
+                ServiceProvider provider = (ServiceProvider) this.serviceProviderRepository.findById(effectiveProviderId)
+                        .orElse(null);
+                if (provider != null) {
+                    review.setServiceProvider(provider);
+                }
             }
-            if (sellerId != null && (seller = (Seller) this.sellerRepository.findById(sellerId).orElse(null)) != null) {
-                review.setSeller(seller);
+            if (effectiveSellerId != null) {
+                Seller seller = (Seller) this.sellerRepository.findById(effectiveSellerId).orElse(null);
+                if (seller != null) {
+                    review.setSeller(seller);
+                }
             }
             this.ratingAndFeedbackRepository.save(review);
             return ResponseEntity.ok(new ApiResponse("success", "Rating submitted", null));
@@ -502,7 +519,7 @@ public class CustomerController {
         }
     }
 
-    @GetMapping(value = { "/rating/provider/{id}" })
+    @GetMapping(value = { "/rating/provider/{id}", "/getReviewsByProvider/{id}", "/byProvider/{id}" })
     public ResponseEntity<ApiResponse> getProviderRatings(@PathVariable Long id) {
         try {
             List<RatingAndFeedback> ratings = this.ratingAndFeedbackRepository.findByServiceProviderId(id);
@@ -513,7 +530,7 @@ public class CustomerController {
         }
     }
 
-    @GetMapping(value = { "/rating/seller/{id}" })
+    @GetMapping(value = { "/rating/seller/{id}", "/getReviewsBySeller/{id}", "/bySeller/{id}" })
     public ResponseEntity<ApiResponse> getSellerRatings(@PathVariable Long id) {
         try {
             List<RatingAndFeedback> ratings = this.ratingAndFeedbackRepository.findBySellerId(id);

@@ -21,6 +21,8 @@ import com.KAMKEAPP.repo.UserRepository;
 import com.razorpay.Order;
 import com.razorpay.RazorpayClient;
 import java.time.LocalDate;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.Optional;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -53,6 +55,7 @@ public class PaymentService {
     }
 
     public Order createRazorpayOrder(Long planId, Long userId, Role role) throws Exception {
+        requireRazorpayCredentials();
         MembershipPlan plan = (MembershipPlan)this.planRepo.findById(planId).orElseThrow(() -> new RuntimeException("Plan not found"));
         if (!isPlanAvailableForRole(plan, role)) {
             throw new IllegalArgumentException("This membership plan is not available for the selected role.");
@@ -99,17 +102,27 @@ public class PaymentService {
                 && ("ALL".equalsIgnoreCase(plan.getPlanFor()) || role.name().equalsIgnoreCase(plan.getPlanFor()));
     }
     public boolean verifyPayment(String orderId, String paymentId, String signature) throws Exception {
+        requireRazorpayCredentials();
         String payload = orderId + "|" + paymentId;
         Mac mac = Mac.getInstance("HmacSHA256");
-        SecretKeySpec secretKey = new SecretKeySpec(this.keySecret.getBytes(), "HmacSHA256");
+        SecretKeySpec secretKey = new SecretKeySpec(this.keySecret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
         mac.init(secretKey);
-        String genSign = DatatypeConverter.printHexBinary(mac.doFinal(payload.getBytes())).toLowerCase();
-        boolean verified = genSign.equals(signature);
+        String genSign = DatatypeConverter.printHexBinary(
+                mac.doFinal(payload.getBytes(StandardCharsets.UTF_8))).toLowerCase(java.util.Locale.ROOT);
+        boolean verified = signature != null && MessageDigest.isEqual(
+                genSign.getBytes(StandardCharsets.US_ASCII),
+                signature.toLowerCase(java.util.Locale.ROOT).getBytes(StandardCharsets.US_ASCII));
         if (verified) {
             UserMembership um = this.membershipRepo.findByOrderId(orderId).orElseThrow(() -> new RuntimeException("Membership not found for orderId: " + orderId));
             this.membershipService.onPaymentConfirmed(um.getUserId(), um.getId(), paymentId);
         }
         return verified;
+    }
+
+    private void requireRazorpayCredentials() {
+        if (keyId == null || keyId.trim().isEmpty() || keySecret == null || keySecret.trim().isEmpty()) {
+            throw new IllegalStateException("Razorpay payment credentials are not configured.");
+        }
     }
 
     public void handleWebhook(JSONObject payload) {

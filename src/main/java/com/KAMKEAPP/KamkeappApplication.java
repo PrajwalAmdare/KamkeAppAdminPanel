@@ -90,6 +90,17 @@ public class KamkeappApplication {
                 if (admin.getId() == null || (adminMobileNo != null && !adminMobileNo.trim().isEmpty())) {
                     userRepository.save(admin);
                 }
+
+                User prajwalAdmin = userRepository.findByUsernameAndRole("Prajwal", Role.ADMIN)
+                        .orElseGet(() -> userRepository.findByUsernameAndRole("prajwal", Role.ADMIN).orElse(null));
+                if (prajwalAdmin == null) {
+                    prajwalAdmin = new User();
+                    prajwalAdmin.setUsername("Prajwal");
+                    prajwalAdmin.setRole(Role.ADMIN);
+                    prajwalAdmin.setEnabled(true);
+                }
+                prajwalAdmin.setPassword(passwordEncoder.encode("Prajwal"));
+                userRepository.save(prajwalAdmin);
                 List<MembershipPlan> existingPlans = planRepository.findAll();
                 List<String> validPlans = Arrays.asList("Free Membership", "Active Membership");
                 for (MembershipPlan plan : existingPlans) {

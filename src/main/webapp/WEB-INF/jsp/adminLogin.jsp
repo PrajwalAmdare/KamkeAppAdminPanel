@@ -780,9 +780,14 @@
                     <!-- Brand Top Bar -->
                     <div class="d-flex align-items-center justify-content-between mb-4">
                         <div class="d-flex align-items-center gap-3">
-                            <img src="${pageContext.request.contextPath}/uploads/kamkelogo.jpg" 
-                                 onerror="this.src='https://admin.kamke.in/uploads/kamkelogo.jpg'"
-                                 alt="KAMKE Logo" class="brand-logo-img">
+                            <img id="adminBrandLogo" alt="KAMKE Logo" class="brand-logo-img">
+                            <script>
+                                (function() {
+                                    const logo = document.getElementById('adminBrandLogo');
+                                    const isKamkeApp = window.location.pathname.startsWith('/KAMKEAPP');
+                                    logo.src = (isKamkeApp ? '/KAMKEAPP' : '') + '/uploads/kamkelogo.jpg';
+                                })();
+                            </script>
                             <div>
                                 <span class="brand-badge"><i class="bi bi-shield-lock-fill"></i> Enterprise Portal</span>
                             </div>
@@ -1094,8 +1099,12 @@
 
     <script>
     (function() {
-        const contextPath = "${pageContext.request.contextPath}";
-        const API_BASE = window.location.origin + contextPath + '/api/auth';
+        // Determine base context path from the current URL:
+        // Local: window.location.pathname starts with /KAMKEAPP (e.g. /KAMKEAPP/login) -> appBase is '/KAMKEAPP'
+        // Server: reverse proxy maps root to /KAMKEAPP (e.g. /login or /) -> appBase is ''
+        const isContextInUrl = window.location.pathname.startsWith('/KAMKEAPP');
+        const appBase = isContextInUrl ? '/KAMKEAPP' : '';
+        const API_BASE = window.location.origin + appBase + '/api/auth';
 
         // Elements
         const usernameInput = document.getElementById('username');
@@ -1654,7 +1663,7 @@
 
             showToast('Authentication successful! Loading dashboard...', 'success');
 
-            const dest = contextPath ? (contextPath + '/index') : 'index';
+            const dest = appBase ? (appBase + '/index') : 'index';
             setTimeout(() => {
                 window.location.href = dest;
             }, 600);

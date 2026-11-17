@@ -19,13 +19,17 @@ import com.KAMKEAPP.DTOs.PageResponseDTO;
 import com.KAMKEAPP.DTOs.PartnerMemberDTO;
 import com.KAMKEAPP.DTOs.PartnerOverviewStatsDTO;
 import com.KAMKEAPP.DTOs.PartnerSettingsDTO;
+import com.KAMKEAPP.DTOs.PayoutBankAccountResponseDTO;
 import com.KAMKEAPP.DTOs.RevenueReportDTO;
 import com.KAMKEAPP.DTOs.ServiceSummaryDTO;
 import com.KAMKEAPP.DTOs.WithdrawalItemDTO;
 import com.KAMKEAPP.model.AuditLog;
+import com.KAMKEAPP.model.PayoutBankAccount;
+import com.KAMKEAPP.model.PayoutBankAccountStatus;
 import com.KAMKEAPP.model.PushNotificationCampaign;
 import com.KAMKEAPP.service.AdminPartnerService;
 import com.KAMKEAPP.service.AuditLogService;
+import com.KAMKEAPP.service.PayoutBankAccountService;
 import java.lang.reflect.Field;
 import java.util.Collections;
 import java.util.HashMap;
@@ -34,6 +38,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -42,15 +48,18 @@ class AdminPartnerControllerTest {
     private MockMvc mockMvc;
     private AdminPartnerService adminPartnerService;
     private AuditLogService auditLogService;
+    private PayoutBankAccountService payoutBankAccountService;
 
     @BeforeEach
     void setUp() throws Exception {
         adminPartnerService = mock(AdminPartnerService.class);
         auditLogService = mock(AuditLogService.class);
+        payoutBankAccountService = mock(PayoutBankAccountService.class);
 
         AdminPartnerController controller = new AdminPartnerController();
         injectField(controller, "adminPartnerService", adminPartnerService);
         injectField(controller, "auditLogService", auditLogService);
+        injectField(controller, "payoutBankAccountService", payoutBankAccountService);
 
         mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
     }
@@ -59,6 +68,44 @@ class AdminPartnerControllerTest {
         Field f = target.getClass().getDeclaredField(fieldName);
         f.setAccessible(true);
         f.set(target, value);
+    }
+
+    @Test
+    @DisplayName("GET /api/admin/partner/bank-details lists masked accounts by review status")
+    void testGetPayoutBankDetails() throws Exception {
+        PayoutBankAccount account = new PayoutBankAccount();
+        account.setId(5L);
+        account.setUserId(201L);
+        account.setAccountNumberLastFour("1234");
+        account.setStatus(PayoutBankAccountStatus.PENDING);
+        when(payoutBankAccountService.getByStatus(PayoutBankAccountStatus.PENDING, 0, 20))
+                .thenReturn(new PageResponseDTO<>(
+                        Collections.singletonList(PayoutBankAccountResponseDTO.from(account)), 1L, 1, 0, 20));
+
+        mockMvc.perform(get("/api/admin/partner/bank-details"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.content[0].accountNumberLastFour").value("1234"))
+                .andExpect(jsonPath("$.data.content[0].accountNumber").doesNotExist());
+    }
+
+    @Test
+    @DisplayName("POST /api/admin/partner/bank-details/{id}/approve verifies and audits an account")
+    void testApprovePayoutBankDetails() throws Exception {
+        PayoutBankAccount account = new PayoutBankAccount();
+        account.setId(5L);
+        account.setUserId(201L);
+        account.setStatus(PayoutBankAccountStatus.VERIFIED);
+        when(payoutBankAccountService.approve(5L, "admin"))
+                .thenReturn(PayoutBankAccountResponseDTO.from(account));
+        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                "admin", null, Collections.singletonList(new SimpleGrantedAuthority("ROLE_ADMIN")));
+
+        mockMvc.perform(post("/api/admin/partner/bank-details/5/approve").principal(authentication))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("VERIFIED"));
+
+        verify(auditLogService).logAction(any(), any(), eq("VERIFY_PAYOUT_BANK_ACCOUNT"),
+                eq("PAYOUT_BANK_ACCOUNT"), eq("5"), anyString());
     }
 
     @Test
@@ -495,6 +542,5 @@ class AdminPartnerControllerTest {
                 .andExpect(header().string("Content-Disposition", "form-data; name=\"attachment\"; filename=\"revenue-report.csv\""));
     }
 }
-
 
 

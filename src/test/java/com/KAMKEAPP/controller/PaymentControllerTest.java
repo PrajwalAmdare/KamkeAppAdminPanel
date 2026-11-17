@@ -25,17 +25,21 @@ class PaymentControllerTest {
     private MockMvc mockMvc;
     private PaymentService paymentService;
     private MembershipService membershipService;
+    private PaymentController controller;
     private final String secret = "test_webhook_secret_123";
 
     @BeforeEach
     void setUp() throws Exception {
         paymentService = mock(PaymentService.class);
         membershipService = mock(MembershipService.class);
-        PaymentController controller = new PaymentController(paymentService, membershipService);
+        controller = new PaymentController(paymentService, membershipService);
 
         Field secretField = PaymentController.class.getDeclaredField("webhookSecret");
         secretField.setAccessible(true);
         secretField.set(controller, secret);
+        Field payoutSecretField = PaymentController.class.getDeclaredField("payoutWebhookSecret");
+        payoutSecretField.setAccessible(true);
+        payoutSecretField.set(controller, secret);
 
         mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
     }
@@ -88,4 +92,20 @@ class PaymentControllerTest {
 
         verify(paymentService, never()).handleWebhook(any());
     }
+
+    @Test
+    @DisplayName("Payout webhook is rejected when its signing secret is not configured")
+    void testPayoutWebhook_MissingSecret_Unauthorized() throws Exception {
+        Field secretField = PaymentController.class.getDeclaredField("payoutWebhookSecret");
+        secretField.setAccessible(true);
+        secretField.set(controller, "");
+
+        mockMvc.perform(post("/api/payment/payout-webhook")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"event\":\"payout.processed\"}"))
+                .andExpect(status().isUnauthorized());
+
+        verify(paymentService, never()).handleWebhook(any());
+    }
+
 }

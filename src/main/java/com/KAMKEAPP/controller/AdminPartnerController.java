@@ -7,19 +7,25 @@ import com.KAMKEAPP.DTOs.PageResponseDTO;
 import com.KAMKEAPP.DTOs.PartnerMemberDTO;
 import com.KAMKEAPP.DTOs.PartnerOverviewStatsDTO;
 import com.KAMKEAPP.DTOs.PartnerSettingsDTO;
+import com.KAMKEAPP.DTOs.PayoutBankAccountReviewDTO;
+import com.KAMKEAPP.DTOs.PayoutBankAccountResponseDTO;
 import com.KAMKEAPP.DTOs.RevenueReportDTO;
 import com.KAMKEAPP.DTOs.ServiceSummaryDTO;
 import com.KAMKEAPP.DTOs.WithdrawalItemDTO;
 import com.KAMKEAPP.model.AuditLog;
+import com.KAMKEAPP.model.PayoutBankAccountStatus;
 import com.KAMKEAPP.model.PushNotificationCampaign;
 import com.KAMKEAPP.service.AdminPartnerService;
 import com.KAMKEAPP.service.AuditLogService;
+import com.KAMKEAPP.service.PayoutBankAccountService;
 import com.KAMKEAPP.util.ExportHelper;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Locale;
+import javax.validation.Valid;
 import javax.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -52,6 +58,9 @@ public class AdminPartnerController {
 
     @Autowired
     private AuditLogService auditLogService;
+
+    @Autowired
+    private PayoutBankAccountService payoutBankAccountService;
 
     // 1. Members Overview & Stats
     @GetMapping("/overview-stats")
@@ -296,6 +305,64 @@ public class AdminPartnerController {
             return ResponseEntity.ok(new ApiResponse("success", "Withdrawal marked as successful", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(new ApiResponse("error", e.getMessage(), null));
+        }
+    }
+
+    @GetMapping("/bank-details")
+    public ResponseEntity<ApiResponse> getPayoutBankDetails(
+            @RequestParam(defaultValue = "PENDING") String status,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        try {
+            PayoutBankAccountStatus accountStatus =
+                    PayoutBankAccountStatus.valueOf(status.trim().toUpperCase(Locale.ROOT));
+            PageResponseDTO<PayoutBankAccountResponseDTO> accounts =
+                    payoutBankAccountService.getByStatus(accountStatus, page, size);
+            return ResponseEntity.ok(new ApiResponse("success", "Payout bank details fetched successfully", accounts));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(new ApiResponse("error", e.getMessage(), null));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ApiResponse("error", "Unable to fetch payout bank details.", null));
+        }
+    }
+
+    @PostMapping("/bank-details/{id}/approve")
+    public ResponseEntity<ApiResponse> approvePayoutBankDetails(
+            Authentication auth, HttpServletRequest request, @PathVariable Long id) {
+        try {
+            PayoutBankAccountResponseDTO account =
+                    payoutBankAccountService.approve(id, auth.getName());
+            auditLogService.logAction(auth, request, "VERIFY_PAYOUT_BANK_ACCOUNT", "PAYOUT_BANK_ACCOUNT",
+                    String.valueOf(id), "Verified payout bank details for user " + account.getUserId());
+            return ResponseEntity.ok(new ApiResponse(
+                    "success", "Payout bank details verified successfully", account));
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            return ResponseEntity.badRequest().body(new ApiResponse("error", e.getMessage(), null));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ApiResponse("error", "Unable to verify payout bank details.", null));
+        }
+    }
+
+    @PostMapping("/bank-details/{id}/reject")
+    public ResponseEntity<ApiResponse> rejectPayoutBankDetails(
+            Authentication auth,
+            HttpServletRequest request,
+            @PathVariable Long id,
+            @Valid @RequestBody PayoutBankAccountReviewDTO review) {
+        try {
+            PayoutBankAccountResponseDTO account =
+                    payoutBankAccountService.reject(id, auth.getName(), review.getReason());
+            auditLogService.logAction(auth, request, "REJECT_PAYOUT_BANK_ACCOUNT", "PAYOUT_BANK_ACCOUNT",
+                    String.valueOf(id), "Rejected payout bank details for user " + account.getUserId());
+            return ResponseEntity.ok(new ApiResponse(
+                    "success", "Payout bank details rejected", account));
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            return ResponseEntity.badRequest().body(new ApiResponse("error", e.getMessage(), null));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ApiResponse("error", "Unable to reject payout bank details.", null));
         }
     }
 

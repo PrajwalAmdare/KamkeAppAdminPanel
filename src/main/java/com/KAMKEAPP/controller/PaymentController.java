@@ -28,6 +28,8 @@ public class PaymentController {
     private String keyId;
     @Value(value="${razorpay.webhook.secret}")
     private String webhookSecret;
+    @Value("${razorpayx.webhook.secret:}")
+    private String payoutWebhookSecret;
 
     public PaymentController(PaymentService paymentService, MembershipService membershipService) {
         this.paymentService = paymentService;
@@ -40,17 +42,30 @@ public class PaymentController {
             @RequestParam(defaultValue="1") int months) {
         MembershipInitiation initiation = this.membershipService.initiate(userId, referralCode, months, planId, role);
         HashMap<String, Object> response = new HashMap<String, Object>();
+        HashMap<String, Object> data = new HashMap<String, Object>();
         response.put("paymentType", initiation.getPaymentType());
         response.put("membershipId", initiation.getMembershipId());
         response.put("months", initiation.getMonths());
+        data.put("paymentType", initiation.getPaymentType());
+        data.put("membershipId", initiation.getMembershipId());
+        data.put("months", initiation.getMonths());
         if ("ORDER".equals(initiation.getPaymentType())) {
             response.put("orderId", initiation.getPaymentId());
+            data.put("orderId", initiation.getPaymentId());
         } else {
             response.put("subscriptionId", initiation.getPaymentId());
+            data.put("subscriptionId", initiation.getPaymentId());
         }
         response.put("amount", initiation.getAmountPaise() / 100);
+        response.put("amountPaise", initiation.getAmountPaise());
         response.put("currency", "INR");
         response.put("key", this.keyId);
+        response.put("keyId", this.keyId);
+        data.put("amount", initiation.getAmountPaise());
+        data.put("currency", "INR");
+        data.put("keyId", this.keyId);
+        response.put("status", "success");
+        response.put("data", data);
         return ResponseEntity.ok(response);
     }
 
@@ -80,7 +95,8 @@ public class PaymentController {
             @RequestHeader(value="X-Razorpay-Signature", required=false) String sig,
             @RequestBody String payload) {
         try {
-            if (!Utils.verifyWebhookSignature(payload, sig, this.webhookSecret)) {
+            if (this.webhookSecret == null || this.webhookSecret.trim().isEmpty()
+                    || sig == null || !Utils.verifyWebhookSignature(payload, sig, this.webhookSecret)) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
             }
         } catch (Exception e) {
@@ -101,11 +117,15 @@ public class PaymentController {
             @RequestHeader(value="X-Razorpay-Signature", required=false) String sig,
             @RequestBody String payload) {
         try {
-            if (this.webhookSecret != null && !this.webhookSecret.trim().isEmpty()) {
-                if (sig == null || !Utils.verifyWebhookSignature(payload, sig, this.webhookSecret)) {
-                    return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-                }
+            if (this.payoutWebhookSecret == null || this.payoutWebhookSecret.trim().isEmpty()
+                    || sig == null || !Utils.verifyWebhookSignature(payload, sig, this.payoutWebhookSecret)) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
             }
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        try {
             this.paymentService.handleWebhook(new JSONObject(payload));
             return ResponseEntity.ok().build();
         } catch (Exception e) {
@@ -113,5 +133,3 @@ public class PaymentController {
         }
     }
 }
-
-

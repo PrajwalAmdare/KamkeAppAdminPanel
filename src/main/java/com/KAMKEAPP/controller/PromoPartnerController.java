@@ -4,6 +4,8 @@ import com.KAMKEAPP.DTOs.ApiResponse;
 import com.KAMKEAPP.DTOs.PageResponseDTO;
 import com.KAMKEAPP.DTOs.PromoPartnerSummaryDTO;
 import com.KAMKEAPP.DTOs.PromoReferralItemDTO;
+import com.KAMKEAPP.DTOs.PayoutBankAccountRequestDTO;
+import com.KAMKEAPP.DTOs.PayoutBankAccountResponseDTO;
 import com.KAMKEAPP.model.Role;
 import com.KAMKEAPP.model.Seller;
 import com.KAMKEAPP.model.ServiceProvider;
@@ -18,6 +20,7 @@ import com.KAMKEAPP.repo.UserRepository;
 import com.KAMKEAPP.repo.WithdrawalRequestRepository;
 import com.KAMKEAPP.service.AppSettingService;
 import com.KAMKEAPP.service.ReferralLedgerService;
+import com.KAMKEAPP.service.PayoutBankAccountService;
 import com.KAMKEAPP.service.WalletService;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -30,12 +33,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import javax.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -67,6 +75,9 @@ public class PromoPartnerController {
     private WalletService walletService;
 
     @Autowired
+    private PayoutBankAccountService payoutBankAccountService;
+
+    @Autowired
     private AppSettingService appSettingService;
 
     @Autowired
@@ -76,16 +87,31 @@ public class PromoPartnerController {
     private SellerRepository sellerRepository;
 
     private User resolveUser(Authentication auth, Long userIdParam) {
-        if (userIdParam != null) {
+        if (auth == null) {
+            if (userIdParam == null) {
+                throw new IllegalArgumentException("Authentication or userId is required.");
+            }
             return userRepository.findById(userIdParam)
                     .orElseThrow(() -> new IllegalArgumentException("User not found with id: " + userIdParam));
         }
-        if (auth != null && auth.getName() != null) {
-            return userRepository.findByUsername(auth.getName())
-                    .orElseGet(() -> userRepository.findByMobileNo(auth.getName())
-                            .orElseThrow(() -> new IllegalArgumentException("Authenticated user not found: " + auth.getName())));
+
+        User authenticatedUser = userRepository.findByUsername(auth.getName())
+                .orElseGet(() -> userRepository.findByMobileNo(auth.getName())
+                        .orElseThrow(() -> new IllegalArgumentException(
+                                "Authenticated user not found: " + auth.getName())));
+        boolean isAdmin = auth.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch(authority -> "ADMIN".equals(authority) || "ROLE_ADMIN".equals(authority));
+
+        if (userIdParam == null || !isAdmin) {
+            if (userIdParam != null && !userIdParam.equals(authenticatedUser.getId())) {
+                throw new AccessDeniedException("Cannot access another user's partner account.");
+            }
+            return authenticatedUser;
         }
-        throw new IllegalArgumentException("Authentication or userId is required.");
+
+        return userRepository.findById(userIdParam)
+                .orElseThrow(() -> new IllegalArgumentException("User not found with id: " + userIdParam));
     }
 
     /**
@@ -103,20 +129,7 @@ public class PromoPartnerController {
             BigDecimal totalIncome = referralLedgerService.getTotalIncome(user.getId());
             BigDecimal availableBalance = referralLedgerService.getAvailableBalance(user.getId());
 
-            // Withdrawal Window (IST)
-            ZonedDateTime nowIst = ZonedDateTime.now(IST_ZONE);
-            int currentDay = nowIst.getDayOfMonth();
-            int startDay = appSettingService.getInt("withdrawal_start_day");
-            int endDay = appSettingService.getInt("withdrawal_end_day");
-            if (startDay < 1) startDay = 1;
-            if (endDay < startDay) endDay = 5;
-            boolean isOpen = currentDay >= startDay && currentDay <= endDay;
-            String reason = isOpen
-                    ? "Withdrawal window is open from day " + startDay + " to day " + endDay + " of this month."
-                    : "Withdrawal window is closed. Withdrawals are only allowed from day " + startDay + " to day " + endDay + " of each month.";
-
-            PromoPartnerSummaryDTO.WithdrawalWindowDTO window =
-                    new PromoPartnerSummaryDTO.WithdrawalWindowDTO(isOpen, startDay, endDay, currentDay, reason);
+            PromoPartnerSummaryDTO.WithdrawalWindowDTO window = getWithdrawalWindow();
 
             // Membership Status
             Optional<UserMembership> activeMemOpt = userMembershipRepository
@@ -142,9 +155,66 @@ public class PromoPartnerController {
                     referralCode, totalIncome, availableBalance, window, membershipStatus);
 
             return ResponseEntity.ok(new ApiResponse("success", "Summary fetched successfully", summary));
+        } catch (AccessDeniedException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(new ApiResponse("error", e.getMessage(), null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(new ApiResponse("error", e.getMessage(), null));
         }
+    }
+
+    @GetMapping("/withdrawal-window")
+    public ResponseEntity<ApiResponse> getWithdrawalWindowStatus() {
+        return ResponseEntity.ok(new ApiResponse(
+                "success", "Withdrawal window fetched successfully", getWithdrawalWindow()));
+    }
+
+    private PromoPartnerSummaryDTO.WithdrawalWindowDTO getWithdrawalWindow() {
+        ZonedDateTime nowIst = ZonedDateTime.now(IST_ZONE);
+        int currentDay = nowIst.getDayOfMonth();
+        int startDay = appSettingService.getInt("withdrawal_start_day");
+        int endDay = appSettingService.getInt("withdrawal_end_day");
+        if (startDay < 1) {
+            startDay = 1;
+        }
+        if (endDay < startDay) {
+            endDay = 5;
+        }
+        boolean isOpen = currentDay >= startDay && currentDay <= endDay;
+        String reason = isOpen
+                ? "Withdrawal window is open from day " + startDay + " to day " + endDay + " of this month."
+                : "Withdrawal window is closed. Withdrawals are only allowed from day " + startDay + " to day "
+                        + endDay + " of each month.";
+        return new PromoPartnerSummaryDTO.WithdrawalWindowDTO(
+                isOpen, startDay, endDay, currentDay, reason);
+    }
+
+    @GetMapping("/bank-details")
+    public ResponseEntity<ApiResponse> getBankDetails(Authentication auth) {
+        User user = resolveUser(auth, null);
+        Optional<PayoutBankAccountResponseDTO> details = payoutBankAccountService.getForUser(user.getId());
+        return ResponseEntity.ok(new ApiResponse(
+                "success", "Payout bank details fetched successfully", details.orElse(null)));
+    }
+
+    @PostMapping("/bank-details")
+    public ResponseEntity<ApiResponse> submitBankDetails(
+            Authentication auth, @Valid @RequestBody PayoutBankAccountRequestDTO request) {
+        return saveBankDetails(auth, request);
+    }
+
+    @PutMapping("/bank-details")
+    public ResponseEntity<ApiResponse> updateBankDetails(
+            Authentication auth, @Valid @RequestBody PayoutBankAccountRequestDTO request) {
+        return saveBankDetails(auth, request);
+    }
+
+    private ResponseEntity<ApiResponse> saveBankDetails(
+            Authentication auth, PayoutBankAccountRequestDTO request) {
+        User user = resolveUser(auth, null);
+        PayoutBankAccountResponseDTO saved = payoutBankAccountService.submit(user.getId(), request);
+        return ResponseEntity.ok(new ApiResponse(
+                "success", "Payout bank details submitted for verification", saved));
     }
 
     /**
@@ -248,6 +318,9 @@ public class PromoPartnerController {
             responseData.put("total", grandTotalIncome);
 
             return ResponseEntity.ok(new ApiResponse("success", "Referrals fetched successfully", responseData));
+        } catch (AccessDeniedException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(new ApiResponse("error", e.getMessage(), null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(new ApiResponse("error", e.getMessage(), null));
         }
@@ -257,7 +330,7 @@ public class PromoPartnerController {
      * POST /api/promo-partner/withdraw
      * Accepts { amount }
      */
-    @PostMapping("/withdraw")
+    @PostMapping({ "/withdraw", "/request-withdrawal" })
     public ResponseEntity<ApiResponse> requestWithdraw(
             Authentication auth,
             @RequestBody Map<String, Object> payload) {
@@ -267,14 +340,23 @@ public class PromoPartnerController {
                 userId = Long.valueOf(payload.get("userId").toString());
             }
             User user = resolveUser(auth, userId);
-
             if (!payload.containsKey("amount")) {
                 return ResponseEntity.badRequest().body(new ApiResponse("error", "Amount is required.", null));
             }
+            if (payload.containsKey("accountNumber") || payload.containsKey("ifsc")
+                    || payload.containsKey("ifscCode") || payload.containsKey("upiId")) {
+                return ResponseEntity.badRequest().body(new ApiResponse(
+                        "error", "Submit bank details separately and wait for verification before requesting a withdrawal.",
+                        null));
+            }
+            payoutBankAccountService.getVerifiedAccountForPayout(user.getId());
             BigDecimal amount = new BigDecimal(payload.get("amount").toString()).setScale(2, java.math.RoundingMode.HALF_UP);
 
             WithdrawalRequest request = walletService.withdraw(user.getId(), amount);
             return ResponseEntity.ok(new ApiResponse("success", "Withdrawal request submitted successfully", request));
+        } catch (AccessDeniedException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(new ApiResponse("error", e.getMessage(), null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(new ApiResponse("error", e.getMessage(), null));
         }
@@ -284,7 +366,7 @@ public class PromoPartnerController {
      * GET /api/promo-partner/withdrawals
      * User's past and current withdrawal requests
      */
-    @GetMapping("/withdrawals")
+    @GetMapping({ "/withdrawals", "/withdrawal-history" })
     public ResponseEntity<ApiResponse> getWithdrawals(
             Authentication auth,
             @RequestParam(required = false) Long userId) {
@@ -292,6 +374,9 @@ public class PromoPartnerController {
             User user = resolveUser(auth, userId);
             List<WithdrawalRequest> requests = withdrawalRequestRepository.findByUserIdOrderByRequestDateDesc(user.getId());
             return ResponseEntity.ok(new ApiResponse("success", "Withdrawals fetched successfully", requests));
+        } catch (AccessDeniedException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(new ApiResponse("error", e.getMessage(), null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(new ApiResponse("error", e.getMessage(), null));
         }

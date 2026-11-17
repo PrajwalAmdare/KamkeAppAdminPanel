@@ -182,8 +182,9 @@ function fetchServices() {
 			response.data.forEach((service, index) => {
 				let typeOfProfession = service.typeOfProfession ? service.typeOfProfession : "N/A";
 				let providerFor = service.providerFor ? service.providerFor : "Unknown";
+				let appBase = window.location.pathname.startsWith('/KAMKEAPP') ? '/KAMKEAPP' : '';
 				let imageUrl = service.image
-					? `<img src="/KAMKEAPP/uploads/${encodeURI(service.image)}" style="width:50px; height:50px;" onerror="this.onerror=null; this.src='/KAMKEAPP/uploads/default.jpg';">`
+					? `<img src="${appBase}/uploads/${encodeURI(service.image)}" style="width:50px; height:50px;" onerror="this.onerror=null; this.src='${appBase}/uploads/default.jpg';">`
 					: "No Image";
 
 

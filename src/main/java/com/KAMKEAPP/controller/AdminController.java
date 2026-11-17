@@ -822,6 +822,7 @@ public class AdminController {
     }
 
     @GetMapping(value = { "/getMembershipByService/{serviceId}" })
+    @PreAuthorize("hasAnyAuthority('ADMIN', 'ROLE_ADMIN', 'SERVICE_PROVIDER', 'ROLE_SERVICE_PROVIDER')")
     public ResponseEntity<ApiResponse> getMembershipByService(@PathVariable Long serviceId) {
         try {
             List<MembershipDTO> memberships = this.userService.getMembershipByServiceId(serviceId);

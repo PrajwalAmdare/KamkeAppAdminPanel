@@ -1,6 +1,7 @@
 package com.KAMKEAPP.service;
 
 import com.KAMKEAPP.model.User;
+import com.KAMKEAPP.model.PayoutBankAccount;
 import com.KAMKEAPP.repo.UserRepository;
 import java.math.BigDecimal;
 import java.util.HashMap;
@@ -18,6 +19,7 @@ import org.springframework.web.client.RestTemplate;
 @Component
 public class RazorpayXPayoutGateway implements PayoutGateway {
     private final UserRepository userRepository;
+    private final PayoutBankAccountService bankAccountService;
     private final RestTemplate restTemplate = new RestTemplate();
 
     @Value("${razorpayx.key_id:}")
@@ -38,8 +40,11 @@ public class RazorpayXPayoutGateway implements PayoutGateway {
     @Value("${razorpayx.fund_account_url:https://api.razorpay.com/v1/fund_accounts}")
     private String fundAccountUrl;
 
-    public RazorpayXPayoutGateway(UserRepository userRepository) {
+    public RazorpayXPayoutGateway(
+            UserRepository userRepository,
+            PayoutBankAccountService bankAccountService) {
         this.userRepository = userRepository;
+        this.bankAccountService = bankAccountService;
     }
 
     private HttpHeaders createHeaders() {
@@ -49,18 +54,21 @@ public class RazorpayXPayoutGateway implements PayoutGateway {
         return headers;
     }
 
-    public String ensureContact(User user) {
+    public String ensureContact(User user, PayoutBankAccount bankAccount) {
         if (user.getRazorpayContactId() != null && !user.getRazorpayContactId().trim().isEmpty()) {
             return user.getRazorpayContactId().trim();
         }
+        if (user.getMobileNo() == null || user.getMobileNo().trim().isEmpty()) {
+            throw new PayoutException("A verified mobile number is required to create a payout contact.");
+        }
 
         Map<String, Object> payload = new HashMap<>();
-        payload.put("name", user.getUsername() != null ? user.getUsername() : ("Partner " + user.getId()));
+        payload.put("name", bankAccount.getAccountHolderName());
         String email = (user.getUsername() != null && user.getUsername().contains("@"))
                 ? user.getUsername()
                 : ("partner" + user.getId() + "@kamkeapp.com");
         payload.put("email", email);
-        payload.put("contact", user.getMobileNo() != null ? user.getMobileNo() : "9999999999");
+        payload.put("contact", user.getMobileNo());
         payload.put("type", "vendor");
         payload.put("reference_id", "user-" + user.getId());
 
@@ -68,29 +76,29 @@ public class RazorpayXPayoutGateway implements PayoutGateway {
             ResponseEntity<Map> response = restTemplate.exchange(contactUrl, HttpMethod.POST,
                     new HttpEntity<>(payload, createHeaders()), Map.class);
             Object contactId = response.getBody() == null ? null : response.getBody().get("id");
-            if (contactId != null) {
-                user.setRazorpayContactId(contactId.toString());
-                userRepository.save(user);
-                return contactId.toString();
+            if (contactId == null) {
+                throw new PayoutException("RazorpayX did not return a contact ID.");
             }
-        } catch (Exception e) {
-            String mockContactId = "cont_" + user.getId() + "_" + UUID.randomUUID().toString().substring(0, 8);
-            user.setRazorpayContactId(mockContactId);
+            user.setRazorpayContactId(contactId.toString());
             userRepository.save(user);
-            return mockContactId;
+            return contactId.toString();
+        } catch (PayoutException exception) {
+            throw exception;
+        } catch (Exception exception) {
+            throw new PayoutException("Unable to create the RazorpayX payout contact.", exception);
         }
-        return "cont_" + user.getId();
     }
 
-    public String ensureFundAccount(User user, String contactId) {
-        if (user.getRazorpayFundAccountId() != null && !user.getRazorpayFundAccountId().trim().isEmpty()) {
-            return user.getRazorpayFundAccountId().trim();
+    public String ensureFundAccount(User user, String contactId, PayoutBankAccount bankAccount) {
+        if (bankAccount.getRazorpayFundAccountId() != null
+                && !bankAccount.getRazorpayFundAccountId().trim().isEmpty()) {
+            return bankAccount.getRazorpayFundAccountId().trim();
         }
 
         Map<String, Object> bankDetails = new HashMap<>();
-        bankDetails.put("name", user.getUsername() != null ? user.getUsername() : "Partner");
-        bankDetails.put("ifsc", "HDFC0000001");
-        bankDetails.put("account_number", "11214311215411");
+        bankDetails.put("name", bankAccount.getAccountHolderName());
+        bankDetails.put("ifsc", bankAccount.getIfscCode());
+        bankDetails.put("account_number", bankAccountService.decryptAccountNumber(bankAccount));
 
         Map<String, Object> payload = new HashMap<>();
         payload.put("contact_id", contactId);
@@ -101,18 +109,16 @@ public class RazorpayXPayoutGateway implements PayoutGateway {
             ResponseEntity<Map> response = restTemplate.exchange(fundAccountUrl, HttpMethod.POST,
                     new HttpEntity<>(payload, createHeaders()), Map.class);
             Object faId = response.getBody() == null ? null : response.getBody().get("id");
-            if (faId != null) {
-                user.setRazorpayFundAccountId(faId.toString());
-                userRepository.save(user);
-                return faId.toString();
+            if (faId == null) {
+                throw new PayoutException("RazorpayX did not return a bank fund-account ID.");
             }
-        } catch (Exception e) {
-            String mockFaId = "fa_" + user.getId() + "_" + UUID.randomUUID().toString().substring(0, 8);
-            user.setRazorpayFundAccountId(mockFaId);
-            userRepository.save(user);
-            return mockFaId;
+            bankAccountService.saveFundAccountId(bankAccount.getId(), faId.toString());
+            return faId.toString();
+        } catch (PayoutException exception) {
+            throw exception;
+        } catch (Exception exception) {
+            throw new PayoutException("Unable to create the RazorpayX bank fund account.", exception);
         }
-        return "fa_" + user.getId();
     }
 
     @Override
@@ -123,9 +129,10 @@ public class RazorpayXPayoutGateway implements PayoutGateway {
         }
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new PayoutException("Payout user was not found."));
+        PayoutBankAccount bankAccount = bankAccountService.getVerifiedAccountForPayout(userId);
 
-        String contactId = ensureContact(user);
-        String fundAccountId = ensureFundAccount(user, contactId);
+        String contactId = ensureContact(user, bankAccount);
+        String fundAccountId = ensureFundAccount(user, contactId, bankAccount);
 
         Map<String, Object> payload = new HashMap<String, Object>();
         payload.put("account_number", sourceAccountNumber);

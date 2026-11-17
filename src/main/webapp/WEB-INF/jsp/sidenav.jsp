@@ -283,7 +283,8 @@
 			event.preventDefault(); // Stop immediate navigation
 
 			if (confirm("Are you sure you want to logout?")) {
-				window.location.href = "${pageContext.request.contextPath}/logout"; // Redirect to logout endpoint
+				const appBase = window.location.pathname.startsWith('/KAMKEAPP') ? '/KAMKEAPP' : '';
+				window.location.href = (appBase ? appBase : '') + '/logout'; // Redirect to logout endpoint
 			}
 		}
 

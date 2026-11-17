@@ -40,7 +40,7 @@ public class ServiceProvider {
     @Column(nullable=true)
     private String address;
     @Column(nullable=true)
-    private boolean flag;
+    private boolean flag = true;
     @Column(nullable=true)
     private String typeOfProfession;
     @Column(nullable=true)

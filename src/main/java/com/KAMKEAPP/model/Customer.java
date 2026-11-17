@@ -40,7 +40,7 @@ public class Customer {
     @Column(nullable=true)
     private String address;
     @Column(nullable=true)
-    private boolean flag;
+    private boolean flag = true;
     @CreatedDate
     @Column(nullable=false, updatable=false)
     private LocalDateTime createdAt;

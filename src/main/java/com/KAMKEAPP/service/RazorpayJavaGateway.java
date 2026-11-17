@@ -19,6 +19,7 @@ public class RazorpayJavaGateway implements RazorpayGateway {
 
     @Override
     public String createOrder(Long userId, long amountPaise) {
+        requireCredentials();
         try {
             RazorpayClient client = new RazorpayClient(keyId, keySecret);
             JSONObject request = new JSONObject();
@@ -34,6 +35,7 @@ public class RazorpayJavaGateway implements RazorpayGateway {
 
     @Override
     public String createSubscription(Long userId, long monthlyAmountPaise, int totalCycles) {
+        requireCredentials();
         try {
             RazorpayClient client = new RazorpayClient(keyId, keySecret);
             JSONObject item = new JSONObject();
@@ -57,6 +59,12 @@ public class RazorpayJavaGateway implements RazorpayGateway {
             return (String) subscription.get("id");
         } catch (Exception exception) {
             throw new IllegalStateException("Unable to create Razorpay membership subscription.", exception);
+        }
+    }
+
+    private void requireCredentials() {
+        if (keyId == null || keyId.trim().isEmpty() || keySecret == null || keySecret.trim().isEmpty()) {
+            throw new IllegalStateException("Razorpay payment credentials are not configured.");
         }
     }
 }
