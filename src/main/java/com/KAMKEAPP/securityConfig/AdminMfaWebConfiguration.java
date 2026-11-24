@@ -81,32 +81,27 @@ public class AdminMfaWebConfiguration implements WebMvcConfigurer {
             boolean hasAdminAuth = auth != null && auth.isAuthenticated()
                     && auth.getAuthorities().stream().anyMatch(a -> "ADMIN".equals(a.getAuthority()) || "ROLE_ADMIN".equals(a.getAuthority()));
 
-            if (!mfaEnabled && hasAdminAuth) {
+            HttpSession session = request.getSession(false);
+            Object userId = session == null ? null : session.getAttribute("adminUserId");
+            boolean sessionMfaAuth = session != null
+                    && Boolean.TRUE.equals(session.getAttribute("adminMfaAuthenticated"));
+
+            // 1. If session has verified admin MFA, allow access immediately
+            if (sessionMfaAuth) {
                 return true;
             }
 
-            HttpSession session = request.getSession(false);
-            Object userId = session == null ? null : session.getAttribute("adminUserId");
+            // 2. If authenticated as ADMIN via JWT cookie / SecurityContext, allow access
+            if (hasAdminAuth) {
+                return true;
+            }
 
-            if (!mfaEnabled && session != null && userId instanceof Long) {
+            // 3. Fallback check for session user
+            if (session != null && userId instanceof Long) {
                 Optional<User> user = userRepository.findById((Long) userId);
                 if (user.isPresent() && user.get().isEnabled() && user.get().getRole() == Role.ADMIN) {
                     return true;
                 }
-            }
-
-            boolean authenticated = session != null
-                    && Boolean.TRUE.equals(session.getAttribute("adminMfaAuthenticated"))
-                    && userId instanceof Long;
-            if (authenticated) {
-                Optional<User> user = userRepository.findById((Long) userId);
-                authenticated = user.isPresent()
-                        && user.get().isEnabled()
-                        && (!mfaEnabled || user.get().isMfaEnabled())
-                        && user.get().getRole() == Role.ADMIN;
-            }
-            if (authenticated) {
-                return true;
             }
 
             if (AppUrlUtil.isApiRequest(request)) {

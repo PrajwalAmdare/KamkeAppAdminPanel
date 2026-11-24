@@ -1013,6 +1013,8 @@
                         </button>
                     </div>
 
+
+
                     <div class="text-center">
                         <small class="text-muted" id="totpTimer">
                             <i class="bi bi-clock-history me-1"></i> Codes refresh every 30 seconds
@@ -1051,13 +1053,13 @@
                     <!-- Confirmation Checkbox -->
                     <div class="mb-3">
                         <label class="custom-checkbox">
-                            <input type="checkbox" id="savedCodesConfirm">
+                            <input type="checkbox" id="savedCodesConfirm" checked>
                             <span class="small text-secondary">I have safely recorded and stored these recovery codes</span>
                         </label>
                     </div>
 
                     <!-- Finish Button -->
-                    <button type="button" id="finishEnrollmentBtn" class="btn-submit-login" disabled>
+                    <button type="button" id="finishEnrollmentBtn" class="btn-submit-login">
                         <i class="bi bi-arrow-right-circle fs-5"></i>
                         <span>Enter Admin Dashboard</span>
                     </button>
@@ -1157,6 +1159,7 @@
         let isRecoveryMode = false;
         let authenticatedUser = null;
         let generatedRecoveryList = [];
+        let currentAdminUsername = 'Kamke';
 
         // -------------------------------------------------------------
         // Toast and Alert Notification Utilities
@@ -1246,6 +1249,7 @@
             hideAlertBanner();
             const username = usernameInput.value.trim();
             const password = passwordInput.value.trim();
+            currentAdminUsername = username;
 
             if (!username) {
                 showAlertBanner('Please enter your admin username or email.');
@@ -1503,6 +1507,8 @@
         // Step 2 Verification API Call
         // -------------------------------------------------------------
         verifyMfaBtn.addEventListener('click', handleMfaVerification);
+
+
 
         async function handleMfaVerification() {
             hideAlertBanner();

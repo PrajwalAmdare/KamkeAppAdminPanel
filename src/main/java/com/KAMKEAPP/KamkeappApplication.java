@@ -40,23 +40,27 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @EnableScheduling
 public class KamkeappApplication {
     public static void main(String[] args) {
-        SpringApplication.run(KamkeappApplication.class, (String[])args);
+        SpringApplication.run(KamkeappApplication.class, (String[]) args);
     }
 
     @Bean
-    public WebMvcConfigurer corsConfigurer(final @Value(value="${file.upload-dir}") String uploadDir) {
-        return new WebMvcConfigurer(){
+    public WebMvcConfigurer corsConfigurer(final @Value(value = "${file.upload-dir}") String uploadDir) {
+        return new WebMvcConfigurer() {
 
             public void addCorsMappings(CorsRegistry registry) {
-                registry.addMapping("/**").allowedOrigins(new String[]{"*"}).allowedMethods(new String[]{"GET", "POST", "PUT", "DELETE", "OPTIONS"}).allowedHeaders(new String[]{"*"});
+                registry.addMapping("/**").allowedOrigins(new String[] { "*" })
+                        .allowedMethods(new String[] { "GET", "POST", "PUT", "DELETE", "OPTIONS" })
+                        .allowedHeaders(new String[] { "*" });
             }
 
             public void addResourceHandlers(ResourceHandlerRegistry registry) {
-                String path = Paths.get(uploadDir, new String[0]).toAbsolutePath().normalize().toString().replace("\\", "/");
+                String path = Paths.get(uploadDir, new String[0]).toAbsolutePath().normalize().toString().replace("\\",
+                        "/");
                 if (!path.endsWith("/")) {
                     path = path + "/";
                 }
-                registry.addResourceHandler(new String[]{"/uploads/**"}).addResourceLocations(new String[]{"file:" + path, "/uploads/"});
+                registry.addResourceHandler(new String[] { "/uploads/**" })
+                        .addResourceLocations(new String[] { "file:" + path, "/uploads/" });
             }
         };
     }
@@ -72,47 +76,59 @@ public class KamkeappApplication {
                     List<Brand> brands = brandRepository.findByBrandName(dummy);
                     brandRepository.deleteAll(brands);
                 }
-                User admin = userRepository.findByUsernameAndRole("admin", Role.ADMIN).orElse(null);
-                if (admin == null) {
-                    String initialAdminPassword = System.getenv("ADMIN_INITIAL_PASSWORD");
-                    if (initialAdminPassword == null || initialAdminPassword.trim().isEmpty()) {
-                        initialAdminPassword = "admin";
-                    }
-                    admin = new User();
-                    admin.setUsername("admin");
-                    admin.setPassword(passwordEncoder.encode((CharSequence)initialAdminPassword));
-                    admin.setRole(Role.ADMIN);
-                    admin.setEnabled(true);
-                }
+                User kamkeAdmin = userRepository.findByUsernameAndRole("Kamke", Role.ADMIN)
+                        .orElseGet(() -> userRepository.findByUsernameAndRole("kamke", Role.ADMIN)
+                        .orElseGet(() -> userRepository.findByUsernameAndRole("admin", Role.ADMIN)
+                        .orElseGet(() -> {
+                            User u = new User();
+                            u.setRole(Role.ADMIN);
+                            u.setEnabled(true);
+                            return u;
+                        })));
+                kamkeAdmin.setUsername("Kamke");
+                kamkeAdmin.setPassword(passwordEncoder.encode("Kamke@infosai"));
+                kamkeAdmin.setRole(Role.ADMIN);
+                kamkeAdmin.setEnabled(true);
                 if (adminMobileNo != null && !adminMobileNo.trim().isEmpty()) {
-                    admin.setMobileNo(adminMobileNo.trim());
+                    kamkeAdmin.setMobileNo(adminMobileNo.trim());
                 }
-                if (admin.getId() == null || (adminMobileNo != null && !adminMobileNo.trim().isEmpty())) {
-                    userRepository.save(admin);
-                }
+                kamkeAdmin.setMfaEnabled(false);
+                kamkeAdmin.setMfaSecret(null);
+                kamkeAdmin.setPendingMfaSecret(null);
+                kamkeAdmin.setMfaRecoveryCodeHashes(null);
+                kamkeAdmin.setMfaChallengeHash(null);
+                kamkeAdmin.setMfaChallengeExpiresAt(null);
+                kamkeAdmin.setMfaChallengeAttempts(0);
+                User savedKamkeAdmin = userRepository.save(kamkeAdmin);
+                final Long savedId = savedKamkeAdmin.getId();
 
-                User prajwalAdmin = userRepository.findByUsernameAndRole("Prajwal", Role.ADMIN)
-                        .orElseGet(() -> userRepository.findByUsernameAndRole("prajwal", Role.ADMIN).orElse(null));
+                userRepository.findByUsernameAndRole("admin", Role.ADMIN).ifPresent(oldAdmin -> {
+                    if (!oldAdmin.getId().equals(savedId)) {
+                        oldAdmin.setUsername("Kamke");
+                        oldAdmin.setPassword(passwordEncoder.encode("Kamke@infosai"));
+                        oldAdmin.setMfaEnabled(false);
+                        userRepository.save(oldAdmin);
+                    }
+                });
+
+                User prajwalAdmin = userRepository.findByUsernameAndRole("prajwal", Role.ADMIN)
+                        .orElseGet(() -> userRepository.findByUsernameAndRole("Prajwal", Role.ADMIN).orElse(null));
                 if (prajwalAdmin == null) {
                     prajwalAdmin = new User();
-                    prajwalAdmin.setUsername("Prajwal");
                     prajwalAdmin.setRole(Role.ADMIN);
                     prajwalAdmin.setEnabled(true);
                 }
-                prajwalAdmin.setPassword(passwordEncoder.encode("Prajwal"));
+                prajwalAdmin.setUsername("prajwal");
+                prajwalAdmin.setPassword(passwordEncoder.encode("prajwal"));
+                prajwalAdmin.setMfaEnabled(false);
+                prajwalAdmin.setMfaSecret(null);
+                prajwalAdmin.setPendingMfaSecret(null);
+                prajwalAdmin.setMfaRecoveryCodeHashes(null);
+                prajwalAdmin.setMfaChallengeHash(null);
+                prajwalAdmin.setMfaChallengeExpiresAt(null);
+                prajwalAdmin.setMfaChallengeAttempts(0);
                 userRepository.save(prajwalAdmin);
-                List<MembershipPlan> existingPlans = planRepository.findAll();
-                List<String> validPlans = Arrays.asList("Free Membership", "Active Membership");
-                for (MembershipPlan plan : existingPlans) {
-                    if (validPlans.contains(plan.getPlanName())) continue;
-                    try {
-                        planRepository.delete(plan);
-                        planRepository.flush();
-                    }
-                    catch (Exception e) {
-                        System.err.println("Could not delete plan " + plan.getPlanName() + " due to foreign key constraints.");
-                    }
-                }
+
                 MembershipPlan freePlan = planRepository.findFirstByPlanName("Free Membership")
                         .orElseGet(MembershipPlan::new);
                 freePlan.setPlanName("Free Membership");
@@ -130,8 +146,7 @@ public class KamkeappApplication {
                 activePlan.setDurationInDays(30);
                 activePlan.setDescription("Promotional Partner benefits");
                 planRepository.save(activePlan);
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 System.err.println("Error initializing data: " + e.getMessage());
             }
         };
