@@ -12,12 +12,6 @@ public class AppUrlUtil {
         }
         // When proxied for admin.kamke.in where public root is /
         if (host != null && host.contains("admin.kamke.in")) {
-            String uri = request.getRequestURI();
-            String contextPath = request.getContextPath();
-            if (contextPath != null && !contextPath.isEmpty() && !"/".equals(contextPath)
-                    && uri != null && uri.startsWith(contextPath)) {
-                return contextPath + cleanPath;
-            }
             return cleanPath;
         }
         String contextPath = request.getContextPath();

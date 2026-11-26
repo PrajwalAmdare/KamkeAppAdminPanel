@@ -1547,6 +1547,12 @@
                 const result = data.data || {};
                 authenticatedUser = result.user;
 
+                if (authenticatedUser && authenticatedUser.token) {
+                    localStorage.setItem('jwtToken', authenticatedUser.token);
+                    const isSecure = window.location.protocol === 'https:' ? '; Secure' : '';
+                    document.cookie = 'jwtToken=' + encodeURIComponent(authenticatedUser.token) + '; path=/; max-age=604800; SameSite=Lax' + isSecure;
+                }
+
                 // Check if initial enrollment returned recovery codes
                 if (Array.isArray(result.recoveryCodes) && result.recoveryCodes.length) {
                     showRecoveryCodesVault(result.recoveryCodes);
@@ -1655,7 +1661,8 @@
 
             if (user.token) {
                 localStorage.setItem('jwtToken', user.token);
-                document.cookie = 'jwtToken=' + encodeURIComponent(user.token) + '; path=/; max-age=86400; SameSite=Lax';
+                const isSecure = window.location.protocol === 'https:' ? '; Secure' : '';
+                document.cookie = 'jwtToken=' + encodeURIComponent(user.token) + '; path=/; max-age=604800; SameSite=Lax' + isSecure;
             }
 
             localStorage.setItem('userRole', user.role || 'ADMIN');
@@ -1669,7 +1676,7 @@
 
             showToast('Authentication successful! Loading dashboard...', 'success');
 
-            const dest = appBase ? (appBase + '/index') : 'index';
+            const dest = appBase ? (appBase + '/index') : '/index';
             setTimeout(() => {
                 window.location.href = dest;
             }, 600);
@@ -1679,11 +1686,13 @@
         // Initialization & Hygiene
         // -------------------------------------------------------------
         // Session cleanliness on login page mount
-        localStorage.removeItem('jwtToken');
-        localStorage.removeItem('userRole');
-        localStorage.removeItem('userId');
-        localStorage.removeItem('loginTime');
-        document.cookie = 'jwtToken=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; max-age=0;';
+        if (window.location.search.includes('logout') || window.location.search.includes('expired')) {
+            localStorage.removeItem('jwtToken');
+            localStorage.removeItem('userRole');
+            localStorage.removeItem('userId');
+            localStorage.removeItem('loginTime');
+            document.cookie = 'jwtToken=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; max-age=0;';
+        }
 
         // Pre-fill remembered username
         const rememberedUser = localStorage.getItem('kamke_remembered_admin');

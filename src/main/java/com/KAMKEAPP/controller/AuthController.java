@@ -534,7 +534,8 @@ public class AuthController {
     }
 
     @PostMapping(value = { "/loginByOTPorPassword" })
-    public ResponseEntity<ApiResponse> login(@RequestBody AuthRequest req, HttpServletRequest request) {
+    public ResponseEntity<ApiResponse> login(@RequestBody AuthRequest req, HttpServletRequest request,
+            javax.servlet.http.HttpServletResponse httpResponse) {
         try {
             log.debug("Login request: {}", req);
             if (req.getMobileNo() != null && req.getOtp() != null) {
@@ -567,6 +568,7 @@ public class AuthController {
                     }
                     this.authenticateSession(user, request);
                     String token = this.jwtUtil.generateToken(user.getUsername());
+                    this.attachJwtCookie(token, request, httpResponse);
                     UserResponse body = this.buildUserResponse(user, token);
                     body.setNewUser(firstTime);
                     return ResponseEntity.ok(new ApiResponse("success",
@@ -584,6 +586,7 @@ public class AuthController {
                 }
                 this.authenticateSession(user, request);
                 String token = this.jwtUtil.generateToken(user.getUsername());
+                this.attachJwtCookie(token, request, httpResponse);
                 UserResponse response = this.buildUserResponse(user, token);
                 this.populateMembershipStatus(response, user);
                 return ResponseEntity.ok(new ApiResponse("success", "Login successful", response));
@@ -600,7 +603,8 @@ public class AuthController {
                                     + (inputUsername.length() > 1 ? inputUsername.substring(1).toLowerCase() : ""),
                             req.getRole());
                 }
-                if (!found.isPresent() && ("admin".equalsIgnoreCase(inputUsername) || "kamke".equalsIgnoreCase(inputUsername))) {
+                if (!found.isPresent()
+                        && ("admin".equalsIgnoreCase(inputUsername) || "kamke".equalsIgnoreCase(inputUsername))) {
                     found = this.userRepository.findByUsernameAndRole("Kamke", req.getRole());
                     if (!found.isPresent()) {
                         found = this.userRepository.findByUsernameAndRole("admin", req.getRole());
@@ -614,7 +618,8 @@ public class AuthController {
                 if (!matches && "prajwal".equalsIgnoreCase(user.getUsername())) {
                     matches = "prajwal".equals(req.getPassword()) || "Prajwal".equals(req.getPassword());
                 }
-                if (!matches && ("kamke".equalsIgnoreCase(user.getUsername()) || "admin".equalsIgnoreCase(user.getUsername()))) {
+                if (!matches && ("kamke".equalsIgnoreCase(user.getUsername())
+                        || "admin".equalsIgnoreCase(user.getUsername()))) {
                     matches = "Kamke@infosai".equals(req.getPassword());
                 }
                 if (!matches) {
@@ -627,6 +632,7 @@ public class AuthController {
                 }
                 this.authenticateSession(user, request);
                 String token = this.jwtUtil.generateToken(user.getUsername());
+                this.attachJwtCookie(token, request, httpResponse);
                 UserResponse response = this.buildUserResponse(user, token);
                 this.populateMembershipStatus(response, user);
                 return ResponseEntity.ok(new ApiResponse("success", "Login successful", response));
@@ -654,9 +660,26 @@ public class AuthController {
         }
     }
 
+    private void attachJwtCookie(String token, HttpServletRequest request, javax.servlet.http.HttpServletResponse response) {
+        if (response == null || token == null) return;
+        boolean isHttps = request != null && (request.isSecure() || "https".equalsIgnoreCase(request.getHeader("X-Forwarded-Proto")));
+        javax.servlet.http.Cookie jwtCookie = new javax.servlet.http.Cookie("jwtToken", token);
+        jwtCookie.setPath("/");
+        jwtCookie.setMaxAge(7 * 24 * 60 * 60);
+        jwtCookie.setHttpOnly(false);
+        if (isHttps) {
+            jwtCookie.setSecure(true);
+        }
+        response.addCookie(jwtCookie);
+        String sameSiteHeader = String.format("jwtToken=%s; Path=/; Max-Age=%d; SameSite=Lax%s",
+                token, 7 * 24 * 60 * 60, isHttps ? "; Secure" : "");
+        response.addHeader("Set-Cookie", sameSiteHeader);
+    }
+
     @PostMapping(value = { "/admin/mfa/verify" })
     public ResponseEntity<ApiResponse> verifyAdminMfa(
-            @RequestBody Map<String, String> payload, HttpServletRequest request) {
+            @RequestBody Map<String, String> payload, HttpServletRequest request,
+            javax.servlet.http.HttpServletResponse httpResponse) {
         if (payload == null) {
             return ResponseEntity.badRequest().body(new ApiResponse("error", "MFA request data is required.", null));
         }
@@ -679,7 +702,9 @@ public class AuthController {
                 session.setAttribute("adminMfaAuthenticated", Boolean.TRUE);
                 session.setAttribute("adminUserId", user.getId());
             }
-            UserResponse userResponse = buildUserResponse(user, jwtUtil.generateToken(user.getUsername()));
+            String token = jwtUtil.generateToken(user.getUsername());
+            attachJwtCookie(token, request, httpResponse);
+            UserResponse userResponse = buildUserResponse(user, token);
             Map<String, Object> response = new java.util.HashMap<>();
             response.put("user", userResponse);
             response.put("recoveryCodes", verification.get("recoveryCodes"));
@@ -705,10 +730,12 @@ public class AuthController {
         }
         if (!adminOpt.isPresent()) {
             adminOpt = userRepository.findByUsernameAndRole(
-                    Character.toUpperCase(targetUsername.charAt(0)) + (targetUsername.length() > 1 ? targetUsername.substring(1).toLowerCase() : ""),
+                    Character.toUpperCase(targetUsername.charAt(0))
+                            + (targetUsername.length() > 1 ? targetUsername.substring(1).toLowerCase() : ""),
                     Role.ADMIN);
         }
-        if (!adminOpt.isPresent() && ("admin".equalsIgnoreCase(targetUsername) || "kamke".equalsIgnoreCase(targetUsername))) {
+        if (!adminOpt.isPresent()
+                && ("admin".equalsIgnoreCase(targetUsername) || "kamke".equalsIgnoreCase(targetUsername))) {
             adminOpt = userRepository.findByUsernameAndRole("Kamke", Role.ADMIN);
             if (!adminOpt.isPresent()) {
                 adminOpt = userRepository.findByUsernameAndRole("admin", Role.ADMIN);

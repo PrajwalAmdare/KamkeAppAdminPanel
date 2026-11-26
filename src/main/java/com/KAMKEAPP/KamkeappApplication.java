@@ -32,13 +32,29 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.boot.web.servlet.ServletContextInitializer;
+import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @SpringBootApplication
 @EnableScheduling
-public class KamkeappApplication {
+public class KamkeappApplication extends SpringBootServletInitializer {
+    @Override
+    protected SpringApplicationBuilder configure(SpringApplicationBuilder application) {
+        return application.sources(KamkeappApplication.class);
+    }
+
+    @Bean
+    public ServletContextInitializer servletContextInitializer() {
+        return servletContext -> {
+            servletContext.getSessionCookieConfig().setPath("/");
+            servletContext.getSessionCookieConfig().setHttpOnly(true);
+        };
+    }
+
     public static void main(String[] args) {
         SpringApplication.run(KamkeappApplication.class, (String[]) args);
     }
@@ -78,13 +94,13 @@ public class KamkeappApplication {
                 }
                 User kamkeAdmin = userRepository.findByUsernameAndRole("Kamke", Role.ADMIN)
                         .orElseGet(() -> userRepository.findByUsernameAndRole("kamke", Role.ADMIN)
-                        .orElseGet(() -> userRepository.findByUsernameAndRole("admin", Role.ADMIN)
-                        .orElseGet(() -> {
-                            User u = new User();
-                            u.setRole(Role.ADMIN);
-                            u.setEnabled(true);
-                            return u;
-                        })));
+                                .orElseGet(() -> userRepository.findByUsernameAndRole("admin", Role.ADMIN)
+                                        .orElseGet(() -> {
+                                            User u = new User();
+                                            u.setRole(Role.ADMIN);
+                                            u.setEnabled(true);
+                                            return u;
+                                        })));
                 kamkeAdmin.setUsername("Kamke");
                 kamkeAdmin.setPassword(passwordEncoder.encode("Kamke@infosai"));
                 kamkeAdmin.setRole(Role.ADMIN);
