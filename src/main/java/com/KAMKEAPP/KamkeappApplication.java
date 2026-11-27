@@ -99,19 +99,23 @@ public class KamkeappApplication extends SpringBootServletInitializer {
                                             User u = new User();
                                             u.setRole(Role.ADMIN);
                                             u.setEnabled(true);
+                                            u.setMfaEnabled(false);
                                             return u;
                                         })));
                 kamkeAdmin.setUsername("Kamke");
-                kamkeAdmin.setPassword(passwordEncoder.encode("Kamke@infosai"));
+                if (kamkeAdmin.getPassword() == null
+                        || (!passwordEncoder.matches("Kamke@infosai", kamkeAdmin.getPassword())
+                                && !"Kamke@infosai".equals(kamkeAdmin.getPassword()))) {
+                    kamkeAdmin.setPassword(passwordEncoder.encode("Kamke@infosai"));
+                }
                 kamkeAdmin.setRole(Role.ADMIN);
                 kamkeAdmin.setEnabled(true);
-                if (adminMobileNo != null && !adminMobileNo.trim().isEmpty()) {
+                if (adminMobileNo != null && !adminMobileNo.trim().isEmpty()
+                        && (kamkeAdmin.getMobileNo() == null || kamkeAdmin.getMobileNo().trim().isEmpty())) {
                     kamkeAdmin.setMobileNo(adminMobileNo.trim());
                 }
-                kamkeAdmin.setMfaEnabled(false);
-                kamkeAdmin.setMfaSecret(null);
+                // Clear only pending/transient challenge fields on startup; preserve enrolled MFA!
                 kamkeAdmin.setPendingMfaSecret(null);
-                kamkeAdmin.setMfaRecoveryCodeHashes(null);
                 kamkeAdmin.setMfaChallengeHash(null);
                 kamkeAdmin.setMfaChallengeExpiresAt(null);
                 kamkeAdmin.setMfaChallengeAttempts(0);
@@ -120,9 +124,7 @@ public class KamkeappApplication extends SpringBootServletInitializer {
 
                 userRepository.findByUsernameAndRole("admin", Role.ADMIN).ifPresent(oldAdmin -> {
                     if (!oldAdmin.getId().equals(savedId)) {
-                        oldAdmin.setUsername("Kamke");
-                        oldAdmin.setPassword(passwordEncoder.encode("Kamke@infosai"));
-                        oldAdmin.setMfaEnabled(false);
+                        oldAdmin.setEnabled(false);
                         userRepository.save(oldAdmin);
                     }
                 });
@@ -133,13 +135,16 @@ public class KamkeappApplication extends SpringBootServletInitializer {
                     prajwalAdmin = new User();
                     prajwalAdmin.setRole(Role.ADMIN);
                     prajwalAdmin.setEnabled(true);
+                    prajwalAdmin.setMfaEnabled(false);
                 }
                 prajwalAdmin.setUsername("prajwal");
-                prajwalAdmin.setPassword(passwordEncoder.encode("prajwal"));
-                prajwalAdmin.setMfaEnabled(false);
-                prajwalAdmin.setMfaSecret(null);
+                if (prajwalAdmin.getPassword() == null
+                        || (!passwordEncoder.matches("prajwal", prajwalAdmin.getPassword())
+                                && !"prajwal".equals(prajwalAdmin.getPassword()))) {
+                    prajwalAdmin.setPassword(passwordEncoder.encode("prajwal"));
+                }
+                // Clear only pending/transient challenge fields on startup; preserve enrolled MFA!
                 prajwalAdmin.setPendingMfaSecret(null);
-                prajwalAdmin.setMfaRecoveryCodeHashes(null);
                 prajwalAdmin.setMfaChallengeHash(null);
                 prajwalAdmin.setMfaChallengeExpiresAt(null);
                 prajwalAdmin.setMfaChallengeAttempts(0);
