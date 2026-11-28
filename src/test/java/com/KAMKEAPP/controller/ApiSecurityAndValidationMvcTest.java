@@ -24,6 +24,7 @@ import com.KAMKEAPP.repo.SellerProductRepository;
 import com.KAMKEAPP.repo.SellerRepository;
 import com.KAMKEAPP.repo.UserMembershipRepository;
 import com.KAMKEAPP.repo.UserRepository;
+import com.KAMKEAPP.securityConfig.AdminMfaWebConfiguration;
 import com.KAMKEAPP.securityConfig.SecurityConfiguration;
 import com.KAMKEAPP.securityConfig.JwtUtil;
 import com.KAMKEAPP.service.CustomerService;
@@ -58,7 +59,9 @@ import org.springframework.web.bind.annotation.RestController;
         SellerController.class,
         ManufacturerController.class
 })
-@Import({SecurityConfiguration.class, AppExceptionsHandler.class, ApiSecurityAndValidationMvcTest.ApiAccessProbe.class})
+
+@Import({SecurityConfiguration.class, AdminMfaWebConfiguration.class, AppExceptionsHandler.class,
+        ApiSecurityAndValidationMvcTest.ApiAccessProbe.class})
 class ApiSecurityAndValidationMvcTest {
     @Autowired
     private MockMvc mvc;
@@ -125,6 +128,13 @@ class ApiSecurityAndValidationMvcTest {
     void providerCannotOpenAdminReport() throws Exception {
         mvc.perform(get("/api/admin/reports/members-summary"))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "SERVICE_PROVIDER")
+    void serviceProviderCanReadServiceMembershipWithoutAdminMfaSession() throws Exception {
+        mvc.perform(get("/api/admin/getMembershipByService/147"))
+                .andExpect(status().isOk());
     }
 
     @Test
@@ -229,6 +239,11 @@ class ApiSecurityAndValidationMvcTest {
 
         @GetMapping("/api/customer/getRequestsByProvider/{providerId}")
         String requests() {
+            return "ok";
+        }
+
+        @GetMapping("/api/admin/getMembershipByService/{serviceId}")
+        String memberships() {
             return "ok";
         }
 
