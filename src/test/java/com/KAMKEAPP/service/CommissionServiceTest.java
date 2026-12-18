@@ -64,6 +64,7 @@ class CommissionServiceTest {
 
         referralLedgerService = new ReferralLedgerService(referralLedgerRepository, userRepository, notificationService);
         referralCodeService = new ReferralCodeService(userRepository, appSettingService,
+                mock(com.KAMKEAPP.repo.UserMembershipRepository.class),
                 mock(ServiceProviderRepository.class), mock(SellerRepository.class));
 
         commissionService = new CommissionService(

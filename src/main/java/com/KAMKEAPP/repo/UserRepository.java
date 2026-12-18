@@ -25,6 +25,18 @@ extends JpaRepository<User, Long> {
 
     public Optional<User> findByMobileNo(String var1);
 
+    public List<User> findAllByUsername(String username);
+
+    public List<User> findAllByMobileNo(String mobileNo);
+
+    public Optional<User> findFirstByUsernameOrderByIdDesc(String username);
+
+    public Optional<User> findFirstByMobileNoOrderByIdDesc(String mobileNo);
+
+    public Optional<User> findFirstByUsernameAndRoleOrderByIdDesc(String username, Role role);
+
+    public Optional<User> findFirstByMobileNoAndRoleOrderByIdDesc(String mobileNo, Role role);
+
     public Optional<User> findByUsernameAndRole(String var1, Role var2);
 
     public Optional<User> findByMobileNoAndRole(String var1, Role var2);

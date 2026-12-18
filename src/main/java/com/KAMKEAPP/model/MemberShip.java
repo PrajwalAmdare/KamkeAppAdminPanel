@@ -16,6 +16,7 @@ package com.KAMKEAPP.model;
 import com.KAMKEAPP.model.ServiceOrConsultantFor;
 import com.KAMKEAPP.model.TypeOfProfession;
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import javax.persistence.Entity;
 import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
@@ -33,11 +34,11 @@ public class MemberShip {
     private String providerFor;
     @ManyToOne(fetch=FetchType.LAZY)
     @JoinColumn(name="typeOfProfession_id", referencedColumnName="id", nullable=false)
-    @JsonBackReference(value="profession-skills")
+    @JsonIgnore
     private TypeOfProfession typeOfProfession;
     @ManyToOne(fetch=FetchType.LAZY)
     @JoinColumn(name="service_id", referencedColumnName="id", nullable=false)
-    @JsonBackReference(value="service-skills")
+    @JsonBackReference(value="service-spRegistration")
     private ServiceOrConsultantFor service;
 
     public Long getId() {

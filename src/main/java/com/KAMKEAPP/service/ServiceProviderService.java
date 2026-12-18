@@ -45,7 +45,8 @@ public class ServiceProviderService {
     }
 
     public Optional<ServiceProvider> findByUsername(String username) {
-        return this.serviceProviderRepository.findByUsername(username);
+        Optional<ServiceProvider> first = this.serviceProviderRepository.findFirstByUsernameOrderByIdDesc(username);
+        return first.isPresent() ? first : this.serviceProviderRepository.findByUsername(username);
     }
 
     public long count() {
@@ -74,7 +75,7 @@ public class ServiceProviderService {
     }
 
     public void createAnalyticsEvent(String serviceProviderUsername, String eventType) {
-        ServiceProvider provider = this.serviceProviderRepository.findByUsername(serviceProviderUsername)
+        ServiceProvider provider = findByUsername(serviceProviderUsername)
                 .orElseThrow(() -> new RuntimeException("Provider not found"));
         ServiceProviderAnalyticsEvent event = new ServiceProviderAnalyticsEvent();
         event.setServiceProvider(provider);

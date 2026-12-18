@@ -19,6 +19,7 @@ import com.KAMKEAPP.repo.UserMembershipRepository;
 import com.KAMKEAPP.repo.UserRepository;
 import com.KAMKEAPP.repo.WithdrawalRequestRepository;
 import com.KAMKEAPP.service.AppSettingService;
+import com.KAMKEAPP.service.PromotionalPartnerService;
 import com.KAMKEAPP.service.ReferralLedgerService;
 import com.KAMKEAPP.service.PayoutBankAccountService;
 import com.KAMKEAPP.service.WalletService;
@@ -51,7 +52,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/promo-partner")
-@PreAuthorize("hasAnyAuthority('SERVICE_PROVIDER', 'ROLE_SERVICE_PROVIDER', 'ADMIN', 'ROLE_ADMIN')")
+@PreAuthorize("hasAnyAuthority('SERVICE_PROVIDER', 'ROLE_SERVICE_PROVIDER', 'SELLER', 'ROLE_SELLER', 'MANUFACTURER', 'ROLE_MANUFACTURER', 'ADMIN', 'ROLE_ADMIN')")
 public class PromoPartnerController {
 
     private static final ZoneId IST_ZONE = ZoneId.of("Asia/Kolkata");
@@ -81,37 +82,70 @@ public class PromoPartnerController {
     private AppSettingService appSettingService;
 
     @Autowired
+    private PromotionalPartnerService promotionalPartnerService;
+
+    @Autowired
     private ServiceProviderRepository serviceProviderRepository;
 
     @Autowired
     private SellerRepository sellerRepository;
 
+    @Autowired(required = false)
+    private com.KAMKEAPP.service.UserResolutionService userResolutionService;
+
     private User resolveUser(Authentication auth, Long userIdParam) {
+        if (userResolutionService != null) {
+            User resolved = userResolutionService.resolveForRequest(auth, userIdParam, null, true);
+            if (auth != null && userResolutionService.isAdmin(auth)) {
+                return resolved;
+            }
+            return requireEligiblePartner(resolved);
+        }
         if (auth == null) {
             if (userIdParam == null) {
                 throw new IllegalArgumentException("Authentication or userId is required.");
             }
-            return userRepository.findById(userIdParam)
-                    .orElseThrow(() -> new IllegalArgumentException("User not found with id: " + userIdParam));
+            return requireEligiblePartner(userRepository.findById(userIdParam)
+                    .orElseThrow(() -> new IllegalArgumentException("User not found with id: " + userIdParam)));
         }
 
-        User authenticatedUser = userRepository.findByUsername(auth.getName())
-                .orElseGet(() -> userRepository.findByMobileNo(auth.getName())
-                        .orElseThrow(() -> new IllegalArgumentException(
-                                "Authenticated user not found: " + auth.getName())));
+        User authenticatedUser = safeFindUserByPrincipal(auth.getName())
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Authenticated user not found: " + auth.getName()));
         boolean isAdmin = auth.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
                 .anyMatch(authority -> "ADMIN".equals(authority) || "ROLE_ADMIN".equals(authority));
 
-        if (userIdParam == null || !isAdmin) {
-            if (userIdParam != null && !userIdParam.equals(authenticatedUser.getId())) {
-                throw new AccessDeniedException("Cannot access another user's partner account.");
-            }
-            return authenticatedUser;
+        if (isAdmin) {
+            return userIdParam == null ? authenticatedUser : userRepository.findById(userIdParam)
+                    .orElseThrow(() -> new IllegalArgumentException("User not found with id: " + userIdParam));
+        }
+        if (userIdParam != null && !userIdParam.equals(authenticatedUser.getId())) {
+            throw new AccessDeniedException("Cannot access another user's partner account.");
         }
 
-        return userRepository.findById(userIdParam)
-                .orElseThrow(() -> new IllegalArgumentException("User not found with id: " + userIdParam));
+        return requireEligiblePartner(authenticatedUser);
+    }
+
+    private Optional<User> safeFindUserByPrincipal(String principal) {
+        List<User> byUsername = userRepository.findAllByUsername(principal);
+        if (byUsername != null && !byUsername.isEmpty()) {
+            return Optional.of(byUsername.get(0));
+        }
+        List<User> byMobile = userRepository.findAllByMobileNo(principal);
+        if (byMobile != null && !byMobile.isEmpty()) {
+            return Optional.of(byMobile.get(0));
+        }
+        Optional<User> legacy = userRepository.findByUsername(principal);
+        return legacy.isPresent() ? legacy : userRepository.findByMobileNo(principal);
+    }
+
+    private User requireEligiblePartner(User user) {
+        if (!promotionalPartnerService.isEligiblePartnerRole(user.getRole())
+                || !promotionalPartnerService.hasActivePaidPackage(user.getId())) {
+            throw new AccessDeniedException("An active paid package is required to access the promotional partner section.");
+        }
+        return user;
     }
 
     /**
@@ -249,13 +283,19 @@ public class PromoPartnerController {
                 String name = "N/A";
                 String mainService = "N/A";
                 if (refUser.getRole() == Role.SERVICE_PROVIDER && refUser.getMobileNo() != null) {
-                    Optional<ServiceProvider> sp = serviceProviderRepository.findByMobileNo(refUser.getMobileNo());
+                    Optional<ServiceProvider> sp = serviceProviderRepository.findFirstByMobileNoOrderByIdDesc(refUser.getMobileNo());
+                    if (!sp.isPresent()) {
+                        sp = serviceProviderRepository.findByMobileNo(refUser.getMobileNo());
+                    }
                     if (sp.isPresent()) {
                         name = sp.get().getProviderName();
                         mainService = sp.get().getTypeOfProfession();
                     }
                 } else if (refUser.getRole() == Role.SELLER && refUser.getMobileNo() != null) {
-                    Optional<Seller> sl = sellerRepository.findByMobileNo(refUser.getMobileNo());
+                    Optional<Seller> sl = sellerRepository.findFirstByMobileNoOrderByIdDesc(refUser.getMobileNo());
+                    if (!sl.isPresent()) {
+                        sl = sellerRepository.findByMobileNo(refUser.getMobileNo());
+                    }
                     if (sl.isPresent()) {
                         name = sl.get().getShopName();
                         mainService = "Seller";

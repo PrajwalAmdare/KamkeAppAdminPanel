@@ -40,6 +40,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -70,10 +71,26 @@ public class ReferralController {
     @Autowired
     private WalletService walletService;
 
+    @Autowired(required = false)
+    private com.KAMKEAPP.service.UserResolutionService userResolutionService;
+
+    private User resolveTargetUser(Long userId) {
+        if (userResolutionService != null) {
+            return userResolutionService.resolveByIdOrEntityId(userId, null)
+                    .orElseThrow(() -> new RuntimeException("User not found"));
+        }
+        return this.userService.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
+    }
+
     @GetMapping(value={"/stats/{userId}"})
     public ResponseEntity<ApiResponse> getReferralStats(@PathVariable Long userId) {
         try {
-            User user = this.userService.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
+            User user = resolveTargetUser(userId);
+            if (isPartnerSectionLocked(user)) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body(new ApiResponse("error",
+                                "An active paid package is required to access the promotional partner section.", null));
+            }
             List<ReferralHistory> history = this.referralHistoryRepository.findByReferrerCodeOrderByDateEarnedDesc(user.getReferralCode());
             Double totalIncome = history.stream().mapToDouble(ReferralHistory::getAmountEarned).sum();
             Double withdrawableIncome = user.getWalletBalance() != null ? user.getWalletBalance() : 0.0;
@@ -92,7 +109,8 @@ public class ReferralController {
     @PostMapping(value={"/withdrawal-request"})
     public ResponseEntity<ApiResponse> requestWithdrawal(@RequestParam Long userId, @RequestParam Double amount) {
         try {
-            WithdrawalRequest request = this.walletService.withdraw(userId, BigDecimal.valueOf(amount));
+            User user = resolveTargetUser(userId);
+            WithdrawalRequest request = this.walletService.withdraw(user.getId(), BigDecimal.valueOf(amount));
             return ResponseEntity.ok(new ApiResponse("success", "Withdrawal request submitted successfully", request));
         }
         catch (Exception e) {
@@ -103,7 +121,12 @@ public class ReferralController {
     @GetMapping(value={"/referrals-list/{userId}"})
     public ResponseEntity<ApiResponse> getReferralsList(@PathVariable Long userId) {
         try {
-            User user = this.userService.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
+            User user = resolveTargetUser(userId);
+            if (isPartnerSectionLocked(user)) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body(new ApiResponse("error",
+                                "An active paid package is required to access the promotional partner section.", null));
+            }
             List<User> referredUsers = this.userRepository.findAll().stream().filter(u -> user.getReferralCode().equals(u.getReferredByCode())).collect(Collectors.toList());
             ArrayList<ReferralDetailDTO> list = new ArrayList<ReferralDetailDTO>();
             int srNo = 1;
@@ -112,14 +135,23 @@ public class ReferralController {
                 String name = "N/A";
                 String mainService = "N/A";
                 if (ru.getRole() == Role.SERVICE_PROVIDER) {
-                    Optional<ServiceProvider> sp = this.serviceProviderRepository.findByMobileNo(ru.getMobileNo());
+                    Optional<ServiceProvider> sp = this.serviceProviderRepository.findFirstByMobileNoOrderByIdDesc(ru.getMobileNo());
+                    if (!sp.isPresent()) {
+                        sp = this.serviceProviderRepository.findByMobileNo(ru.getMobileNo());
+                    }
                     if (sp.isPresent()) {
                         name = sp.get().getProviderName();
                         mainService = sp.get().getTypeOfProfession();
                     }
-                } else if (ru.getRole() == Role.SELLER && (sl = this.sellerRepository.findByMobileNo(ru.getMobileNo())).isPresent()) {
-                    name = sl.get().getShopName();
-                    mainService = "Seller";
+                } else if (ru.getRole() == Role.SELLER) {
+                    sl = this.sellerRepository.findFirstByMobileNoOrderByIdDesc(ru.getMobileNo());
+                    if (!sl.isPresent()) {
+                        sl = this.sellerRepository.findByMobileNo(ru.getMobileNo());
+                    }
+                    if (sl.isPresent()) {
+                        name = sl.get().getShopName();
+                        mainService = "Seller";
+                    }
                 }
                 Optional<UserMembership> activeMem = this.userMembershipRepository.findTopByUserIdAndRoleAndStatusIgnoreCaseOrderByIdDesc(ru.getId(), ru.getRole(), "ACTIVE");
                 String status = activeMem.isPresent() ? "Active" : "Inactive";
@@ -137,7 +169,7 @@ public class ReferralController {
     @PostMapping(value={"/submit-code"})
     public ResponseEntity<ApiResponse> submitReferralCode(@RequestParam Long userId, @RequestParam String referralCode) {
         try {
-            User user = this.userService.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
+            User user = resolveTargetUser(userId);
             if (user.getReferredByCode() != null && !user.getReferredByCode().isEmpty()) {
                 return ResponseEntity.badRequest().body(new ApiResponse("error", "User is already linked to a referrer.", null));
             }
@@ -169,7 +201,8 @@ public class ReferralController {
     @PostMapping(value={"/use-for-membership"})
     public ResponseEntity<ApiResponse> useWalletForMembership(@RequestParam Long userId, @RequestParam Long planId) {
         try {
-            this.walletService.payMembershipFromWallet(userId, planId);
+            User user = resolveTargetUser(userId);
+            this.walletService.payMembershipFromWallet(user.getId(), planId);
             return ResponseEntity.ok(new ApiResponse("success", "Membership successfully activated using wallet.", null));
         }
         catch (Exception e) {
@@ -185,6 +218,11 @@ public class ReferralController {
 
     @org.springframework.beans.factory.annotation.Autowired
     private com.KAMKEAPP.securityConfig.RequestRateLimiter requestRateLimiter;
+
+    private boolean isPartnerSectionLocked(User user) {
+        return promotionalPartnerService.isEligiblePartnerRole(user.getRole())
+                && !promotionalPartnerService.hasActivePaidPackage(user.getId());
+    }
 
     @PostMapping(value={"/validate"})
     public ResponseEntity<ApiResponse> validateReferralCode(
@@ -220,7 +258,12 @@ public class ReferralController {
 
             Long currentUserId = null;
             if (auth != null && auth.getName() != null) {
-                Optional<User> curUser = userRepository.findByUsername(auth.getName());
+                Optional<User> curUser = userResolutionService != null
+                        ? userResolutionService.resolveFromAuthentication(auth)
+                        : userRepository.findFirstByUsernameOrderByIdDesc(auth.getName());
+                if (!curUser.isPresent()) {
+                    curUser = userRepository.findByUsername(auth.getName());
+                }
                 if (curUser.isPresent()) {
                     currentUserId = curUser.get().getId();
                 }

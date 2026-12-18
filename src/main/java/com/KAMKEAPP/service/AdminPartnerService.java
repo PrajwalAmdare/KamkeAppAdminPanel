@@ -292,7 +292,7 @@ public class AdminPartnerService {
         profile.put("joinedDate", joinedLdt != null ? joinedLdt.format(DATE_TIME_FORMATTER) : "N/A");
 
         if (user.getRole() == Role.SERVICE_PROVIDER) {
-            serviceProviderRepository.findByMobileNo(user.getMobileNo()).ifPresent(sp -> {
+            serviceProviderRepository.findFirstByMobileNoOrderByIdDesc(user.getMobileNo()).ifPresent(sp -> {
                 profile.put("email", sp.getEmail());
                 profile.put("address", sp.getAddress());
                 profile.put("modeOfService", sp.getModeOfService());
@@ -1083,7 +1083,7 @@ public class AdminPartnerService {
 
     private String resolveName(User user) {
         if (user.getRole() == Role.SERVICE_PROVIDER) {
-            Optional<ServiceProvider> sp = serviceProviderRepository.findByMobileNo(user.getMobileNo());
+            Optional<ServiceProvider> sp = serviceProviderRepository.findFirstByMobileNoOrderByIdDesc(user.getMobileNo());
             if (sp.isPresent() && sp.get().getName() != null && !sp.get().getName().trim().isEmpty()) {
                 return sp.get().getName().trim();
             }
@@ -1091,17 +1091,17 @@ public class AdminPartnerService {
                 return sp.get().getProviderName().trim();
             }
         } else if (user.getRole() == Role.SELLER) {
-            Optional<Seller> sl = sellerRepository.findByMobileNo(user.getMobileNo());
+            Optional<Seller> sl = sellerRepository.findFirstByMobileNoOrderByIdDesc(user.getMobileNo());
             if (sl.isPresent() && sl.get().getName() != null && !sl.get().getName().trim().isEmpty()) {
                 return sl.get().getName().trim();
             }
         } else if (user.getRole() == Role.MANUFACTURER) {
-            Optional<Manufacturer> mfg = manufacturerRepository.findByMobileNo(user.getMobileNo());
+            Optional<Manufacturer> mfg = manufacturerRepository.findFirstByMobileNoOrderByIdDesc(user.getMobileNo());
             if (mfg.isPresent() && mfg.get().getName() != null && !mfg.get().getName().trim().isEmpty()) {
                 return mfg.get().getName().trim();
             }
         } else if (user.getRole() == Role.CUSTOMER) {
-            Optional<Customer> cs = customerRepository.findByMobileNo(user.getMobileNo());
+            Optional<Customer> cs = customerRepository.findFirstByMobileNoOrderByIdDesc(user.getMobileNo());
             if (cs.isPresent() && cs.get().getName() != null && !cs.get().getName().trim().isEmpty()) {
                 return cs.get().getName().trim();
             }
@@ -1111,7 +1111,7 @@ public class AdminPartnerService {
 
     private String resolveMainService(User user) {
         if (user.getRole() == Role.SERVICE_PROVIDER) {
-            Optional<ServiceProvider> sp = serviceProviderRepository.findByMobileNo(user.getMobileNo());
+            Optional<ServiceProvider> sp = serviceProviderRepository.findFirstByMobileNoOrderByIdDesc(user.getMobileNo());
             if (sp.isPresent() && sp.get().getTypeOfProfession() != null && !sp.get().getTypeOfProfession().trim().isEmpty()) {
                 return sp.get().getTypeOfProfession().trim();
             }
@@ -1126,22 +1126,22 @@ public class AdminPartnerService {
 
     private LocalDateTime resolveJoinedDate(User user) {
         if (user.getRole() == Role.SERVICE_PROVIDER) {
-            Optional<ServiceProvider> sp = serviceProviderRepository.findByMobileNo(user.getMobileNo());
+            Optional<ServiceProvider> sp = serviceProviderRepository.findFirstByMobileNoOrderByIdDesc(user.getMobileNo());
             if (sp.isPresent() && sp.get().getCreatedAt() != null) {
                 return sp.get().getCreatedAt();
             }
         } else if (user.getRole() == Role.SELLER) {
-            Optional<Seller> sl = sellerRepository.findByMobileNo(user.getMobileNo());
+            Optional<Seller> sl = sellerRepository.findFirstByMobileNoOrderByIdDesc(user.getMobileNo());
             if (sl.isPresent() && sl.get().getCreatedAt() != null) {
                 return sl.get().getCreatedAt();
             }
         } else if (user.getRole() == Role.MANUFACTURER) {
-            Optional<Manufacturer> mfg = manufacturerRepository.findByMobileNo(user.getMobileNo());
+            Optional<Manufacturer> mfg = manufacturerRepository.findFirstByMobileNoOrderByIdDesc(user.getMobileNo());
             if (mfg.isPresent() && mfg.get().getCreatedAt() != null) {
                 return mfg.get().getCreatedAt();
             }
         } else if (user.getRole() == Role.CUSTOMER) {
-            Optional<Customer> cs = customerRepository.findByMobileNo(user.getMobileNo());
+            Optional<Customer> cs = customerRepository.findFirstByMobileNoOrderByIdDesc(user.getMobileNo());
             if (cs.isPresent() && cs.get().getCreatedAt() != null) {
                 return cs.get().getCreatedAt();
             }

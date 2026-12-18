@@ -1,14 +1,17 @@
 package com.KAMKEAPP.controller;
 
 import com.KAMKEAPP.model.Role;
+import com.KAMKEAPP.model.User;
 import com.KAMKEAPP.model.MembershipInitiation;
 import com.KAMKEAPP.service.PaymentService;
 import com.KAMKEAPP.service.MembershipService;
+import com.KAMKEAPP.service.UserResolutionService;
 import com.razorpay.Order;
 import com.razorpay.Utils;
 import java.util.HashMap;
 import java.util.Map;
 import org.json.JSONObject;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -31,16 +34,29 @@ public class PaymentController {
     @Value("${razorpayx.webhook.secret:}")
     private String payoutWebhookSecret;
 
+    @Autowired(required = false)
+    private UserResolutionService userResolutionService;
+
     public PaymentController(PaymentService paymentService, MembershipService membershipService) {
         this.paymentService = paymentService;
         this.membershipService = membershipService;
+    }
+
+    private Long resolveEffectiveUserId(Long userId, Role role) {
+        if (userResolutionService == null || userId == null) {
+            return userId;
+        }
+        return userResolutionService.resolveByIdOrEntityId(userId, role)
+                .map(User::getId)
+                .orElse(userId);
     }
 
     @PostMapping(value={"/create-order"})
     public ResponseEntity<Map<String, Object>> createOrder(@RequestParam Long planId, @RequestParam Long userId,
             @RequestParam Role role, @RequestParam(required=false) String referralCode,
             @RequestParam(defaultValue="1") int months) {
-        MembershipInitiation initiation = this.membershipService.initiate(userId, referralCode, months, planId, role);
+        Long resolvedUserId = resolveEffectiveUserId(userId, role);
+        MembershipInitiation initiation = this.membershipService.initiate(resolvedUserId, referralCode, months, planId, role);
         HashMap<String, Object> response = new HashMap<String, Object>();
         HashMap<String, Object> data = new HashMap<String, Object>();
         response.put("paymentType", initiation.getPaymentType());
@@ -59,11 +75,12 @@ public class PaymentController {
         response.put("amount", initiation.getAmountPaise() / 100);
         response.put("amountPaise", initiation.getAmountPaise());
         response.put("currency", "INR");
-        response.put("key", this.keyId);
-        response.put("keyId", this.keyId);
+        String trimmedKeyId = this.keyId != null ? this.keyId.trim() : "";
+        response.put("key", trimmedKeyId);
+        response.put("keyId", trimmedKeyId);
         data.put("amount", initiation.getAmountPaise());
         data.put("currency", "INR");
-        data.put("keyId", this.keyId);
+        data.put("keyId", trimmedKeyId);
         response.put("status", "success");
         response.put("data", data);
         return ResponseEntity.ok(response);
@@ -71,7 +88,8 @@ public class PaymentController {
 
     @PostMapping(value={"/pay-with-wallet"})
     public ResponseEntity<Map<String, Object>> payWithWallet(@RequestParam Long planId, @RequestParam Long userId, @RequestParam Role role) {
-        boolean success = this.paymentService.payWithWallet(planId, userId, role);
+        Long resolvedUserId = resolveEffectiveUserId(userId, role);
+        boolean success = this.paymentService.payWithWallet(planId, resolvedUserId, role);
         HashMap<String, Object> response = new HashMap<String, Object>();
         response.put("success", success);
         if (success) {

@@ -31,13 +31,14 @@
 
 		<div class="card dashboard-card">
 			<div class="card-body">
-					<h5 class="card-title pb-3">Create New Plan</h5>
+					<h5 id="membershipFormTitle" class="card-title pb-3">Create New Plan</h5>
 					<form id="membershipForm">
 						<input type="hidden" id="planId">
 						<div class="row mb-3">
 							<div class="col-lg-3">
 								<select id="planFor" required class="form-control">
 									<option value="">Select Plan For</option>
+									<option value="ALL">All Roles</option>
 									<option value="SELLER">Seller</option>
 									<option value="MANUFACTURER">BO/Mfg (Manufacturer)</option>
 									<option value="SERVICE_PROVIDER">Service Provider / Consultant</option>
@@ -63,13 +64,16 @@
 						
 						<div class="row mb-3">
 							<div class="col-lg-12">
-								<textarea id="description" class="form-control" rows="2" placeholder="Plan Description" required></textarea>
+								<textarea id="description" class="form-control" rows="2" placeholder="Plan Description"></textarea>
 							</div>
 						</div>
 
 						<div class="row mt-4">
 							<div class="col-12 text-right">
-								<button type="button" onclick="saveMembershipPlan()" class="btn btn-primary px-4 py-2">
+								<button type="button" id="cancelEditBtn" onclick="resetMembershipForm()" class="btn btn-outline-secondary px-4 py-2 mr-2" style="display: none;">
+									Cancel Edit
+								</button>
+								<button type="button" id="savePlanBtn" onclick="saveMembershipPlan()" class="btn btn-primary px-4 py-2">
 									<i class="bi bi-save me-2"></i> Save Plan
 								</button>
 							</div>

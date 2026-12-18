@@ -105,7 +105,7 @@ public class PaymentService {
         requireRazorpayCredentials();
         String payload = orderId + "|" + paymentId;
         Mac mac = Mac.getInstance("HmacSHA256");
-        SecretKeySpec secretKey = new SecretKeySpec(this.keySecret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+        SecretKeySpec secretKey = new SecretKeySpec(this.keySecret.trim().getBytes(StandardCharsets.UTF_8), "HmacSHA256");
         mac.init(secretKey);
         String genSign = DatatypeConverter.printHexBinary(
                 mac.doFinal(payload.getBytes(StandardCharsets.UTF_8))).toLowerCase(java.util.Locale.ROOT);
@@ -113,7 +113,11 @@ public class PaymentService {
                 genSign.getBytes(StandardCharsets.US_ASCII),
                 signature.toLowerCase(java.util.Locale.ROOT).getBytes(StandardCharsets.US_ASCII));
         if (verified) {
-            UserMembership um = this.membershipRepo.findByOrderId(orderId).orElseThrow(() -> new RuntimeException("Membership not found for orderId: " + orderId));
+            Optional<UserMembership> umOpt = this.membershipRepo.findFirstByOrderIdOrderByIdDesc(orderId);
+            if (!umOpt.isPresent()) {
+                umOpt = this.membershipRepo.findByOrderId(orderId);
+            }
+            UserMembership um = umOpt.orElseThrow(() -> new RuntimeException("Membership not found for orderId: " + orderId));
             this.membershipService.onPaymentConfirmed(um.getUserId(), um.getId(), paymentId);
         }
         return verified;
@@ -151,7 +155,11 @@ public class PaymentService {
     }
 
     private void updateStatusByPaymentId(String paymentId, String status) {
-        this.membershipRepo.findByPaymentId(paymentId).ifPresent(um -> {
+        Optional<UserMembership> umOpt = this.membershipRepo.findFirstByPaymentIdOrderByIdDesc(paymentId);
+        if (!umOpt.isPresent()) {
+            umOpt = this.membershipRepo.findByPaymentId(paymentId);
+        }
+        umOpt.ifPresent(um -> {
             um.setStatus(status);
             this.membershipRepo.save(um);
         });

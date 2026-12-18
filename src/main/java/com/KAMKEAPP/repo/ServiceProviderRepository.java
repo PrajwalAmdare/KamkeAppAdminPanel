@@ -20,7 +20,11 @@ public interface ServiceProviderRepository
 extends JpaRepository<ServiceProvider, Long> {
     public Optional<ServiceProvider> findByUsername(String var1);
 
+    public Optional<ServiceProvider> findFirstByUsernameOrderByIdDesc(String username);
+
     public Optional<ServiceProvider> findByMobileNo(String var1);
+
+    public Optional<ServiceProvider> findFirstByMobileNoOrderByIdDesc(String mobileNo);
 
     public List<ServiceProvider> findByFlag(boolean var1);
 

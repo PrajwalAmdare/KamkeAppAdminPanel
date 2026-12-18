@@ -203,6 +203,9 @@ class PromotionalPartnerModuleTests {
 
         UserMembership activeMem = new UserMembership();
         activeMem.setStatus("ACTIVE");
+        activeMem.setAmountPaid(150.0);
+        activeMem.setFreeTrial(false);
+        when(membershipRepository.findActive(102L)).thenReturn(Optional.of(activeMem));
         promotionalPartnerService.assignReferralCodeIfEligible(freshUser, activeMem);
         assertThat(freshUser.getReferralCode()).isNotNull().matches("^[A-Z0-9]{8}$");
     }

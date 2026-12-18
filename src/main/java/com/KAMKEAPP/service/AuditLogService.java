@@ -47,9 +47,12 @@ public class AuditLogService {
         Long userId = null;
         if (auth != null && auth.getName() != null) {
             username = auth.getName();
-            Optional<User> uOpt = userRepository.findByUsername(username);
+            Optional<User> uOpt = userRepository.findFirstByUsernameOrderByIdDesc(username);
             if (!uOpt.isPresent()) {
-                uOpt = userRepository.findByMobileNo(username);
+                uOpt = userRepository.findFirstByMobileNoOrderByIdDesc(username);
+            }
+            if (!uOpt.isPresent()) {
+                uOpt = userRepository.findByUsername(username);
             }
             if (uOpt.isPresent()) {
                 userId = uOpt.get().getId();

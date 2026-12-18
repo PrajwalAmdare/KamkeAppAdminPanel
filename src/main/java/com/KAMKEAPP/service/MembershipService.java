@@ -116,10 +116,7 @@ public class MembershipService {
     public UserMembership activateWithWallet(Long userId) {
         User user = userRepository.findById(userId).orElseThrow(() -> new IllegalArgumentException("User not found."));
         BigDecimal configuredAmount = appSettingService.getDecimal("active_membership_amount");
-        MembershipPlan plan = planRepository.findAll().stream()
-                .filter(candidate -> candidate.getPlanFor() != null && candidate.getPlanFor().equalsIgnoreCase(user.getRole().name()))
-                .filter(candidate -> BigDecimal.valueOf(candidate.getPrice()).compareTo(configuredAmount) == 0)
-                .findFirst()
+        MembershipPlan plan = findMatchingActivePlan(user, configuredAmount)
                 .orElseThrow(() -> new IllegalStateException("No active membership plan matches the configured wallet amount."));
         return activate(user, plan, null);
     }
@@ -133,6 +130,7 @@ public class MembershipService {
     public UserMembership activateWithWallet(Long userId, Long planId, String referralCode) {
         User user = userRepository.findById(userId).orElseThrow(() -> new IllegalArgumentException("User not found."));
         MembershipPlan plan = planRepository.findById(planId).orElseThrow(() -> new IllegalArgumentException("Membership plan not found."));
+        validateActivePlanForWallet(user, plan);
         return activate(user, plan, referralCode);
     }
 
@@ -188,11 +186,18 @@ public class MembershipService {
 
     @Transactional
     public UserMembership onSubscriptionCharged(String subscriptionId, String paymentId) {
-        Optional<UserMembership> alreadyProcessed = membershipRepository.findByPaymentId(paymentId);
+        Optional<UserMembership> alreadyProcessed = membershipRepository.findFirstByPaymentIdOrderByIdDesc(paymentId);
+        if (!alreadyProcessed.isPresent()) {
+            alreadyProcessed = membershipRepository.findByPaymentId(paymentId);
+        }
         if (alreadyProcessed.isPresent()) {
             return alreadyProcessed.get();
         }
-        UserMembership subscription = membershipRepository.findBySubscriptionId(subscriptionId)
+        Optional<UserMembership> subOpt = membershipRepository.findFirstBySubscriptionIdOrderByIdDesc(subscriptionId);
+        if (!subOpt.isPresent()) {
+            subOpt = membershipRepository.findBySubscriptionId(subscriptionId);
+        }
+        UserMembership subscription = subOpt
                 .orElseThrow(() -> new IllegalArgumentException("Membership subscription not found."));
         if (paymentId.equals(subscription.getPaymentId())) {
             return subscription;
@@ -272,17 +277,60 @@ public class MembershipService {
             plan = planRepository.findById(planId)
                     .orElseThrow(() -> new IllegalArgumentException("Membership plan not found."));
         } else {
-            plan = planRepository.findByPlanFor(user.getRole().name()).stream()
-                    .filter(candidate -> candidate.getPlanName() != null && candidate.getPlanName().equalsIgnoreCase("Active Membership"))
-                    .filter(candidate -> BigDecimal.valueOf(candidate.getPrice()).compareTo(monthlyAmount) == 0)
-                    .findFirst()
+            plan = findMatchingActivePlan(user, monthlyAmount)
                     .orElseThrow(() -> new IllegalStateException("No active membership plan matches the configured monthly amount."));
         }
-        if (!user.getRole().name().equalsIgnoreCase(plan.getPlanFor())
+        if (!isPlanAvailableForRole(plan, user.getRole())
                 || BigDecimal.valueOf(plan.getPrice()).compareTo(monthlyAmount) != 0
-                || (plan.getPlanName() != null && plan.getPlanName().equalsIgnoreCase("Free Membership"))) {
+                || isFreeMembershipPlan(plan)) {
             throw new IllegalArgumentException("Selected plan is not the configured active membership plan.");
         }
         return plan;
+    }
+
+    private Optional<MembershipPlan> findMatchingActivePlan(User user, BigDecimal configuredAmount) {
+        if (user == null || user.getRole() == null) {
+            return Optional.empty();
+        }
+        Optional<MembershipPlan> roleSpecific = planRepository.findByPlanFor(user.getRole().name()).stream()
+                .filter(candidate -> !isFreeMembershipPlan(candidate))
+                .filter(candidate -> candidate.getPlanName() != null && candidate.getPlanName().equalsIgnoreCase("Active Membership"))
+                .filter(candidate -> BigDecimal.valueOf(candidate.getPrice()).compareTo(configuredAmount) == 0)
+                .findFirst();
+        if (roleSpecific.isPresent()) {
+            return roleSpecific;
+        }
+        Optional<MembershipPlan> allRoles = planRepository.findByPlanFor("ALL").stream()
+                .filter(candidate -> !isFreeMembershipPlan(candidate))
+                .filter(candidate -> candidate.getPlanName() != null && candidate.getPlanName().equalsIgnoreCase("Active Membership"))
+                .filter(candidate -> BigDecimal.valueOf(candidate.getPrice()).compareTo(configuredAmount) == 0)
+                .findFirst();
+        if (allRoles.isPresent()) {
+            return allRoles;
+        }
+        return planRepository.findAll().stream()
+                .filter(candidate -> isPlanAvailableForRole(candidate, user.getRole()))
+                .filter(candidate -> !isFreeMembershipPlan(candidate))
+                .filter(candidate -> BigDecimal.valueOf(candidate.getPrice()).compareTo(configuredAmount) == 0)
+                .findFirst();
+    }
+
+    private void validateActivePlanForWallet(User user, MembershipPlan plan) {
+        if (!isPlanAvailableForRole(plan, user.getRole())
+                || isFreeMembershipPlan(plan)
+                || plan.getPrice() <= 0) {
+            throw new IllegalArgumentException("Selected plan is not available as a paid membership for this user role.");
+        }
+    }
+
+    private boolean isPlanAvailableForRole(MembershipPlan plan, Role role) {
+        return plan != null
+                && plan.getPlanFor() != null
+                && role != null
+                && (role.name().equalsIgnoreCase(plan.getPlanFor()) || "ALL".equalsIgnoreCase(plan.getPlanFor()));
+    }
+
+    private boolean isFreeMembershipPlan(MembershipPlan plan) {
+        return plan != null && plan.getPlanName() != null && plan.getPlanName().equalsIgnoreCase("Free Membership");
     }
 }

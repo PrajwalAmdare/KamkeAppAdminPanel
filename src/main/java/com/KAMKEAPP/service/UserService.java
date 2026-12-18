@@ -194,8 +194,45 @@ implements UserDetailsService {
     }
 
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        com.KAMKEAPP.model.User user = this.userRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
-        return new User(user.getUsername(), user.getPassword(), Collections.singleton((GrantedAuthority & Serializable)() -> user.getRole().name()));
+        com.KAMKEAPP.model.User user = findSafeUserByUsername(username)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
+        return toUserDetails(user);
+    }
+
+    public UserDetails loadUserByUsernameAndRole(String username, Role role) {
+        if (username == null || role == null) {
+            return null;
+        }
+        return findByUsernameAndRole(username, role).map(this::toUserDetails).orElse(null);
+    }
+
+    public UserDetails loadUserById(Long userId) {
+        if (userId == null) {
+            return null;
+        }
+        return this.userRepository.findById(userId).map(this::toUserDetails).orElse(null);
+    }
+
+    private UserDetails toUserDetails(com.KAMKEAPP.model.User user) {
+        String password = user.getPassword() != null ? user.getPassword() : "";
+        String authority = user.getRole() != null ? user.getRole().name() : Role.CUSTOMER.name();
+        return new User(user.getUsername(), password,
+                Collections.singleton((GrantedAuthority & Serializable) () -> authority));
+    }
+
+    private Optional<com.KAMKEAPP.model.User> findSafeUserByUsername(String username) {
+        if (username == null) {
+            return Optional.empty();
+        }
+        List<com.KAMKEAPP.model.User> matches = this.userRepository.findAllByUsername(username);
+        if (matches != null && !matches.isEmpty()) {
+            return matches.stream()
+                    .max(java.util.Comparator
+                            .comparingInt((com.KAMKEAPP.model.User u) ->
+                                    u.getRole() != null && u.getRole() != Role.CUSTOMER ? 1 : 0)
+                            .thenComparing(u -> u.getId() != null ? u.getId() : 0L));
+        }
+        return this.userRepository.findByUsername(username);
     }
 
     public Optional<com.KAMKEAPP.model.User> findById(Long id) {
@@ -203,7 +240,7 @@ implements UserDetailsService {
     }
 
     public Optional<com.KAMKEAPP.model.User> findByUsername(String username) {
-        return this.userRepository.findByUsername(username);
+        return findSafeUserByUsername(username);
     }
 
     public com.KAMKEAPP.model.User save(com.KAMKEAPP.model.User user) {
@@ -219,24 +256,29 @@ implements UserDetailsService {
     }
 
     public void updatePlan(Long id, MembershipPlan updatedPlan) {
-        MembershipPlan plan = (MembershipPlan)this.membershipPlanRepository.findById(id).orElseThrow(() -> new RuntimeException("Plan not found"));
-        plan.setPlanName(updatedPlan.getPlanName());
-        plan.setDescription(updatedPlan.getDescription());
+        MembershipPlan plan = this.membershipPlanRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Membership plan not found with id: " + id));
+        if (updatedPlan.getPlanFor() != null && !updatedPlan.getPlanFor().trim().isEmpty()) {
+            plan.setPlanFor(updatedPlan.getPlanFor().trim());
+        }
+        if (updatedPlan.getPlanName() != null && !updatedPlan.getPlanName().trim().isEmpty()) {
+            plan.setPlanName(updatedPlan.getPlanName().trim());
+        }
+        plan.setDescription(updatedPlan.getDescription() != null ? updatedPlan.getDescription().trim() : "");
         plan.setPrice(updatedPlan.getPrice());
         plan.setDurationInDays(updatedPlan.getDurationInDays());
         this.membershipPlanRepository.save(plan);
     }
 
     public boolean deletePlan(Long id) {
+        if (!this.membershipPlanRepository.existsById(id)) {
+            return false;
+        }
         try {
-            if (!this.membershipPlanRepository.existsById(id)) {
-                return false;
-            }
             this.membershipPlanRepository.deleteById(id);
             return true;
-        }
-        catch (Exception e) {
-            return false;
+        } catch (org.springframework.dao.DataIntegrityViolationException e) {
+            throw new IllegalStateException("Cannot delete membership plan because users are currently subscribed to it.", e);
         }
     }
 
@@ -534,13 +576,13 @@ implements UserDetailsService {
     }
 
     public void deleteByUsername(String username) {
-        Optional<com.KAMKEAPP.model.User> user = this.userRepository.findByUsername(username);
+        Optional<com.KAMKEAPP.model.User> user = findSafeUserByUsername(username);
         user.ifPresent(value -> this.userRepository.delete(value));
     }
 
     @Transactional
     public void deleteByUsernameAndRole(String username, Role role) {
-        Optional<com.KAMKEAPP.model.User> user = this.userRepository.findByUsernameAndRole(username, role);
+        Optional<com.KAMKEAPP.model.User> user = findByUsernameAndRole(username, role);
         if (user.isPresent()) {
             this.userRepository.deleteByUsernameAndRole(username, role);
         }
@@ -609,11 +651,13 @@ implements UserDetailsService {
     }
 
     public Optional<com.KAMKEAPP.model.User> findByUsernameAndRole(String username, Role role) {
-        return this.userRepository.findByUsernameAndRole(username, role);
+        Optional<com.KAMKEAPP.model.User> first = this.userRepository.findFirstByUsernameAndRoleOrderByIdDesc(username, role);
+        return first.isPresent() ? first : this.userRepository.findByUsernameAndRole(username, role);
     }
 
     public Optional<com.KAMKEAPP.model.User> findByMobileNoAndRole(String mobileNo, Role role) {
-        return this.userRepository.findByMobileNoAndRole(mobileNo, role);
+        Optional<com.KAMKEAPP.model.User> first = this.userRepository.findFirstByMobileNoAndRoleOrderByIdDesc(mobileNo, role);
+        return first.isPresent() ? first : this.userRepository.findByMobileNoAndRole(mobileNo, role);
     }
 
     public void deleteUser(Long id) {
@@ -793,7 +837,7 @@ implements UserDetailsService {
     }
 
     public com.KAMKEAPP.model.User findUserByMobileNoAndRole(String mobileNo, Role role) {
-        return this.userRepository.findByMobileNoAndRole(mobileNo, role).orElseThrow(() -> new RuntimeException("No user found with this mobile number for role: " + (role)));
+        return findByMobileNoAndRole(mobileNo, role).orElseThrow(() -> new RuntimeException("No user found with this mobile number for role: " + (role)));
     }
 
     public String sendOtpForForgotPassword(String mobileNo, Role role) {
@@ -808,7 +852,7 @@ implements UserDetailsService {
         if (!this.otpService.verifyOtp(mobileNo, otp, role)) {
             throw new RuntimeException("Invalid or expired OTP.");
         }
-        com.KAMKEAPP.model.User userCredentials = this.userRepository.findByMobileNoAndRole(mobileNo, role).orElseThrow(() -> new RuntimeException("User not found for mobile number and role."));
+        com.KAMKEAPP.model.User userCredentials = findByMobileNoAndRole(mobileNo, role).orElseThrow(() -> new RuntimeException("User not found for mobile number and role."));
         userCredentials.setPassword(this.passwordEncoder.encode((CharSequence)newPassword));
         this.userRepository.save(userCredentials);
         this.otpService.clearVerified(mobileNo, role);

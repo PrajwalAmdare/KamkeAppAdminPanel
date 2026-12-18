@@ -59,13 +59,16 @@ public class SecurityConfiguration {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        org.springframework.security.web.csrf.CookieCsrfTokenRepository csrfTokenRepository =
+                org.springframework.security.web.csrf.CookieCsrfTokenRepository.withHttpOnlyFalse();
+        csrfTokenRepository.setCookiePath("/");
+
         http.csrf()
                 .requireCsrfProtectionMatcher(request -> request.getRequestURI().contains("/api/admin/")
                         && request.getHeader("Authorization") == null
                         && !java.util.Arrays.asList("GET", "HEAD", "OPTIONS", "TRACE")
                                 .contains(request.getMethod()))
-                .csrfTokenRepository(org.springframework.security.web.csrf.CookieCsrfTokenRepository
-                        .withHttpOnlyFalse())
+                .csrfTokenRepository(csrfTokenRepository)
                 .and()
                 .exceptionHandling().authenticationEntryPoint((request, response, exception) -> {
                     if (AppUrlUtil.isApiRequest(request)) {
@@ -104,7 +107,7 @@ public class SecurityConfiguration {
                         "/api/admin/getRepairingWorkByProviderFor/**",
                         "/api/admin/getConsultancybyProviderFor/**",
                         "/api/admin/getConsultancyByProviderFor/**")
-                .authenticated()
+                .permitAll()
                         .antMatchers("/api/admin/getMembershipByService/**")
                         .hasAnyAuthority("ADMIN", "ROLE_ADMIN", "SERVICE_PROVIDER", "ROLE_SERVICE_PROVIDER")
                         .antMatchers("/api/admin/**").hasAnyAuthority("ADMIN", "ROLE_ADMIN")
@@ -116,8 +119,12 @@ public class SecurityConfiguration {
                 .antMatchers("/api/service-provider/**").hasAnyAuthority("SERVICE_PROVIDER", "ROLE_SERVICE_PROVIDER")
                 .antMatchers("/api/seller/**").hasAnyAuthority("SELLER", "ROLE_SELLER", "CUSTOMER", "ROLE_CUSTOMER", "MANUFACTURER", "ROLE_MANUFACTURER")
                 .antMatchers("/api/manufacturer/**").hasAnyAuthority("MANUFACTURER", "ROLE_MANUFACTURER", "SELLER", "ROLE_SELLER")
-                .antMatchers("/api/partner/**", "/api/promo-partner/**", "/api/wallet/**", "/api/membership/**")
-                .hasAnyAuthority("SERVICE_PROVIDER", "ROLE_SERVICE_PROVIDER", "ADMIN", "ROLE_ADMIN", "SELLER", "ROLE_SELLER")
+                .antMatchers("/api/partner/**", "/api/promo-partner/**")
+                .hasAnyAuthority("SERVICE_PROVIDER", "ROLE_SERVICE_PROVIDER", "ADMIN", "ROLE_ADMIN",
+                        "SELLER", "ROLE_SELLER", "MANUFACTURER", "ROLE_MANUFACTURER")
+                .antMatchers("/api/wallet/**", "/api/membership/**")
+                .hasAnyAuthority("SERVICE_PROVIDER", "ROLE_SERVICE_PROVIDER", "ADMIN", "ROLE_ADMIN",
+                        "SELLER", "ROLE_SELLER", "MANUFACTURER", "ROLE_MANUFACTURER")
                 .antMatchers("/dashboard", "/index", "/admin/**",
                         "/brand", "/membership", "/pushNotification", "/analytics",
                         "/customerSettings", "/serviceProviderSettings", "/bannerImage",

@@ -18,7 +18,11 @@ public interface ManufacturerRepository
 extends JpaRepository<Manufacturer, Long> {
     public Optional<Manufacturer> findByUsername(String var1);
 
+    public Optional<Manufacturer> findFirstByUsernameOrderByIdDesc(String username);
+
     public Optional<Manufacturer> findByMobileNo(String var1);
+
+    public Optional<Manufacturer> findFirstByMobileNoOrderByIdDesc(String mobileNo);
 
     public long countByFlag(boolean var1);
 

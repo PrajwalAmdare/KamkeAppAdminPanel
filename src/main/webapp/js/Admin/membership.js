@@ -47,21 +47,47 @@
             });
         }
 
+       function setSelectValue($select, rawValue) {
+    const target = rawValue == null ? "" : String(rawValue).trim();
+    if (!target) {
+        $select.val("");
+        return;
+    }
+    const matchingOption = $select.find("option").filter(function () {
+        return $(this).val().trim().toLowerCase() === target.toLowerCase();
+    }).first();
+    if (matchingOption.length) {
+        $select.val(matchingOption.val());
+        return;
+    }
+    $select.append($("<option></option>").attr("value", target).text(target));
+    $select.val(target);
+}
+
+       function resetMembershipForm() {
+    $("#membershipForm")[0].reset();
+    $("#planId").val("");
+    $("#membershipFormTitle").text("Create New Plan");
+    $("#savePlanBtn").html('<i class="bi bi-save me-2"></i> Save Plan');
+    $("#cancelEditBtn").hide();
+}
+
        function saveMembershipPlan() {
     let planId = $("#planId").val(); // Get hidden field ID
 
     let plan = {
-        id: planId ? parseInt(planId) : null, // Null for new entry, else update
-        planFor: $("#planFor").val(), // Fixed selector
-        planName: $("#planName").val(),
-        description: $("#description").val(),
+        id: planId ? parseInt(planId, 10) : null, // Null for new entry, else update
+        planFor: ($("#planFor").val() || "").trim(),
+        planName: ($("#planName").val() || "").trim(),
+        description: ($("#description").val() || "").trim(),
         price: parseFloat($("#price").val()), // Ensure price is a float
-        durationInDays: parseInt($("#durationInDays").val()) // Ensure it's an integer
+        durationInDays: parseInt($("#durationInDays").val(), 10) // Ensure it's an integer
     };
 
     // Validation check
-    if (!plan.planFor || !plan.planName || !plan.description || isNaN(plan.price) || isNaN(plan.durationInDays)) {
-        alert("Please fill in all fields correctly.");
+    if (!plan.planFor || !plan.planName || isNaN(plan.price) || plan.price < 0
+            || isNaN(plan.durationInDays) || plan.durationInDays < 0) {
+        alert("Please select Plan For, Plan Name, Price, and Duration correctly.");
         return;
     }
 
@@ -71,13 +97,17 @@
         contentType: "application/json",
         data: JSON.stringify(plan),
         success: function (response) {
-            alert(response.message || "Plan saved successfully!"); // Show success message
-            $("#membershipForm")[0].reset(); // Reset form
-            $("#planId").val(""); // Clear hidden ID field
+            if (response && response.status && response.status !== "success") {
+                alert(response.message || "Failed to save plan.");
+                return;
+            }
+            alert((response && response.message) || "Plan saved successfully!");
+            resetMembershipForm();
             loadMembershipPlans(); // Reload table
         },
-        error: function () {
-            alert("Failed to save plan. Please try again.");
+        error: function (xhr) {
+            const message = xhr.responseJSON && xhr.responseJSON.message;
+            alert(message || `Failed to save plan (HTTP ${xhr.status}).`);
         }
     });
 }
@@ -89,16 +119,24 @@
         if (response.status === "success" && response.data) {
             let plan = response.data;
             $("#planId").val(plan.id);
-            $("#planFor").val(plan.planFor); // Set dropdown value
-            $("#planName").val(plan.planName);
-            $("#description").val(plan.description);
+            setSelectValue($("#planFor"), plan.planFor);
+            setSelectValue($("#planName"), plan.planName);
+            $("#description").val(plan.description || "");
             $("#price").val(plan.price);
             $("#durationInDays").val(plan.durationInDays);
+            $("#membershipFormTitle").text(`Edit Plan #${plan.id}`);
+            $("#savePlanBtn").html('<i class="bi bi-save me-2"></i> Update Plan');
+            $("#cancelEditBtn").show();
+            const formEl = document.getElementById("membershipForm");
+            if (formEl && formEl.scrollIntoView) {
+                formEl.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
         } else {
-            alert("Membership plan not found.");
+            alert((response && response.message) || "Membership plan not found.");
         }
-    }).fail(function () {
-        alert("Failed to fetch membership plan.");
+    }).fail(function (xhr) {
+        const message = xhr.responseJSON && xhr.responseJSON.message;
+        alert(message || `Failed to fetch membership plan (HTTP ${xhr.status}).`);
     });
 }
 
@@ -111,6 +149,10 @@
                     success: function () {
                         alert("Plan deleted successfully!");
                         loadMembershipPlans();
+                    },
+                    error: function (xhr) {
+                        const message = xhr.responseJSON && xhr.responseJSON.message;
+                        alert(message || `Failed to delete plan (HTTP ${xhr.status}).`);
                     }
                 });
             }

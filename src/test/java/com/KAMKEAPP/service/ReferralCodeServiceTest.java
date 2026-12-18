@@ -12,9 +12,11 @@ import static org.mockito.Mockito.when;
 
 import com.KAMKEAPP.model.Role;
 import com.KAMKEAPP.model.User;
+import com.KAMKEAPP.model.UserMembership;
 import com.KAMKEAPP.repo.AppSettingRepository;
 import com.KAMKEAPP.repo.SellerRepository;
 import com.KAMKEAPP.repo.ServiceProviderRepository;
+import com.KAMKEAPP.repo.UserMembershipRepository;
 import com.KAMKEAPP.repo.UserRepository;
 import java.util.Collections;
 import java.util.Optional;
@@ -26,6 +28,7 @@ class ReferralCodeServiceTest {
 
     private UserRepository userRepository;
     private AppSettingService appSettingService;
+    private UserMembershipRepository membershipRepository;
     private ServiceProviderRepository serviceProviderRepository;
     private SellerRepository sellerRepository;
     private ReferralCodeService referralCodeService;
@@ -41,9 +44,10 @@ class ReferralCodeServiceTest {
         appSettingService = new AppSettingService(settingRepo);
         serviceProviderRepository = mock(ServiceProviderRepository.class);
         sellerRepository = mock(SellerRepository.class);
+        membershipRepository = mock(UserMembershipRepository.class);
 
         referralCodeService = new ReferralCodeService(
-                userRepository, appSettingService, serviceProviderRepository, sellerRepository);
+                userRepository, appSettingService, membershipRepository, serviceProviderRepository, sellerRepository);
 
         user1 = new User();
         user1.setId(101L);
@@ -84,6 +88,7 @@ class ReferralCodeServiceTest {
 
         when(userRepository.findById(201L)).thenReturn(Optional.of(freshUser));
         when(userRepository.findByIdForUpdate(201L)).thenReturn(Optional.of(freshUser));
+        when(membershipRepository.findActive(201L)).thenReturn(Optional.of(activePaidMembership(201L)));
 
         String code = referralCodeService.generateCodeAfterFirstActivation(201L);
 
@@ -188,6 +193,7 @@ class ReferralCodeServiceTest {
 
         when(userRepository.findById(501L)).thenReturn(Optional.of(freshUser));
         when(userRepository.findByIdForUpdate(501L)).thenReturn(Optional.of(freshUser));
+        when(membershipRepository.findActive(501L)).thenReturn(Optional.of(activePaidMembership(501L)));
 
         java.util.concurrent.atomic.AtomicInteger attempts = new java.util.concurrent.atomic.AtomicInteger(0);
         when(userRepository.findByReferralCode(anyString())).thenAnswer(inv -> {
@@ -216,6 +222,33 @@ class ReferralCodeServiceTest {
         assertThat(attempts.get()).isGreaterThanOrEqualTo(2);
         assertThat(freshUser.getReferralCode()).isEqualTo(code);
         verify(userRepository, times(1)).save(freshUser);
+    }
+
+    @Test
+    @DisplayName("Referral code generation requires an active paid package")
+    void testGenerateCodeAfterFirstActivation_RequiresPaidMembership() {
+        User freshUser = new User();
+        freshUser.setId(801L);
+        freshUser.setRole(Role.SERVICE_PROVIDER);
+        when(userRepository.findById(801L)).thenReturn(Optional.of(freshUser));
+        when(userRepository.findByIdForUpdate(801L)).thenReturn(Optional.of(freshUser));
+        when(membershipRepository.findActive(801L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> referralCodeService.generateCodeAfterFirstActivation(801L))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("active paid package");
+        verify(userRepository, never()).save(freshUser);
+    }
+
+    private UserMembership activePaidMembership(Long userId) {
+        UserMembership membership = new UserMembership();
+        membership.setUserId(userId);
+        membership.setRole(Role.SERVICE_PROVIDER);
+        membership.setStatus("ACTIVE");
+        membership.setAmountPaid(100);
+        membership.setEndDate(java.time.LocalDate.now().plusDays(30));
+        membership.setFreeTrial(false);
+        return membership;
     }
 
     @Test

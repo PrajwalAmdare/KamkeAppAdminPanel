@@ -8,6 +8,7 @@ import com.KAMKEAPP.service.OtpService;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Optional;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -80,12 +81,21 @@ public class AccountController {
         }
     }
 
+    @Autowired(required = false)
+    private com.KAMKEAPP.service.UserResolutionService userResolutionService;
+
     private User currentUser(Authentication authentication) {
         if (authentication == null || authentication.getName() == null) {
             throw new IllegalStateException("Authentication is required.");
         }
-
-        Optional<User> user = userRepository.findByUsername(authentication.getName());
+        if (userResolutionService != null) {
+            return userResolutionService.resolveFromAuthentication(authentication)
+                    .orElseThrow(() -> new NoSuchElementException("User not found."));
+        }
+        Optional<User> user = userRepository.findFirstByUsernameOrderByIdDesc(authentication.getName());
+        if (!user.isPresent()) {
+            user = userRepository.findByUsername(authentication.getName());
+        }
         return user.orElseThrow(() -> new NoSuchElementException("User not found."));
     }
 }

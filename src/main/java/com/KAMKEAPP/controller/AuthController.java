@@ -56,7 +56,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Map;
 import java.util.UUID;
+import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
@@ -71,6 +73,8 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.csrf.CsrfToken;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -132,6 +136,29 @@ public class AuthController {
         this.manufacturerRepository = manufacturerRepository;
     }
 
+    @GetMapping("/csrf")
+    public ResponseEntity<Map<String, String>> getCsrfToken(
+            HttpServletRequest request, HttpServletResponse response) {
+        Object csrfAttribute = request.getAttribute(CsrfToken.class.getName());
+        if (!(csrfAttribute instanceof CsrfToken)) {
+            csrfAttribute = request.getAttribute("_csrf");
+        }
+        if (!(csrfAttribute instanceof CsrfToken)) {
+            throw new IllegalStateException("CSRF token is unavailable.");
+        }
+
+        String token = ((CsrfToken) csrfAttribute).getToken();
+        Cookie csrfCookie = new Cookie("XSRF-TOKEN", token);
+        csrfCookie.setPath("/");
+        csrfCookie.setHttpOnly(false);
+        csrfCookie.setSecure(request.isSecure());
+        response.addCookie(csrfCookie);
+
+        Map<String, String> body = new HashMap<>();
+        body.put("token", token);
+        return ResponseEntity.ok(body);
+    }
+
     @PostMapping(value = { "/registerOrUpdate" })
     @Transactional
     public ResponseEntity<ApiResponse> registerOrUpdate(@RequestBody RegistrationRequest req) {
@@ -153,7 +180,7 @@ public class AuthController {
                     return this.conflict("Mobile number already registered.");
                 }
                 User user = this.updateExisting(req);
-                String token = this.jwtUtil.generateToken(user.getUsername());
+                String token = this.generateJwtForUser(user);
                 UserResponse body = this.buildUserResponse(user, token);
                 return ResponseEntity.ok(new ApiResponse("success", "Customer profile updated successfully", body));
             }
@@ -168,7 +195,7 @@ public class AuthController {
                 return this.conflict("Mobile number already registered.");
             }
             User user = isNewRegistration ? this.createNew(req) : this.updateExisting(req);
-            String token = this.jwtUtil.generateToken(user.getUsername());
+            String token = this.generateJwtForUser(user);
             UserResponse body = this.buildUserResponse(user, token);
             if (isNewRegistration) {
                 this.assignFreeMembership(user);
@@ -547,7 +574,7 @@ public class AuthController {
                 }
                 if (Role.CUSTOMER.equals(req.getRole())) {
                     User user;
-                    Optional<User> opt = this.userRepository.findByMobileNoAndRole(req.getMobileNo(), Role.CUSTOMER);
+                    Optional<User> opt = this.safeFindByMobileNoAndRole(req.getMobileNo(), Role.CUSTOMER);
                     boolean firstTime = false;
                     if (opt.isPresent()) {
                         user = opt.get();
@@ -567,14 +594,14 @@ public class AuthController {
                         this.customerService.save(c);
                     }
                     this.authenticateSession(user, request);
-                    String token = this.jwtUtil.generateToken(user.getUsername());
+                    String token = this.generateJwtForUser(user);
                     this.attachJwtCookie(token, request, httpResponse);
                     UserResponse body = this.buildUserResponse(user, token);
                     body.setNewUser(firstTime);
                     return ResponseEntity.ok(new ApiResponse("success",
                             firstTime ? "Customer registered and logged in" : "Login successful", body));
                 }
-                Optional<User> found = this.userRepository.findByMobileNoAndRole(req.getMobileNo(), req.getRole());
+                Optional<User> found = this.safeFindByMobileNoAndRole(req.getMobileNo(), req.getRole());
                 if (!found.isPresent()) {
                     return this.unauthorized("User not registered for this role. Please register first.");
                 }
@@ -585,7 +612,7 @@ public class AuthController {
                     }
                 }
                 this.authenticateSession(user, request);
-                String token = this.jwtUtil.generateToken(user.getUsername());
+                String token = this.generateJwtForUser(user);
                 this.attachJwtCookie(token, request, httpResponse);
                 UserResponse response = this.buildUserResponse(user, token);
                 this.populateMembershipStatus(response, user);
@@ -593,21 +620,21 @@ public class AuthController {
             }
             if (req.getUsername() != null && req.getPassword() != null) {
                 String inputUsername = req.getUsername().trim();
-                Optional<User> found = this.userRepository.findByUsernameAndRole(inputUsername, req.getRole());
+                Optional<User> found = this.safeFindByUsernameAndRole(inputUsername, req.getRole());
                 if (!found.isPresent()) {
-                    found = this.userRepository.findByUsernameAndRole(inputUsername.toLowerCase(), req.getRole());
+                    found = this.safeFindByUsernameAndRole(inputUsername.toLowerCase(), req.getRole());
                 }
                 if (!found.isPresent()) {
-                    found = this.userRepository.findByUsernameAndRole(
+                    found = this.safeFindByUsernameAndRole(
                             Character.toUpperCase(inputUsername.charAt(0))
                                     + (inputUsername.length() > 1 ? inputUsername.substring(1).toLowerCase() : ""),
                             req.getRole());
                 }
                 if (!found.isPresent()
                         && ("admin".equalsIgnoreCase(inputUsername) || "kamke".equalsIgnoreCase(inputUsername))) {
-                    found = this.userRepository.findByUsernameAndRole("Kamke", req.getRole());
+                    found = this.safeFindByUsernameAndRole("Kamke", req.getRole());
                     if (!found.isPresent()) {
-                        found = this.userRepository.findByUsernameAndRole("admin", req.getRole());
+                        found = this.safeFindByUsernameAndRole("admin", req.getRole());
                     }
                 }
                 if (!found.isPresent()) {
@@ -631,7 +658,7 @@ public class AuthController {
                     }
                 }
                 this.authenticateSession(user, request);
-                String token = this.jwtUtil.generateToken(user.getUsername());
+                String token = this.generateJwtForUser(user);
                 this.attachJwtCookie(token, request, httpResponse);
                 UserResponse response = this.buildUserResponse(user, token);
                 this.populateMembershipStatus(response, user);
@@ -702,7 +729,7 @@ public class AuthController {
                 session.setAttribute("adminMfaAuthenticated", Boolean.TRUE);
                 session.setAttribute("adminUserId", user.getId());
             }
-            String token = jwtUtil.generateToken(user.getUsername());
+            String token = generateJwtForUser(user);
             attachJwtCookie(token, request, httpResponse);
             UserResponse userResponse = buildUserResponse(user, token);
             Map<String, Object> response = new java.util.HashMap<>();
@@ -866,6 +893,28 @@ public class AuthController {
             }
         }
         return res;
+    }
+
+    private String generateJwtForUser(User user) {
+        if (user == null) {
+            return null;
+        }
+        String roleName = user.getRole() != null ? user.getRole().name() : null;
+        String token = this.jwtUtil.generateToken(user.getUsername(), user.getId(), roleName);
+        if (token == null) {
+            token = this.jwtUtil.generateToken(user.getUsername());
+        }
+        return token;
+    }
+
+    private Optional<User> safeFindByUsernameAndRole(String username, Role role) {
+        Optional<User> first = this.userRepository.findFirstByUsernameAndRoleOrderByIdDesc(username, role);
+        return first.isPresent() ? first : this.userRepository.findByUsernameAndRole(username, role);
+    }
+
+    private Optional<User> safeFindByMobileNoAndRole(String mobileNo, Role role) {
+        Optional<User> first = this.userRepository.findFirstByMobileNoAndRoleOrderByIdDesc(mobileNo, role);
+        return first.isPresent() ? first : this.userRepository.findByMobileNoAndRole(mobileNo, role);
     }
 
     private ResponseEntity<ApiResponse> unauthorized(String msg) {

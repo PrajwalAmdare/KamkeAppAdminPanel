@@ -157,6 +157,7 @@ class MembershipServiceTest {
         UserMembership first = membership(100L);
         when(membershipRepository.findById(100L)).thenReturn(Optional.of(first));
         when(membershipRepository.hasSuccessfulPaidMembership(1L)).thenReturn(false);
+        when(membershipRepository.findActive(1L)).thenReturn(Optional.of(first));
 
         service.onPaymentConfirmed(1L, 100L);
         String code = user.getReferralCode();
@@ -192,6 +193,38 @@ class MembershipServiceTest {
 
         assertThat(info.getPlan()).isEqualTo(PlanType.ACTIVE);
         assertThat(info.getExpiresAt()).isNotNull();
+    }
+
+    @Test
+    void manufacturerAndSellerCanUseAllRolesActiveMembershipPlan() {
+        User manufacturer = new User();
+        manufacturer.setId(2L);
+        manufacturer.setRole(Role.MANUFACTURER);
+        MembershipPlan allRolesPlan = new MembershipPlan("ALL", "Active Membership", "Paid membership", 150.0, 30);
+        allRolesPlan.setId(51L);
+
+        when(userRepository.findById(2L)).thenReturn(Optional.of(manufacturer));
+        when(membershipRepository.hasSuccessfulPaidMembership(2L)).thenReturn(false);
+        when(planRepository.findById(51L)).thenReturn(Optional.of(allRolesPlan));
+        when(planRepository.findByPlanFor("MANUFACTURER")).thenReturn(java.util.Collections.emptyList());
+        when(planRepository.findByPlanFor("ALL")).thenReturn(Arrays.asList(allRolesPlan));
+        when(razorpay.createOrder(2L, 15000L)).thenReturn("order_mfg_150");
+
+        service.initiate(2L, null, 1, 51L, Role.MANUFACTURER);
+        service.initiate(2L, null, 1, null, Role.MANUFACTURER);
+
+        verify(razorpay, org.mockito.Mockito.times(2)).createOrder(eq(2L), eq(15000L));
+    }
+
+    @Test
+    void walletActivationRejectsFreeMembershipPlan() {
+        MembershipPlan freePlan = new MembershipPlan("ALL", "Free Membership", "Free plan", 0.0, 0);
+        freePlan.setId(99L);
+        when(planRepository.findById(99L)).thenReturn(Optional.of(freePlan));
+
+        assertThatThrownBy(() -> service.activateWithWallet(1L, 99L, null))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("not available as a paid membership");
     }
 
     private UserMembership membership(Long id) {

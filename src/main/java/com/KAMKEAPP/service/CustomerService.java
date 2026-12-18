@@ -66,7 +66,8 @@ public class CustomerService {
     }
 
     public Optional<Customer> findByUsername(String username) {
-        return this.customerRepository.findByUsername(username);
+        Optional<Customer> first = this.customerRepository.findFirstByUsernameOrderByIdDesc(username);
+        return first.isPresent() ? first : this.customerRepository.findByUsername(username);
     }
 
     public long count() {

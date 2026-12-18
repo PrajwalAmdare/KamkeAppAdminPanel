@@ -20,6 +20,8 @@ public interface UserMembershipRepository
 extends JpaRepository<UserMembership, Long> {
     public Optional<UserMembership> findByOrderId(String var1);
 
+    public Optional<UserMembership> findFirstByOrderIdOrderByIdDesc(String orderId);
+
     public boolean existsByUserIdAndRole(Long var1, Role var2);
 
     public Optional<UserMembership> findTopByUserIdAndRoleOrderByIdDesc(Long var1, Role var2);
@@ -28,7 +30,11 @@ extends JpaRepository<UserMembership, Long> {
 
     public Optional<UserMembership> findByPaymentId(String var1);
 
+    public Optional<UserMembership> findFirstByPaymentIdOrderByIdDesc(String paymentId);
+
     public Optional<UserMembership> findBySubscriptionId(String subscriptionId);
+
+    public Optional<UserMembership> findFirstBySubscriptionIdOrderByIdDesc(String subscriptionId);
 
     public boolean existsByMobileNoAndRole(String var1, Role var2);
 

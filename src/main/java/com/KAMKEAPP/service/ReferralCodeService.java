@@ -6,6 +6,7 @@ import com.KAMKEAPP.model.ServiceProvider;
 import com.KAMKEAPP.model.User;
 import com.KAMKEAPP.repo.SellerRepository;
 import com.KAMKEAPP.repo.ServiceProviderRepository;
+import com.KAMKEAPP.repo.UserMembershipRepository;
 import com.KAMKEAPP.repo.UserRepository;
 import java.security.SecureRandom;
 import java.util.HashSet;
@@ -27,6 +28,7 @@ public class ReferralCodeService {
 
     private final UserRepository userRepository;
     private final AppSettingService appSettingService;
+    private final UserMembershipRepository membershipRepository;
     private final ServiceProviderRepository serviceProviderRepository;
     private final SellerRepository sellerRepository;
     private final SecureRandom secureRandom = new SecureRandom();
@@ -34,10 +36,12 @@ public class ReferralCodeService {
     @Autowired
     public ReferralCodeService(UserRepository userRepository,
                                AppSettingService appSettingService,
+                               UserMembershipRepository membershipRepository,
                                ServiceProviderRepository serviceProviderRepository,
                                SellerRepository sellerRepository) {
         this.userRepository = userRepository;
         this.appSettingService = appSettingService;
+        this.membershipRepository = membershipRepository;
         this.serviceProviderRepository = serviceProviderRepository;
         this.sellerRepository = sellerRepository;
     }
@@ -76,11 +80,19 @@ public class ReferralCodeService {
             return user.getReferralCode().trim().toUpperCase();
         }
 
+        if (!isEligiblePartnerRole(user.getRole()) || !membershipRepository.findActive(userId).isPresent()) {
+            throw new IllegalStateException("An active paid package is required to generate a referral code.");
+        }
+
         String newCode = generateUniqueReferralCode();
         user.setReferralCode(newCode);
         userRepository.save(user);
         log.info("Generated new referral code {} for user {}", newCode, userId);
         return newCode;
+    }
+
+    private boolean isEligiblePartnerRole(Role role) {
+        return role == Role.SERVICE_PROVIDER || role == Role.SELLER || role == Role.MANUFACTURER;
     }
 
     /**
@@ -305,12 +317,18 @@ public class ReferralCodeService {
             return "Kamke Official Admin";
         }
         if (owner.getRole() == Role.SERVICE_PROVIDER && owner.getMobileNo() != null && serviceProviderRepository != null) {
-            Optional<ServiceProvider> sp = serviceProviderRepository.findByMobileNo(owner.getMobileNo());
+            Optional<ServiceProvider> sp = serviceProviderRepository.findFirstByMobileNoOrderByIdDesc(owner.getMobileNo());
+            if (!sp.isPresent()) {
+                sp = serviceProviderRepository.findByMobileNo(owner.getMobileNo());
+            }
             if (sp.isPresent() && sp.get().getProviderName() != null && !sp.get().getProviderName().trim().isEmpty()) {
                 return sp.get().getProviderName().trim();
             }
         } else if (owner.getRole() == Role.SELLER && owner.getMobileNo() != null && sellerRepository != null) {
-            Optional<Seller> sl = sellerRepository.findByMobileNo(owner.getMobileNo());
+            Optional<Seller> sl = sellerRepository.findFirstByMobileNoOrderByIdDesc(owner.getMobileNo());
+            if (!sl.isPresent()) {
+                sl = sellerRepository.findByMobileNo(owner.getMobileNo());
+            }
             if (sl.isPresent() && sl.get().getShopName() != null && !sl.get().getShopName().trim().isEmpty()) {
                 return sl.get().getShopName().trim();
             }

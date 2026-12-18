@@ -22,7 +22,11 @@ public interface SellerRepository
 extends JpaRepository<Seller, Long> {
     public Optional<Seller> findByUsername(String var1);
 
+    public Optional<Seller> findFirstByUsernameOrderByIdDesc(String username);
+
     public Optional<Seller> findByMobileNo(String var1);
+
+    public Optional<Seller> findFirstByMobileNoOrderByIdDesc(String mobileNo);
 
     public long countByFlag(boolean var1);
 

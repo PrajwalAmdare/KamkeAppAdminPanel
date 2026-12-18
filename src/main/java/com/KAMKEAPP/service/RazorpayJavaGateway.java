@@ -6,11 +6,15 @@ import com.razorpay.RazorpayClient;
 import com.razorpay.Subscription;
 import java.util.UUID;
 import org.json.JSONObject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 @Component
 public class RazorpayJavaGateway implements RazorpayGateway {
+    private static final Logger log = LoggerFactory.getLogger(RazorpayJavaGateway.class);
+
     @Value("${razorpay.key_id}")
     private String keyId;
 
@@ -20,24 +24,39 @@ public class RazorpayJavaGateway implements RazorpayGateway {
     @Override
     public String createOrder(Long userId, long amountPaise) {
         requireCredentials();
+        if (amountPaise < 100L) {
+            throw new IllegalArgumentException("Razorpay order amount must be at least 100 paise (₹1).");
+        }
         try {
-            RazorpayClient client = new RazorpayClient(keyId, keySecret);
+            RazorpayClient client = new RazorpayClient(keyId.trim(), keySecret.trim());
             JSONObject request = new JSONObject();
             request.put("amount", amountPaise);
             request.put("currency", "INR");
-            request.put("receipt", "membership_" + userId + "_" + UUID.randomUUID().toString().substring(0, 12));
+            String receipt = "membership_" + userId + "_" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
+            if (receipt.length() > 40) {
+                receipt = receipt.substring(0, 40);
+            }
+            request.put("receipt", receipt);
             Order order = client.orders.create(request);
             return (String) order.get("id");
         } catch (Exception exception) {
-            throw new IllegalStateException("Unable to create Razorpay membership order.", exception);
+            log.error("Razorpay order creation failed for userId={}, amountPaise={}: {}", userId, amountPaise, exception.getMessage(), exception);
+            String detail = exception.getMessage() != null ? exception.getMessage().trim() : "";
+            String message = detail.isEmpty()
+                    ? "Unable to create Razorpay membership order."
+                    : "Unable to create Razorpay membership order: " + detail;
+            throw new IllegalStateException(message, exception);
         }
     }
 
     @Override
     public String createSubscription(Long userId, long monthlyAmountPaise, int totalCycles) {
         requireCredentials();
+        if (monthlyAmountPaise < 100L) {
+            throw new IllegalArgumentException("Razorpay subscription amount must be at least 100 paise (₹1).");
+        }
         try {
-            RazorpayClient client = new RazorpayClient(keyId, keySecret);
+            RazorpayClient client = new RazorpayClient(keyId.trim(), keySecret.trim());
             JSONObject item = new JSONObject();
             item.put("name", "Kamke Active Membership");
             item.put("amount", monthlyAmountPaise);
@@ -58,7 +77,12 @@ public class RazorpayJavaGateway implements RazorpayGateway {
             Subscription subscription = client.subscriptions.create(subscriptionRequest);
             return (String) subscription.get("id");
         } catch (Exception exception) {
-            throw new IllegalStateException("Unable to create Razorpay membership subscription.", exception);
+            log.error("Razorpay subscription creation failed for userId={}, monthlyAmountPaise={}: {}", userId, monthlyAmountPaise, exception.getMessage(), exception);
+            String detail = exception.getMessage() != null ? exception.getMessage().trim() : "";
+            String message = detail.isEmpty()
+                    ? "Unable to create Razorpay membership subscription."
+                    : "Unable to create Razorpay membership subscription: " + detail;
+            throw new IllegalStateException(message, exception);
         }
     }
 

@@ -35,14 +35,20 @@ public class NotificationController {
     @Autowired
     private DeviceTokenRepository deviceTokenRepository;
 
+    @Autowired(required = false)
+    private com.KAMKEAPP.service.UserResolutionService userResolutionService;
+
     private User resolveUser(Authentication auth, Long userIdParam) {
+        if (userResolutionService != null) {
+            return userResolutionService.resolveForRequest(auth, userIdParam, null, false);
+        }
         if (userIdParam != null) {
             return userRepository.findById(userIdParam)
                     .orElseThrow(() -> new IllegalArgumentException("User not found with id: " + userIdParam));
         }
         if (auth != null && auth.getName() != null) {
-            return userRepository.findByUsername(auth.getName())
-                    .orElseGet(() -> userRepository.findByMobileNo(auth.getName())
+            return userRepository.findFirstByUsernameOrderByIdDesc(auth.getName())
+                    .orElseGet(() -> userRepository.findFirstByMobileNoOrderByIdDesc(auth.getName())
                             .orElseThrow(() -> new IllegalArgumentException("Authenticated user not found: " + auth.getName())));
         }
         throw new IllegalArgumentException("Authentication or userId is required.");

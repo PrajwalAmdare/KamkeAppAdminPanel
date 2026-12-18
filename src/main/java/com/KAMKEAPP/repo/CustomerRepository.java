@@ -18,7 +18,11 @@ public interface CustomerRepository
 extends JpaRepository<Customer, Long> {
     public Optional<Customer> findByUsername(String var1);
 
+    public Optional<Customer> findFirstByUsernameOrderByIdDesc(String username);
+
     public Optional<Customer> findByMobileNo(String var1);
+
+    public Optional<Customer> findFirstByMobileNoOrderByIdDesc(String mobileNo);
 
     public List<Customer> findAllByOrderByCreatedAtDesc();
 

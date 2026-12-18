@@ -55,6 +55,7 @@ public class AdminMfaWebConfiguration implements WebMvcConfigurer {
                         "/api/admin/getSellerType",
                         "/api/admin/getQualification",
                         "/api/admin/getAllMembershipPlansByPlanFor",
+                        "/api/admin/getAllMembershipsPlansByPlanFor",
                         "/api/admin/getMembershipByService/**",
                         "/api/admin/getworkIsForbyProviderFor/**",
                         "/api/admin/getInstallmentWorkbyProviderFor/**",

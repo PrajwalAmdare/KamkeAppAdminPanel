@@ -253,7 +253,7 @@ public class AdminPartnerController {
             Authentication auth,
             HttpServletRequest request,
             @RequestParam(required = false) Long id,
-            @PathVariable(required = false) Long idInPath) {
+            @PathVariable(value = "id", required = false) Long idInPath) {
         try {
             Long effectiveId = id != null ? id : idInPath;
             if (effectiveId == null) {
@@ -273,7 +273,7 @@ public class AdminPartnerController {
             Authentication auth,
             HttpServletRequest request,
             @RequestParam(required = false) Long id,
-            @PathVariable(required = false) Long idInPath) {
+            @PathVariable(value = "id", required = false) Long idInPath) {
         try {
             Long effectiveId = id != null ? id : idInPath;
             if (effectiveId == null) {
@@ -293,7 +293,7 @@ public class AdminPartnerController {
             Authentication auth,
             HttpServletRequest request,
             @RequestParam(required = false) Long id,
-            @PathVariable(required = false) Long idInPath) {
+            @PathVariable(value = "id", required = false) Long idInPath) {
         try {
             Long effectiveId = id != null ? id : idInPath;
             if (effectiveId == null) {

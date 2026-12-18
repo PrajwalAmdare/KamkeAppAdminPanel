@@ -81,6 +81,14 @@ public class PromotionalPartnerService {
         return (code != null ? code : "KAMKEADMIN").toUpperCase();
     }
 
+    public boolean isEligiblePartnerRole(Role role) {
+        return role == Role.SERVICE_PROVIDER || role == Role.SELLER || role == Role.MANUFACTURER;
+    }
+
+    public boolean hasActivePaidPackage(Long userId) {
+        return userId != null && membershipRepository.findActive(userId).isPresent();
+    }
+
     /**
      * Comprehensive validation of a referral code for a prospective or existing user.
      */
@@ -148,12 +156,18 @@ public class PromotionalPartnerService {
             return "N/A";
         }
         if (owner.getRole() == Role.SERVICE_PROVIDER && owner.getMobileNo() != null) {
-            Optional<ServiceProvider> sp = serviceProviderRepository.findByMobileNo(owner.getMobileNo());
+            Optional<ServiceProvider> sp = serviceProviderRepository.findFirstByMobileNoOrderByIdDesc(owner.getMobileNo());
+            if (!sp.isPresent()) {
+                sp = serviceProviderRepository.findByMobileNo(owner.getMobileNo());
+            }
             if (sp.isPresent() && sp.get().getProviderName() != null && !sp.get().getProviderName().trim().isEmpty()) {
                 return sp.get().getProviderName().trim();
             }
         } else if (owner.getRole() == Role.SELLER && owner.getMobileNo() != null) {
-            Optional<Seller> sl = sellerRepository.findByMobileNo(owner.getMobileNo());
+            Optional<Seller> sl = sellerRepository.findFirstByMobileNoOrderByIdDesc(owner.getMobileNo());
+            if (!sl.isPresent()) {
+                sl = sellerRepository.findByMobileNo(owner.getMobileNo());
+            }
             if (sl.isPresent() && sl.get().getShopName() != null && !sl.get().getShopName().trim().isEmpty()) {
                 return sl.get().getShopName().trim();
             }
@@ -213,16 +227,22 @@ public class PromotionalPartnerService {
      */
     @Transactional
     public void assignReferralCodeIfEligible(User user, UserMembership membership) {
-        if (user == null || membership == null) {
+        if (user == null || user.getId() == null || membership == null) {
             return;
         }
-        if (user.getRole() != Role.SERVICE_PROVIDER) {
+        if (!isEligiblePartnerRole(user.getRole())) {
             return;
         }
         if (user.getReferralCode() != null && !user.getReferralCode().trim().isEmpty()) {
             return;
         }
-        if (!"ACTIVE".equalsIgnoreCase(membership.getStatus())) {
+        Optional<UserMembership> activePaidMembership = membershipRepository.findActive(user.getId());
+        if (!"ACTIVE".equalsIgnoreCase(membership.getStatus())
+                || membership.isFreeTrial()
+                || membership.getAmountPaid() <= 0
+                || !activePaidMembership.isPresent()
+                || (membership.getId() != null
+                        && !membership.getId().equals(activePaidMembership.get().getId()))) {
             return;
         }
         String code = generateUniqueReferralCode();

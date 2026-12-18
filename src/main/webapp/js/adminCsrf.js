@@ -15,8 +15,41 @@
             && !headers.has("Authorization");
     }
 
+    let loadCsrfToken = null;
     if (window.fetch) {
         const originalFetch = window.fetch.bind(window);
+        let csrfTokenPromise = null;
+
+        loadCsrfToken = function () {
+            if (!csrfTokenPromise) {
+                const csrfPath = window.location.pathname.startsWith("/KAMKEAPP/")
+                    || window.location.pathname === "/KAMKEAPP"
+                    ? "/KAMKEAPP/api/auth/csrf"
+                    : "/api/auth/csrf";
+                const csrfUrl = new URL(csrfPath, window.location.origin);
+                csrfTokenPromise = originalFetch(csrfUrl, { credentials: "same-origin" })
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error(`CSRF bootstrap failed with HTTP ${response.status}`);
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        const token = readCsrfToken() || data.token;
+                        if (!token) {
+                            throw new Error("CSRF bootstrap returned no token");
+                        }
+                        csrfTokenPromise = null;
+                        return token;
+                    })
+                    .catch(error => {
+                        csrfTokenPromise = null;
+                        throw error;
+                    });
+            }
+            return csrfTokenPromise;
+        };
+
         window.fetch = function (input, init) {
             const request = new Request(input, init || {});
             const headers = new Headers(request.headers);
@@ -24,10 +57,16 @@
                 const token = readCsrfToken();
                 if (token) {
                     headers.set("X-XSRF-TOKEN", token);
+                    return originalFetch(new Request(request, { headers }));
                 }
+                return loadCsrfToken().then(token => {
+                    headers.set("X-XSRF-TOKEN", token);
+                    return originalFetch(new Request(request, { headers }));
+                });
             }
             return originalFetch(new Request(request, { headers }));
         };
+
     }
 
     const xhrPrototype = XMLHttpRequest.prototype;
@@ -64,6 +103,20 @@
             const token = readCsrfToken();
             if (token) {
                 originalSetRequestHeader.call(this, "X-XSRF-TOKEN", token);
+                return originalSend.apply(this, arguments);
+            }
+            const xhr = this;
+            const sendArguments = arguments;
+            const loadToken = loadCsrfToken;
+            if (loadToken) {
+                loadToken().then(token => {
+                    originalSetRequestHeader.call(xhr, "X-XSRF-TOKEN", token);
+                    originalSend.apply(xhr, sendArguments);
+                }).catch(error => {
+                    console.error("Could not initialize the admin CSRF token.", error);
+                    originalSend.apply(xhr, sendArguments);
+                });
+                return;
             }
         }
         return originalSend.apply(this, arguments);

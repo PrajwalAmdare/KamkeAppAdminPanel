@@ -174,7 +174,10 @@ public class AdminController {
         }
     }
 
-    @GetMapping(value = { "/getAllMembershipPlansByPlanFor" })
+    @GetMapping(value = {
+            "/getAllMembershipPlansByPlanFor",
+            "/getAllMembershipsPlansByPlanFor"
+    })
     @PreAuthorize(value = "permitAll()")
     public ResponseEntity<List<MembershipPlan>> getPlans(@RequestParam(required = false) String planFor) {
         if (planFor == null || planFor.trim().isEmpty()) {
@@ -197,7 +200,7 @@ public class AdminController {
 
     @PostMapping(value = { "/saveOrUpdateMembershipPlan" })
     public ApiResponse saveOrUpdatePlan(@RequestBody MembershipPlan plan) {
-        if (plan.getId() == null) {
+        if (plan.getId() == null || plan.getId() <= 0) {
             this.userService.savePlan(plan);
             return new ApiResponse("success", "Membership plan saved successfully.", null);
         }
@@ -217,10 +220,13 @@ public class AdminController {
         try {
             boolean deleted = this.userService.deletePlan(id);
             if (!deleted) {
-                return ResponseEntity.status(HttpStatus.OK)
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
                         .body(new ApiResponse("error", "Membership plan not found.", null));
             }
             return ResponseEntity.ok(new ApiResponse("success", "Membership plan deleted successfully.", null));
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(new ApiResponse("error", e.getMessage(), null));
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -700,10 +706,17 @@ public class AdminController {
     }
 
     @PostMapping(value = { "/saveSkills" })
-    public ResponseEntity<ApiResponse> saveSkill(@RequestBody Skills skill) {
+    public ResponseEntity<ApiResponse> saveSkill(@RequestBody Map<String, Object> payload) {
         try {
+            Skills skill = new Skills();
+            skill.setSkillName(requiredPayloadText(payload, "skillName"));
+            skill.setProviderFor(requiredPayloadText(payload, "providerFor"));
+            skill.setTypeOfProfession(requiredProfession(payload));
+            skill.setService(requiredService(payload));
             Skills savedSkill = this.userService.saveSkill(skill);
             return ResponseEntity.ok(new ApiResponse("success", "Skill saved successfully", savedSkill));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(new ApiResponse("error", e.getMessage(), null));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(new ApiResponse("error", "Failed to save skill", null));
@@ -745,13 +758,20 @@ public class AdminController {
     }
 
     @PostMapping(value = { "/saveExpertise" })
-    public ResponseEntity<ApiResponse> saveExpertise(@RequestBody Expertise expertise) {
+    public ResponseEntity<ApiResponse> saveExpertise(@RequestBody Map<String, Object> payload) {
         try {
+            Expertise expertise = new Expertise();
+            expertise.setExpertiseName(requiredPayloadText(payload, "expertiseName"));
+            expertise.setProviderFor(requiredPayloadText(payload, "providerFor"));
+            expertise.setTypeOfProfession(requiredProfession(payload));
+            expertise.setService(requiredService(payload));
             Expertise savedExpertise = this.userService.saveExpertise(expertise);
             return ResponseEntity.ok(new ApiResponse("success", "Expertise saved successfully", savedExpertise));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(new ApiResponse("error", e.getMessage(), null));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new ApiResponse("error", "Failed to save skill", null));
+                    .body(new ApiResponse("error", "Failed to save expertise", null));
         }
     }
 
@@ -800,10 +820,17 @@ public class AdminController {
     }
 
     @PostMapping(value = { "/saveMembership" })
-    public ResponseEntity<ApiResponse> saveMemberShip(@RequestBody MemberShip membership) {
+    public ResponseEntity<ApiResponse> saveMemberShip(@RequestBody Map<String, Object> payload) {
         try {
+            MemberShip membership = new MemberShip();
+            membership.setMemberShipName(requiredPayloadText(payload, "memberShipName"));
+            membership.setProviderFor(requiredPayloadText(payload, "providerFor"));
+            membership.setTypeOfProfession(requiredProfession(payload));
+            membership.setService(requiredService(payload));
             MemberShip savedmember = this.userService.saveMembership(membership);
             return ResponseEntity.ok(new ApiResponse("success", "MemberShip saved successfully", savedmember));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(new ApiResponse("error", e.getMessage(), null));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(new ApiResponse("error", "Failed to save MemberShip", null));
@@ -873,8 +900,8 @@ public class AdminController {
         }
     }
 
+    @PreAuthorize("permitAll()")
     @GetMapping(value = { "/getworkIsForbyProviderFor/{providerFor}" })
-    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse> getByProfessionWorkIsFor(@PathVariable String providerFor) {
         List<WorkIsFor> result = this.userService.getAllForProfessionWorkIsFor(providerFor);
         return ResponseEntity.ok(new ApiResponse("success", "Data fetched successfully", result));
@@ -921,8 +948,8 @@ public class AdminController {
         }
     }
 
+    @PreAuthorize("permitAll()")
     @GetMapping(value = { "/getInstallmentWorkbyProviderFor/{providerFor}" })
-    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse> getByProfessionInstallmentWork(@PathVariable String providerFor) {
         List<InstallationWork> result = this.userService.getAllForProfessionInstallmentWork(providerFor);
         return ResponseEntity.ok(new ApiResponse("success", "Data fetched successfully", result));
@@ -968,8 +995,8 @@ public class AdminController {
         }
     }
 
+    @PreAuthorize("permitAll()")
     @GetMapping(value = { "/getRepairingWorkbyProviderFor/{providerFor}" })
-    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse> getByProfessionRepairingWork(@PathVariable String providerFor) {
         List<RepairingWork> result = this.userService.getAllForProfessionRepairingWork(providerFor);
         return ResponseEntity.ok(new ApiResponse("success", "Data fetched successfully", result));
@@ -1015,8 +1042,8 @@ public class AdminController {
         }
     }
 
+    @PreAuthorize("permitAll()")
     @GetMapping(value = { "/getConsultancybyProviderFor/{providerFor}" })
-    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse> getByProfessionConsultancy(@PathVariable String providerFor) {
         List<Consultancy> result = this.userService.getAllForProfessionConsultancy(providerFor);
         return ResponseEntity.ok(new ApiResponse("success", "Data fetched successfully", result));

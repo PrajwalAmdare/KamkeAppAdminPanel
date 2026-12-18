@@ -73,7 +73,27 @@ extends OncePerRequestFilter {
         }
         if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
             try {
-                userDetails = this.userDetailsService.loadUserByUsername(username);
+                Long tokenUserId = null;
+                String tokenRole = null;
+                try {
+                    tokenUserId = this.jwtUtil.extractUserId(token);
+                    tokenRole = this.jwtUtil.extractRole(token);
+                } catch (Exception ignored) {
+                }
+
+                userDetails = null;
+                if (tokenUserId != null) {
+                    userDetails = this.userDetailsService.loadUserById(tokenUserId);
+                }
+                if (userDetails == null && tokenRole != null) {
+                    try {
+                        userDetails = this.userDetailsService.loadUserByUsernameAndRole(username, Role.valueOf(tokenRole));
+                    } catch (Exception ignored) {
+                    }
+                }
+                if (userDetails == null) {
+                    userDetails = this.userDetailsService.loadUserByUsername(username);
+                }
                 if (this.jwtUtil.validateToken(token, userDetails)) {
                     UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
                     authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));

@@ -52,7 +52,8 @@ public class SellerService {
         if (this.sellerRepository.findByEmail(seller.getEmail()).isPresent()) {
             throw new RuntimeException("Email already in use!");
         }
-        if (this.sellerRepository.findByMobileNo(seller.getMobileNo()).isPresent()) {
+        Optional<Seller> existingMobile = this.sellerRepository.findFirstByMobileNoOrderByIdDesc(seller.getMobileNo());
+        if (existingMobile.isPresent() || this.sellerRepository.findByMobileNo(seller.getMobileNo()).isPresent()) {
             throw new RuntimeException("Mobile number already in use!");
         }
         return (Seller)this.sellerRepository.save(seller);
@@ -85,7 +86,8 @@ public class SellerService {
     }
 
     public Optional<Seller> findByUsername(String username) {
-        return this.sellerRepository.findByUsername(username);
+        Optional<Seller> first = this.sellerRepository.findFirstByUsernameOrderByIdDesc(username);
+        return first.isPresent() ? first : this.sellerRepository.findByUsername(username);
     }
 
     public void save(Seller seller) {
@@ -107,7 +109,7 @@ public class SellerService {
     public List<ProductDTO> getAllSellersWithProducts() {
         List<SellerProduct> products = this.sellerProductRepository.findAll();
         return products.stream().map(product -> {
-            Optional<Seller> optionalSeller = this.sellerRepository.findByUsername(product.getUsername());
+            Optional<Seller> optionalSeller = findByUsername(product.getUsername());
             ProductDTO productDTO = new ProductDTO();
             productDTO.setId(product.getId());
             productDTO.setUsername(product.getUsername());
@@ -150,7 +152,7 @@ public class SellerService {
 
     @Transactional
     public List<SellerProduct> saveSellerProducts(List<SellerProduct> products, String sellerUsername) {
-        Seller seller = this.sellerRepository.findByUsername(sellerUsername).orElseThrow(() -> new IllegalArgumentException("Seller '" + sellerUsername + "' not found."));
+        Seller seller = findByUsername(sellerUsername).orElseThrow(() -> new IllegalArgumentException("Seller '" + sellerUsername + "' not found."));
         HashSet<String> seenInRequest = new HashSet<String>();
         for (SellerProduct p2 : products) {
             String model = Optional.ofNullable(p2.getModelNumber()).orElse("").trim();
@@ -257,7 +259,7 @@ public class SellerService {
             dto.setUnits(product.getUnits());
             dto.setMsq(product.getMsq());
             dto.setMadeInCountry(product.getMadeInCountry());
-            this.sellerRepository.findByUsername(product.getUsername()).ifPresent(seller -> {
+            findByUsername(product.getUsername()).ifPresent(seller -> {
                 SellerDTO sellerDTO = new SellerDTO();
                 sellerDTO.setId(seller.getId());
                 sellerDTO.setUsername(seller.getUsername());

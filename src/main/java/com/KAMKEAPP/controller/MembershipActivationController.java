@@ -11,6 +11,7 @@ import com.KAMKEAPP.service.ReferralLedgerService;
 import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
@@ -22,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/membership")
-@org.springframework.security.access.prepost.PreAuthorize("hasAnyAuthority('SERVICE_PROVIDER', 'ROLE_SERVICE_PROVIDER', 'ADMIN', 'ROLE_ADMIN', 'SELLER', 'ROLE_SELLER')")
+@org.springframework.security.access.prepost.PreAuthorize("hasAnyAuthority('SERVICE_PROVIDER', 'ROLE_SERVICE_PROVIDER', 'ADMIN', 'ROLE_ADMIN', 'SELLER', 'ROLE_SELLER', 'MANUFACTURER', 'ROLE_MANUFACTURER')")
 public class MembershipActivationController {
 
     @Autowired
@@ -40,20 +41,54 @@ public class MembershipActivationController {
     @Autowired
     private ReferralLedgerService referralLedgerService;
 
+    @Autowired(required = false)
+    private com.KAMKEAPP.service.UserResolutionService userResolutionService;
+
     @Value("${razorpay.key_id:}")
     private String razorpayKeyId;
 
-    private User resolveUser(Authentication auth, Long userIdParam) {
+    private User resolveUser(Authentication auth, Long userIdParam, Role requestedRole) {
+        if (userResolutionService != null) {
+            return userResolutionService.resolveForRequest(auth, userIdParam, requestedRole, false);
+        }
+        if (auth != null && auth.getName() != null) {
+            Optional<User> authUser = safeFindUserByPrincipal(auth.getName(), requestedRole);
+            if (authUser.isPresent() && (userIdParam == null || userIdParam.equals(authUser.get().getId()))) {
+                return authUser.get();
+            }
+        }
         if (userIdParam != null) {
             return userRepository.findById(userIdParam)
                     .orElseThrow(() -> new IllegalArgumentException("User not found with id: " + userIdParam));
         }
         if (auth != null && auth.getName() != null) {
-            return userRepository.findByUsername(auth.getName())
-                    .orElseGet(() -> userRepository.findByMobileNo(auth.getName())
-                            .orElseThrow(() -> new IllegalArgumentException("User not found: " + auth.getName())));
+            return safeFindUserByPrincipal(auth.getName(), requestedRole)
+                    .orElseThrow(() -> new IllegalArgumentException("User not found: " + auth.getName()));
         }
         throw new IllegalArgumentException("Authentication or userId is required.");
+    }
+
+    private Optional<User> safeFindUserByPrincipal(String principal, Role role) {
+        if (role != null) {
+            Optional<User> byRole = userRepository.findFirstByUsernameAndRoleOrderByIdDesc(principal, role);
+            if (byRole.isPresent()) {
+                return byRole;
+            }
+            Optional<User> byMobileRole = userRepository.findFirstByMobileNoAndRoleOrderByIdDesc(principal, role);
+            if (byMobileRole.isPresent()) {
+                return byMobileRole;
+            }
+        }
+        java.util.List<User> byUser = userRepository.findAllByUsername(principal);
+        if (byUser != null && !byUser.isEmpty()) {
+            return Optional.of(byUser.get(0));
+        }
+        java.util.List<User> byMobile = userRepository.findAllByMobileNo(principal);
+        if (byMobile != null && !byMobile.isEmpty()) {
+            return Optional.of(byMobile.get(0));
+        }
+        Optional<User> legacy = userRepository.findByUsername(principal);
+        return legacy.isPresent() ? legacy : userRepository.findByMobileNo(principal);
     }
 
     /**
@@ -66,10 +101,16 @@ public class MembershipActivationController {
             @RequestBody Map<String, Object> request) {
         try {
             Long userId = null;
-            if (request.containsKey("userId")) {
-                userId = Long.valueOf(request.get("userId").toString());
+            if (request.containsKey("userId") && request.get("userId") != null
+                    && !request.get("userId").toString().trim().isEmpty()) {
+                userId = Long.valueOf(request.get("userId").toString().trim());
             }
-            User user = resolveUser(auth, userId);
+            Role requestedRole = null;
+            if (request.containsKey("role") && request.get("role") != null
+                    && !request.get("role").toString().trim().isEmpty()) {
+                requestedRole = Role.fromString(request.get("role").toString().trim());
+            }
+            User user = resolveUser(auth, userId, requestedRole);
 
             String referralCode = request.containsKey("referralCode") && request.get("referralCode") != null
                     ? request.get("referralCode").toString().trim() : null;
@@ -144,7 +185,7 @@ public class MembershipActivationController {
                 responseData.put("amount", initiation.getAmountPaise() / 100);
                 responseData.put("amountPaise", initiation.getAmountPaise());
                 responseData.put("currency", "INR");
-                responseData.put("key", razorpayKeyId);
+                responseData.put("key", razorpayKeyId != null ? razorpayKeyId.trim() : "");
 
                 return ResponseEntity.ok(new ApiResponse("success", "Membership order initiated.", responseData));
             }

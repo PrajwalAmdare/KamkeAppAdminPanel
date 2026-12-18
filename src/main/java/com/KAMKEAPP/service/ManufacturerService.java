@@ -53,7 +53,8 @@ public class ManufacturerService {
     }
 
     public Optional<Manufacturer> findByUsername(String username) {
-        return this.manufacturerRepository.findByUsername(username);
+        Optional<Manufacturer> first = this.manufacturerRepository.findFirstByUsernameOrderByIdDesc(username);
+        return first.isPresent() ? first : this.manufacturerRepository.findByUsername(username);
     }
 
     public long count() {
@@ -119,7 +120,7 @@ public class ManufacturerService {
     }
 
     public ManufacturerSellerStatsDTO getManufacturerSellerStats(String manufacturerUsername) {
-        Manufacturer manufacturer = this.manufacturerRepository.findByUsername(manufacturerUsername).orElseThrow(() -> new RuntimeException("Manufacturer not found"));
+        Manufacturer manufacturer = findByUsername(manufacturerUsername).orElseThrow(() -> new RuntimeException("Manufacturer not found"));
         long sellerCount = this.countSellersByManufacturerUsername(manufacturerUsername);
         HashMap<String, Long> sellerTypeCounts = new HashMap<String, Long>();
         sellerTypeCounts.put("retailer", this.sellerProductRepository.countSellersByType(manufacturerUsername, "retailer"));

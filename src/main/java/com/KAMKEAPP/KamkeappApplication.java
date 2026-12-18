@@ -1,18 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  org.springframework.beans.factory.annotation.Value
- *  org.springframework.boot.CommandLineRunner
- *  org.springframework.boot.SpringApplication
- *  org.springframework.boot.autoconfigure.SpringBootApplication
- *  org.springframework.context.annotation.Bean
- *  org.springframework.scheduling.annotation.EnableScheduling
- *  org.springframework.security.crypto.password.PasswordEncoder
- *  org.springframework.web.servlet.config.annotation.CorsRegistry
- *  org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry
- *  org.springframework.web.servlet.config.annotation.WebMvcConfigurer
- */
 package com.KAMKEAPP;
 
 import com.KAMKEAPP.model.Brand;
@@ -150,23 +135,23 @@ public class KamkeappApplication extends SpringBootServletInitializer {
                 prajwalAdmin.setMfaChallengeAttempts(0);
                 userRepository.save(prajwalAdmin);
 
-                MembershipPlan freePlan = planRepository.findFirstByPlanName("Free Membership")
-                        .orElseGet(MembershipPlan::new);
-                freePlan.setPlanName("Free Membership");
-                freePlan.setPlanFor("ALL");
-                freePlan.setPrice(0.0);
-                freePlan.setDurationInDays(0);
-                freePlan.setDescription("Free platform access with no expiry");
-                planRepository.save(freePlan);
+                if (!planRepository.findFirstByPlanNameAndPlanFor("Free Membership", "ALL").isPresent()
+                        && !planRepository.findFirstByPlanName("Free Membership").isPresent()) {
+                    MembershipPlan freePlan = new MembershipPlan("ALL", "Free Membership",
+                            "Free platform access with no expiry", 0.0, 0);
+                    planRepository.save(freePlan);
+                }
 
-                MembershipPlan activePlan = planRepository.findFirstByPlanName("Active Membership")
-                        .orElseGet(MembershipPlan::new);
-                activePlan.setPlanName("Active Membership");
-                activePlan.setPlanFor("SERVICE_PROVIDER");
-                activePlan.setPrice(150.0);
-                activePlan.setDurationInDays(30);
-                activePlan.setDescription("Promotional Partner benefits");
-                planRepository.save(activePlan);
+                boolean hasAllActivePlan = planRepository.findFirstByPlanNameAndPlanFor("Active Membership", "ALL").isPresent();
+                if (!hasAllActivePlan) {
+                    for (String roleName : Arrays.asList("SERVICE_PROVIDER", "SELLER", "MANUFACTURER")) {
+                        if (!planRepository.findFirstByPlanNameAndPlanFor("Active Membership", roleName).isPresent()) {
+                            MembershipPlan activePlan = new MembershipPlan(roleName, "Active Membership",
+                                    "Promotional Partner benefits", 150.0, 30);
+                            planRepository.save(activePlan);
+                        }
+                    }
+                }
             } catch (Exception e) {
                 System.err.println("Error initializing data: " + e.getMessage());
             }

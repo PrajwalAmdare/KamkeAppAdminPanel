@@ -1,13 +1,17 @@
 package com.KAMKEAPP.controller;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -40,14 +44,21 @@ import com.KAMKEAPP.service.UserService;
 import com.KAMKEAPP.util.AppExceptionsHandler;
 import java.math.BigDecimal;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
+import javax.servlet.http.Cookie;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -138,6 +149,16 @@ class ApiSecurityAndValidationMvcTest {
     }
 
     @Test
+    @WithMockUser(roles = "MANUFACTURER")
+    void manufacturerCanAccessMembershipActivationRoute() throws Exception {
+        mvc.perform(post("/api/membership/activate")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     @WithMockUser(roles = "ADMIN")
     void adminCanOpenMemberSummary() throws Exception {
         User admin = new User();
@@ -158,9 +179,91 @@ class ApiSecurityAndValidationMvcTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
+    void adminDeleteRequiresCsrfToken() throws Exception {
+        mvc.perform(delete("/api/admin/deleteMembershipPlanById/55"))
+                .andExpect(status().isForbidden());
+
+        mvc.perform(delete("/api/admin/deleteMembershipPlanById/55").with(csrf()))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void csrfBootstrapReturnsTokenCookie() throws Exception {
+        mvc.perform(get("/api/auth/csrf"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").isNotEmpty())
+                .andExpect(cookie().exists("XSRF-TOKEN"))
+                .andExpect(cookie().path("XSRF-TOKEN", "/"));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    // Earlier tests using .with(csrf()) replace CsrfFilter's CookieCsrfTokenRepository in the shared context.
+    @org.springframework.test.annotation.DirtiesContext(
+            methodMode = org.springframework.test.annotation.DirtiesContext.MethodMode.BEFORE_METHOD)
+    void csrfCookieUsesRootPathEvenWhenServletContextPathIsKamkeapp() throws Exception {
+        org.springframework.test.web.servlet.MvcResult csrfResult = mvc.perform(
+                        get("/KAMKEAPP/api/auth/csrf").contextPath("/KAMKEAPP"))
+                .andExpect(status().isOk())
+                .andExpect(cookie().exists("XSRF-TOKEN"))
+                .andExpect(cookie().path("XSRF-TOKEN", "/"))
+                .andReturn();
+
+        Cookie xsrfCookie = csrfResult.getResponse().getCookie("XSRF-TOKEN");
+        assertNotNull(xsrfCookie);
+
+        mvc.perform(delete("/api/admin/deleteMembershipPlanById/55")
+                        .cookie(xsrfCookie)
+                        .header("X-XSRF-TOKEN", xsrfCookie.getValue()))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     void unauthenticatedApiRequestIsUnauthorized() throws Exception {
         mvc.perform(post("/api/partner/validate").param("referralCode", "PART1234").with(csrf()))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void guestCanReadProviderWorkCatalogRoutes() throws Exception {
+        mvc.perform(get("/api/admin/getworkIsForbyProviderFor/individual"))
+                .andExpect(status().isOk());
+        mvc.perform(get("/api/admin/getInstallmentWorkbyProviderFor/individual"))
+                .andExpect(status().isOk());
+        mvc.perform(get("/api/admin/getRepairingWorkbyProviderFor/individual"))
+                .andExpect(status().isOk());
+        mvc.perform(get("/api/admin/getConsultancybyProviderFor/individual"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void providerWorkCatalogMethodsOverrideAdminControllerAuthorization() throws Exception {
+        for (String methodName : new String[] {
+                "getByProfessionWorkIsFor",
+                "getByProfessionInstallmentWork",
+                "getByProfessionRepairingWork",
+                "getByProfessionConsultancy"
+        }) {
+            PreAuthorize authorization = AdminController.class
+                    .getMethod(methodName, String.class)
+                    .getAnnotation(PreAuthorize.class);
+            assertNotNull(authorization, methodName);
+            assertEquals("permitAll()", authorization.value(), methodName);
+        }
+    }
+
+    @Test
+    void membershipPlanLookupSupportsBothRouteSpellings() throws Exception {
+        org.springframework.web.bind.annotation.GetMapping mapping = AdminController.class
+                .getMethod("getPlans", String.class)
+                .getAnnotation(org.springframework.web.bind.annotation.GetMapping.class);
+
+        assertNotNull(mapping);
+        org.junit.jupiter.api.Assertions.assertArrayEquals(new String[] {
+                "/getAllMembershipPlansByPlanFor",
+                "/getAllMembershipsPlansByPlanFor"
+        }, mapping.value());
     }
 
     @Test
@@ -227,6 +330,26 @@ class ApiSecurityAndValidationMvcTest {
 
     @RestController
     static class ApiAccessProbe {
+        @GetMapping("/api/auth/csrf")
+        Map<String, String> csrfToken(HttpServletRequest request, HttpServletResponse response) {
+            CsrfToken token = (CsrfToken) request.getAttribute(CsrfToken.class.getName());
+            if (token == null) {
+                token = (CsrfToken) request.getAttribute("_csrf");
+            }
+            Cookie cookie = new Cookie("XSRF-TOKEN", token.getToken());
+            cookie.setPath("/");
+            cookie.setHttpOnly(false);
+            response.addCookie(cookie);
+            Map<String, String> body = new HashMap<>();
+            body.put("token", token.getToken());
+            return body;
+        }
+
+        @org.springframework.web.bind.annotation.DeleteMapping("/api/admin/deleteMembershipPlanById/{id}")
+        String deleteMembershipPlan() {
+            return "ok";
+        }
+
         @GetMapping("/api/customer/getServiceByProviderUsername/{username}")
         String services() {
             return "ok";
@@ -244,6 +367,31 @@ class ApiSecurityAndValidationMvcTest {
 
         @GetMapping("/api/admin/getMembershipByService/{serviceId}")
         String memberships() {
+            return "ok";
+        }
+
+        @org.springframework.web.bind.annotation.PostMapping("/api/membership/activate")
+        String activateMembership() {
+            return "ok";
+        }
+
+        @GetMapping("/api/admin/getworkIsForbyProviderFor/{providerFor}")
+        String workIsFor() {
+            return "ok";
+        }
+
+        @GetMapping("/api/admin/getInstallmentWorkbyProviderFor/{providerFor}")
+        String installmentWork() {
+            return "ok";
+        }
+
+        @GetMapping("/api/admin/getRepairingWorkbyProviderFor/{providerFor}")
+        String repairingWork() {
+            return "ok";
+        }
+
+        @GetMapping("/api/admin/getConsultancybyProviderFor/{providerFor}")
+        String consultancy() {
             return "ok";
         }
 

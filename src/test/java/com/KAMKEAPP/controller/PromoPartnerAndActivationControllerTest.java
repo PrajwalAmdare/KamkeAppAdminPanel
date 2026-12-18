@@ -34,6 +34,7 @@ import com.KAMKEAPP.repo.UserRepository;
 import com.KAMKEAPP.repo.WithdrawalRequestRepository;
 import com.KAMKEAPP.service.AppSettingService;
 import com.KAMKEAPP.service.MembershipService;
+import com.KAMKEAPP.service.PromotionalPartnerService;
 import com.KAMKEAPP.service.ReferralCodeService;
 import com.KAMKEAPP.service.ReferralCodeValidationResult;
 import com.KAMKEAPP.service.ReferralLedgerService;
@@ -67,6 +68,7 @@ class PromoPartnerAndActivationControllerTest {
     private ServiceProviderRepository serviceProviderRepository;
     private MembershipService membershipService;
     private ReferralCodeService referralCodeService;
+    private PromotionalPartnerService promotionalPartnerService;
     private WalletService walletService;
     private WithdrawalRequestRepository withdrawalRequestRepository;
     private PayoutBankAccountService payoutBankAccountService;
@@ -83,6 +85,7 @@ class PromoPartnerAndActivationControllerTest {
         serviceProviderRepository = mock(ServiceProviderRepository.class);
         membershipService = mock(MembershipService.class);
         referralCodeService = mock(ReferralCodeService.class);
+        promotionalPartnerService = mock(PromotionalPartnerService.class);
         walletService = mock(WalletService.class);
         withdrawalRequestRepository = mock(WithdrawalRequestRepository.class);
         payoutBankAccountService = mock(PayoutBankAccountService.class);
@@ -96,6 +99,7 @@ class PromoPartnerAndActivationControllerTest {
         injectField(promoController, "withdrawalRequestRepository", withdrawalRequestRepository);
         injectField(promoController, "walletService", walletService);
         injectField(promoController, "appSettingService", appSettingService);
+        injectField(promoController, "promotionalPartnerService", promotionalPartnerService);
         injectField(promoController, "serviceProviderRepository", serviceProviderRepository);
         injectField(promoController, "sellerRepository", mock(SellerRepository.class));
         injectField(promoController, "payoutBankAccountService", payoutBankAccountService);
@@ -120,6 +124,8 @@ class PromoPartnerAndActivationControllerTest {
 
         when(userRepository.findById(201L)).thenReturn(Optional.of(provider));
         when(userRepository.findByUsername("partner_user")).thenReturn(Optional.of(provider));
+        when(promotionalPartnerService.isEligiblePartnerRole(Role.SERVICE_PROVIDER)).thenReturn(true);
+        when(promotionalPartnerService.hasActivePaidPackage(201L)).thenReturn(true);
     }
 
     private void injectField(Object target, String fieldName, Object value) throws Exception {
@@ -162,6 +168,17 @@ class PromoPartnerAndActivationControllerTest {
                 .andExpect(jsonPath("$.data.withdrawalWindow.reason").isString())
                 .andExpect(jsonPath("$.data.membershipStatus.active").value(true))
                 .andExpect(jsonPath("$.data.membershipStatus.planName").value("Active Partner Plan"));
+    }
+
+    @Test
+    @DisplayName("Promotional partner APIs are locked without an active paid package")
+    void testSummaryIsLockedWithoutPaidMembership() throws Exception {
+        when(promotionalPartnerService.hasActivePaidPackage(201L)).thenReturn(false);
+
+        partnerMvc.perform(get("/api/promo-partner/summary").param("userId", "201"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value(
+                        "An active paid package is required to access the promotional partner section."));
     }
 
     @Test
